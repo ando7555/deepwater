@@ -62,7 +62,7 @@ changes.
 
 **Step 3. Copy the folder path.** In the Project panel, right-click the `deepwater-developer`
 folder → **Copy Path/Reference...** → **Absolute Path**. The full path is now in your clipboard,
-something like `C:\Users\anna\IdeaProjects\deepwater\deepwater-developer`. (In a terminal: `cd`
+something like `C:\Users\anna\IdeaProjects\deepwater\ai-workspace\deepwater-developer`. (In a terminal: `cd`
 into the folder and type `pwd`.) Copying it this way means no typos and no guessing about
 slashes.
 
@@ -70,7 +70,7 @@ slashes.
 `/plugin marketplace add ` (with a space after `add`), paste the path, and press Enter:
 
 ```text
-/plugin marketplace add C:\Users\anna\IdeaProjects\deepwater\deepwater-developer
+/plugin marketplace add C:\Users\anna\IdeaProjects\deepwater\ai-workspace\deepwater-developer
 ```
 
 You should see a confirmation line like `Successfully added marketplace: deepwater`. If you see
