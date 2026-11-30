@@ -4,6 +4,7 @@ import com.deepwater.echo.EchoService.ExerciseDraft;
 import com.deepwater.echo.EchoService.ExerciseOption;
 import com.deepwater.echo.EchoService.LessonDraft;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +25,12 @@ import tools.jackson.databind.ObjectMapper;
 public class EchoCourseService {
     static final int MAX_FILE_CHARS = 400_000;
     static final int MAX_LESSONS_PER_FILE = 40;
+    private static final String TITLE = "title";
+    private static final String LEVEL = "level";
+    private static final String OPTIONS = "options";
+    private static final String SELECT = "SELECT";
+    private static final String TEXT = "TEXT";
+    private static final String TRANSFER = "TRANSFER";
 
     private final JdbcTemplate db;
     private final EchoService echo;
@@ -50,7 +57,7 @@ public class EchoCourseService {
         String wanted = band.strip().toUpperCase(Locale.ROOT);
         var waiting = db.query("select id,level from echo_lessons where language_code=? and review_status in ('DRAFT','UNPUBLISHED') " +
                         "and id not in (select a.lesson_id from echo_audio_lessons a) order by sort_order,version",
-                (rs, row) -> new String[] {rs.getString("id"), rs.getString("level")}, languageCode)
+                (rs, row) -> new String[] {rs.getString("id"), rs.getString(LEVEL)}, languageCode)
                 .stream().filter(row -> bandOf(row[1]).equals(wanted)).map(row -> row[0]).toList();
         if (waiting.isEmpty())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Nothing in " + wanted + " is waiting to be published.");
@@ -66,6 +73,29 @@ public class EchoCourseService {
      */
     @Transactional
     public LessonImport importLessonFile(String teacherId, String content) {
+        List<JsonNode> lessons = lessonsIn(content);
+        List<String> problems = new ArrayList<>();
+        for (int i = 0; i < lessons.size(); i++) {
+            JsonNode lesson = lessons.get(i);
+            String title = text(lesson, TITLE);
+            String name = "Lesson " + (i + 1) + (title == null ? "" : " (“" + title + "”)");
+            problemsOf(lesson).forEach(problem -> problems.add(name + ": " + problem));
+        }
+        if (!problems.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nothing was saved. Fix these and try again:\n" + String.join("\n", problems));
+
+        List<String> titles = new ArrayList<>();
+        for (int i = 0; i < lessons.size(); i++) {
+            try {
+                titles.add(echo.saveDraft(teacherId, draftOf(lessons.get(i))).title());
+            } catch (ResponseStatusException ex) {
+                throw new ResponseStatusException(ex.getStatusCode(), "Nothing was saved. Lesson " + (i + 1) + ": " + ex.getReason());
+            }
+        }
+        return new LessonImport(titles.size(), titles);
+    }
+
+    private List<JsonNode> lessonsIn(String content) {
         if (content == null || content.isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The file is empty.");
         if (content.length() > MAX_FILE_CHARS)
@@ -73,7 +103,7 @@ public class EchoCourseService {
         JsonNode root;
         try {
             root = json.readTree(content);
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException _) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "This is not a lesson file. It must be JSON, like the files in backend/src/main/resources/echo/catalog/.");
         }
@@ -85,40 +115,20 @@ public class EchoCourseService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The file has no lessons in it.");
         if (lessons.size() > MAX_LESSONS_PER_FILE)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One file can hold at most " + MAX_LESSONS_PER_FILE + " lessons.");
-
-        List<String> problems = new ArrayList<>();
-        List<LessonDraft> drafts = new ArrayList<>();
-        for (int i = 0; i < lessons.size(); i++) {
-            JsonNode lesson = lessons.get(i);
-            String name = "Lesson " + (i + 1) + (text(lesson, "title") == null ? "" : " (“" + text(lesson, "title") + "”)");
-            List<String> missing = problemsOf(lesson);
-            missing.forEach(problem -> problems.add(name + ": " + problem));
-            if (missing.isEmpty()) drafts.add(draftOf(lesson));
-        }
-        if (!problems.isEmpty())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nothing was saved. Fix these and try again:\n" + String.join("\n", problems));
-
-        List<String> titles = new ArrayList<>();
-        for (int i = 0; i < drafts.size(); i++) {
-            try {
-                titles.add(echo.saveDraft(teacherId, drafts.get(i)).title());
-            } catch (ResponseStatusException ex) {
-                throw new ResponseStatusException(ex.getStatusCode(), "Nothing was saved. Lesson " + (i + 1) + ": " + ex.getReason());
-            }
-        }
-        return new LessonImport(titles.size(), titles);
+        return lessons;
     }
 
     /** Plain-word problems with one lesson; an empty list means it can be saved. */
     public static List<String> problemsOf(JsonNode lesson) {
-        List<String> problems = new ArrayList<>();
         if (lesson == null || !lesson.isObject()) return List.of("is not a lesson (expected { \"title\": …, \"exercises\": [ … ] }).");
+        List<String> problems = new ArrayList<>();
         String language = text(lesson, "languageCode");
         if (language == null) problems.add("languageCode is missing (\"da\" for Danish, \"de\" for German).");
         else if (!List.of("da", "de").contains(language)) problems.add("languageCode must be \"da\" or \"de\", not \"" + language + "\".");
-        need(lesson, "title", 240, problems);
-        need(lesson, "level", 32, problems);
-        if (text(lesson, "level") != null && !text(lesson, "level").matches("(?i)\\s*(A0|A1|A2|B1|B2|C1|C2|PD1|PD2|PD3)\\b.*"))
+        need(lesson, TITLE, 240, problems);
+        need(lesson, LEVEL, 32, problems);
+        String level = text(lesson, LEVEL);
+        if (level != null && !level.matches("(?i)\\s*(A0|A1|A2|B1|B2|C1|C2|PD1|PD2|PD3)\\b.*"))
             problems.add("level should start with the level, for example \"A2 · everyday life\" or \"PD3 · exam readiness\".");
         need(lesson, "topic", 120, problems);
         need(lesson, "objective", 500, problems);
@@ -129,26 +139,25 @@ public class EchoCourseService {
             return problems;
         }
         if (exercises.size() > 20) problems.add("has " + exercises.size() + " exercises; the most is 20.");
-        for (int i = 0; i < exercises.size(); i++) {
-            JsonNode exercise = exercises.get(i);
-            String where = "exercise " + (i + 1);
-            String type = text(exercise, "taskType");
-            if (type == null || !List.of("SELECT", "TEXT", "TRANSFER").contains(type)) {
-                problems.add(where + " needs a taskType: SELECT (choose one), TEXT (type the answer) or TRANSFER (own writing).");
-                continue;
-            }
-            if (text(exercise, "prompt") == null) problems.add(where + " has no prompt (the question).");
-            if ("TRANSFER".equals(type)) continue;
-            String answer = text(exercise, "expectedAnswer");
-            if (answer == null) problems.add(where + " has no expectedAnswer (the correct answer).");
-            if ("SELECT".equals(type)) {
-                JsonNode options = exercise.get("options");
-                if (options == null || !options.isArray() || options.size() < 2)
-                    problems.add(where + " is a choice, so it needs at least two options.");
-                else if (answer != null && options.valueStream().noneMatch(option -> answer.equals(text(option, "key"))))
-                    problems.add(where + ": the expectedAnswer \"" + answer + "\" is not one of the option keys.");
-            }
-        }
+        for (int i = 0; i < exercises.size(); i++) problems.addAll(exerciseProblems(exercises.get(i), "exercise " + (i + 1)));
+        return problems;
+    }
+
+    private static List<String> exerciseProblems(JsonNode exercise, String where) {
+        String type = text(exercise, "taskType");
+        if (type == null || !List.of(SELECT, TEXT, TRANSFER).contains(type))
+            return List.of(where + " needs a taskType: SELECT (choose one), TEXT (type the answer) or TRANSFER (own writing).");
+        List<String> problems = new ArrayList<>();
+        if (text(exercise, "prompt") == null) problems.add(where + " has no prompt (the question).");
+        if (TRANSFER.equals(type)) return problems;
+        String answer = text(exercise, "expectedAnswer");
+        if (answer == null) problems.add(where + " has no expectedAnswer (the correct answer).");
+        if (!SELECT.equals(type)) return problems;
+        JsonNode options = exercise.get(OPTIONS);
+        if (options == null || !options.isArray() || options.size() < 2)
+            problems.add(where + " is a choice, so it needs at least two options.");
+        else if (answer != null && options.valueStream().noneMatch(option -> answer.equals(text(option, "key"))))
+            problems.add(where + ": the expectedAnswer \"" + answer + "\" is not one of the option keys.");
         return problems;
     }
 
@@ -158,29 +167,30 @@ public class EchoCourseService {
         String skillKey = text(lesson, "skillKey");
         if (skillKey == null) skillKey = ("de".equals(language) ? "german." : "danish.") + slug(topic);
         String source = text(lesson, "sourceReference");
-        if (source == null) source = "Lesson file uploaded by the owner on " + LocalDate.now() + ".";
+        if (source == null) source = "Lesson file uploaded by the owner on " + LocalDate.now(ZoneId.of("Europe/Copenhagen")) + ".";
         List<ExerciseDraft> exercises = new ArrayList<>();
-        for (JsonNode exercise : lesson.get("exercises")) {
-            String type = text(exercise, "taskType");
-            List<ExerciseOption> options = null;
-            if (exercise.has("options") && exercise.get("options").isArray()) {
-                options = new ArrayList<>();
-                for (JsonNode option : exercise.get("options")) options.add(new ExerciseOption(text(option, "key"), text(option, "text")));
-            }
-            List<String> accepted = null;
-            if ("TEXT".equals(type) && exercise.has("acceptedAnswers") && exercise.get("acceptedAnswers").isArray()) {
-                accepted = new ArrayList<>();
-                for (JsonNode answer : exercise.get("acceptedAnswers")) if (!answer.asString().isBlank()) accepted.add(answer.asString().strip());
-                if (accepted.isEmpty()) accepted = null;
-            }
-            exercises.add(new ExerciseDraft(type, text(exercise, "prompt"),
-                    "TRANSFER".equals(type) ? null : text(exercise, "expectedAnswer"), accepted,
-                    text(exercise, "feedbackCorrect"), text(exercise, "feedbackIncorrect"), options));
-        }
-        Integer sortOrder = lesson.has("sortOrder") && lesson.get("sortOrder").canConvertToInt() && lesson.get("sortOrder").asInt() > 0
-                ? lesson.get("sortOrder").asInt() : null;
-        return new LessonDraft(null, language, text(lesson, "title"), text(lesson, "level"), topic,
+        for (JsonNode exercise : lesson.get("exercises")) exercises.add(exerciseOf(exercise));
+        JsonNode order = lesson.get("sortOrder");
+        Integer sortOrder = order != null && order.canConvertToInt() && order.asInt() > 0 ? order.asInt() : null;
+        return new LessonDraft(null, language, text(lesson, TITLE), text(lesson, LEVEL), topic,
                 text(lesson, "objective"), text(lesson, "explanation"), source, skillKey, sortOrder, exercises, null);
+    }
+
+    private static ExerciseDraft exerciseOf(JsonNode exercise) {
+        String type = text(exercise, "taskType");
+        List<ExerciseOption> options = null;
+        JsonNode optionNodes = exercise.get(OPTIONS);
+        if (optionNodes != null && optionNodes.isArray())
+            options = optionNodes.valueStream().map(option -> new ExerciseOption(text(option, "key"), text(option, "text"))).toList();
+        List<String> accepted = null;
+        JsonNode acceptedNodes = exercise.get("acceptedAnswers");
+        if (TEXT.equals(type) && acceptedNodes != null && acceptedNodes.isArray()) {
+            accepted = acceptedNodes.valueStream().map(JsonNode::asString).filter(answer -> !answer.isBlank()).map(String::strip).toList();
+            if (accepted.isEmpty()) accepted = null;
+        }
+        return new ExerciseDraft(type, text(exercise, "prompt"),
+                TRANSFER.equals(type) ? null : text(exercise, "expectedAnswer"), accepted,
+                text(exercise, "feedbackCorrect"), text(exercise, "feedbackIncorrect"), options);
     }
 
     private static void need(JsonNode lesson, String field, int max, List<String> problems) {
@@ -196,9 +206,11 @@ public class EchoCourseService {
     }
 
     private static String slug(String topic) {
-        String slug = topic == null ? "lesson" : java.text.Normalizer.normalize(topic, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
-        return (slug.isEmpty() ? "lesson" : slug.length() > 80 ? slug.substring(0, 80) : slug);
+        if (topic == null) return "lesson";
+        String slug = java.text.Normalizer.normalize(topic, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(?:^-)|(?:-$)", "");
+        if (slug.isEmpty()) return "lesson";
+        return slug.length() > 80 ? slug.substring(0, 80) : slug;
     }
 
     public record LevelPublished(String band, int published, List<String> titles) {}
