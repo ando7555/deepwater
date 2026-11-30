@@ -32,7 +32,7 @@ public final class WritingRules {
     }
 
     public static int score(WritingCheck.Criteria criteria, int penalty) {
-        return Math.clamp(criteria.total() - penalty, 0, 100);
+        return Math.clamp((long) criteria.total() - penalty, 0, 100);
     }
 
     static WritingCheck.Criteria clamp(WritingCheck.Criteria c) {
