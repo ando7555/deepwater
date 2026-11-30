@@ -994,7 +994,11 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 
 /* Course levels: the learner's ladder from basics to the exam, and the owner's course screen. */
 .path-levels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.path-levels li{border:1px solid var(--line);border-radius:var(--radius-md,12px);padding:10px 12px;display:grid;gap:2px;background:var(--surface-2)}
+.path-levels li{border:1px solid var(--line);border-radius:var(--radius-md,12px);background:var(--surface-2);display:grid}
+.path-levels li>button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;display:grid;gap:2px;border-radius:inherit}
+.path-levels li>button:disabled{cursor:default;opacity:.7}
+.path-levels li>button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.path-levels li.shown{box-shadow:inset 0 -3px 0 var(--accent)}
 .path-levels li b{font-size:var(--fs-2xs);letter-spacing:.06em;color:var(--text-3)}
 .path-levels li span{font-weight:600}
 .path-levels li small{color:var(--text-3)}
@@ -1028,3 +1032,75 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .course-exercises small,.course-source{color:var(--text-3)}
 .course-exercises li>small{display:block}
 @media(max-width:600px){.course-lesson-row{grid-template-columns:1fr auto}.course-lesson-row .ui-button-quiet{grid-column:1/-1;justify-self:start}}
+
+/* Handwritten writing: hand in a photo, AI first check, teacher verifies. */
+.writing,.writing-review{padding:22px 24px;display:grid;gap:14px;min-width:0}
+.writing h2,.writing h3,.writing-review h2,.writing-review h3{margin:0}
+.writing-lead{margin:0;color:var(--text-2)}
+.writing-tasks,.writing-mine ul,.writing-review-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.writing-task,.writing-submission{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2);overflow:hidden}
+.writing-submission.done{border-color:var(--good-line)}
+.writing-task-head,.writing-submission-head{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px;min-height:44px}
+.writing-task-head:focus-visible,.writing-submission-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.writing-task-head b,.writing-submission-head b{flex:1 1 180px;min-width:0}
+.writing-task-head small,.writing-submission-head small{color:var(--text-3);flex-basis:100%}
+.writing-hand-in,.writing-submission-body{padding:4px 14px 16px;display:grid;gap:10px;min-width:0}
+.writing-hand-in p{margin:0}
+.writing-prompt{font-size:var(--fs-lg);line-height:1.45}
+.writing-prompt-en,.writing-privacy{color:var(--text-3)}
+.writing-points ul,.writing-steps{margin:4px 0 0;padding-left:20px;display:grid;gap:2px}
+.writing-photo{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:12px;border:2px dashed var(--line);border-radius:var(--radius);cursor:pointer;text-align:center;font-weight:600}
+.writing-photo:hover,.writing-photo:focus-within{border-color:var(--accent)}
+.writing-photo input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.writing-files{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.writing-files li{display:flex;justify-content:space-between;gap:10px;align-items:center;overflow-wrap:anywhere}
+.writing-page{display:block;max-width:100%;max-height:70vh;border-radius:var(--radius-sm);background:var(--surface-3);object-fit:contain}
+.writing-page.loading{height:200px}
+.check-view{display:grid;gap:10px;min-width:0}
+.check-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.check-score{display:grid;line-height:1.1}.check-score b{font-size:var(--fs-2xl);font-family:var(--font-display)}.check-score small{color:var(--text-3)}
+.check-length{font-weight:600}.check-by{color:var(--text-3);font-size:var(--fs-sm)}
+.check-transcript{margin:0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--surface);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.check-mark del,.check-marks del{color:var(--danger);text-decoration-thickness:2px}
+.check-mark ins,.check-marks ins{color:var(--danger);text-decoration:none;font-weight:700;margin-left:3px}
+.check-mark ins{font-size:.85em;vertical-align:super}
+.check-marks{margin:0;padding-left:18px;display:grid;gap:4px}
+.check-marks small{display:block;color:var(--text-3)}
+.check-missing{border-left:3px solid var(--danger);padding-left:10px}.check-missing ul{margin:4px 0 0;padding-left:18px;color:var(--danger)}
+.check-note,.check-legibility{margin:0;color:var(--text-3)}
+.check-comment{margin:0;font-style:italic;color:var(--danger);font-size:var(--fs-lg)}
+.check-comment-en{margin:0;color:var(--text-2)}
+.check-criteria{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.check-criteria div{padding:8px;border-radius:var(--radius-sm);background:var(--surface);text-align:center}
+.check-criteria dt{font-size:var(--fs-xs);color:var(--text-3)}.check-criteria dd{margin:0;font-weight:700}
+.writing-review-item{padding:4px 14px 16px;display:grid;gap:12px;min-width:0}
+.writing-review-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.writing-review-pages{display:grid;gap:8px;position:sticky;top:12px}
+.writing-review-form{display:grid;gap:10px;min-width:0}
+.writing-review-form textarea,.writing-review-form input,.writing-review-form select{max-width:100%;box-sizing:border-box}
+.writing-count{margin:0;color:var(--text-3)}
+.writing-review-form fieldset{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;display:grid;gap:8px;min-width:0;margin:0}
+.writing-mark-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.writing-criteria-edit{grid-template-columns:repeat(5,minmax(0,1fr))}
+.writing-criteria-edit legend{grid-column:1/-1}
+.writing-criteria-edit label{display:grid;gap:4px;font-size:var(--fs-sm)}
+.writing-criteria-edit input{width:100%}
+.writing-review-actions{display:flex;flex-wrap:wrap;gap:8px}
+.writing-ai-original{border-top:1px solid var(--line);padding-top:8px}.writing-ai-original summary{cursor:pointer;color:var(--text-2)}
+@media(max-width:860px){.writing-review-grid{grid-template-columns:1fr}.writing-review-pages{position:static}}
+@media(max-width:600px){
+  .writing,.writing-review{padding:16px}
+  .check-criteria{grid-template-columns:1fr 1fr}
+  .writing-mark-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-bottom:6px;border-bottom:1px solid var(--line-soft)}
+  .writing-mark-row select{grid-column:1/3}
+  .writing-criteria-edit{grid-template-columns:1fr 1fr}
+}
+
+/* Phone: the five learning tabs scroll sideways instead of squeezing; the header's Ask AI replaces the floating button. */
+@media(max-width:600px){
+  .learn-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;border-radius:var(--radius-pill)}
+  .learn-tabs::-webkit-scrollbar{display:none}
+  .learn-tabs button{flex:1 0 auto;padding:8px 12px}
+  body:has(.ask-header) .ask-launcher{display:none}
+  .path-levels{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+}

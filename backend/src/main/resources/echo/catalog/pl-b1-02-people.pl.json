@@ -1,0 +1,74 @@
+{
+  "id": "pl-b1-02-people",
+  "languageCode": "pl",
+  "title": "Jak on wygląda? Describe a person",
+  "level": "B1 · ludzie",
+  "topic": "Describing people",
+  "objective": "Describe someone's looks and character.",
+  "explanation": "Looks: “Jest wysoki / niski / średniego wzrostu.” “Jest szczupła / tęga.” “Ma długie, kręcone włosy.” “Ma niebieskie oczy.” “Ma brodę i wąsy.” “Nosi okulary.” Impression: wyglądać na + accusative: “Wygląda na zmęczoną.” (She looks tired.) Character: miły, sympatyczny, uparty, leniwy, pracowity, wesoły, poważny. Ask: “Jak on wygląda?” (looks) but “Jaki on jest?” (character).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.functional.describing-people",
+  "sortOrder": 21,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“She has long, curly hair.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Hair: ma + plural adjectives: długie, kręcone włosy.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ma długie, kręcone włosy."
+        },
+        {
+          "key": "B",
+          "text": "Jest długie, kręcone włosy."
+        },
+        {
+          "key": "C",
+          "text": "Ma długa, kręcona włosy."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “On wygląda na ___.” (zmęczony = tired)",
+      "expectedAnswer": "zmęczonego",
+      "feedbackCorrect": "Correct: wyglądać na + accusative.",
+      "feedbackIncorrect": "After wyglądać na: accusative, zmęczonego."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "You ask about someone's character:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Character: “Jaki on jest?”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jaki on jest?"
+        },
+        {
+          "key": "B",
+          "text": "Jak on wygląda?"
+        },
+        {
+          "key": "C",
+          "text": "Kto on wygląda?"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Opposite of “leniwy” (lazy):",
+      "expectedAnswer": "pracowity",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Lazy ↔ hard-working: pracowity."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe a friend in five sentences: looks, clothes and character."
+    }
+  ]
+}

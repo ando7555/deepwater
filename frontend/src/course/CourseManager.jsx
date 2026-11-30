@@ -3,6 +3,7 @@ import { gql } from '../app/http.js';
 import { ECHO_LANGUAGES } from '../app/config.js';
 import { Button, ErrorState, Loading, Notice, Pill, SectionHeading, Segmented } from '../ui/index.jsx';
 import { fileProblem, groupByLevel, statusLabel } from './courseTools.js';
+import WritingReview from '../writing/WritingReview.jsx';
 
 const LESSON_FIELDS = 'id languageCode title level topic objective explanation sourceReference reviewStatus ' +
   'exercises { position taskType prompt expectedAnswer acceptedAnswers feedbackCorrect options { key text } } audio { mediaType }';
@@ -88,7 +89,7 @@ export default function CourseManager({ onClose, onChanged }) {
   return <section className="course-manager" aria-labelledby="course-manager-title">
     <Button variant="link" className="back-link" onClick={onClose}>← Back to learning</Button>
     <SectionHeading eyebrow="ECHO · COURSE" title="Your course" id="course-manager-title"
-      lead="Read a level, then publish it with one click. Learners only see what you publish, and you can take any lesson down again."
+      lead="Check handwritten texts, read a level, then publish it with one click. Learners only see what you publish, and you can take any lesson down again."
       action={<Segmented label="Course language" value={languageCode} onChange={code => { setLanguageCode(code); setOpen(''); }}
         options={languages.map(option => ({ id: option.code, label: option.name }))} />} />
 
@@ -96,6 +97,8 @@ export default function CourseManager({ onClose, onChanged }) {
     {problems.length > 0 && <Notice tone="error" onDismiss={() => setProblems([])}>
       {problems.length === 1 ? problems[0] : <><b>{problems[0]}</b><ul className="course-problems">{problems.slice(1).map(line => <li key={line}>{line}</li>)}</ul></>}
     </Notice>}
+
+    <WritingReview />
 
     <label className={`course-drop${busy === 'file' ? ' busy' : ''}`}
       onDragOver={event => event.preventDefault()}

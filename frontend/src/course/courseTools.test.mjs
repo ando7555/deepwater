@@ -15,15 +15,16 @@ test('groupByLevel keeps the Danish path order and counts what is waiting and li
     { id: 'a2', languageCode: 'da', level: 'A1 · first words', reviewStatus: 'UNPUBLISHED' },
     { id: 'old', languageCode: 'da', level: 'A1 · first words', reviewStatus: 'ARCHIVED' },
     { id: 'de', languageCode: 'de', level: 'A1', reviewStatus: 'DRAFT' },
-    { id: 'x', languageCode: 'da', level: 'C1 · extra', reviewStatus: 'DRAFT' },
+    { id: 'x', languageCode: 'da', level: 'C2 · extra', reviewStatus: 'DRAFT' },
   ];
   const levels = groupByLevel(lessons, 'da');
-  assert.deepEqual(levels.map(level => level.band), ['A1', 'A2', 'B1', 'PD3', 'C1']);
+  assert.deepEqual(levels.map(level => level.band), ['A1', 'A2', 'B1', 'PD3', 'B2', 'C1', 'C2']);
   assert.deepEqual(levels[0].lessons.map(lesson => lesson.id), ['a', 'a2']);
   assert.equal(levels[0].live, 1);
   assert.equal(levels[0].waiting, 1);
   assert.equal(levels[1].lessons.length, 0);
-  assert.equal(levels[4].title, 'C1');
+  assert.equal(levels[6].title, 'C2');
+  assert.deepEqual(groupByLevel([], 'pl').map(level => level.band), ['A1', 'A2', 'B1', 'B2', 'C1']);
 });
 
 test('levelInfo and statusLabel speak plainly', () => {

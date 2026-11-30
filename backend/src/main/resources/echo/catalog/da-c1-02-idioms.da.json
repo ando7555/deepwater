@@ -1,0 +1,74 @@
+{
+  "id": "da-c1-02-idioms",
+  "languageCode": "da",
+  "title": "Idioms Danes really use",
+  "level": "C1 · finesse",
+  "topic": "Idioms",
+  "objective": "Recognise common Danish idioms and use one or two naturally.",
+  "explanation": "Some idioms you will hear at work and on the news: “at tage tyren ved hornene” (to take the bull by the horns, deal with a problem directly), “at slå to fluer med ét smæk” (to kill two birds with one stone), “at have en finger med i spillet” (to be involved), “at gå som katten om den varme grød” (to beat around the bush), “det er ikke min kop te” (it is not my thing), “ingen ko på isen” (no problem, nothing to worry about). Use them sparingly in writing: one well-placed idiom is enough.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.vocabulary.idioms",
+  "sortOrder": 61,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“Ingen ko på isen” means …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "It means: no problem, don't worry.",
+      "options": [
+        {
+          "key": "A",
+          "text": "no problem, nothing to worry about"
+        },
+        {
+          "key": "B",
+          "text": "it is very cold"
+        },
+        {
+          "key": "C",
+          "text": "there is no food left"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Someone avoids the real point. They …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: beating around the bush.",
+      "feedbackIncorrect": "Avoiding the point = går som katten om den varme grød.",
+      "options": [
+        {
+          "key": "A",
+          "text": "går som katten om den varme grød"
+        },
+        {
+          "key": "B",
+          "text": "tager tyren ved hornene"
+        },
+        {
+          "key": "C",
+          "text": "har en finger med i spillet"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Vi slår to fluer med ét ___.”",
+      "expectedAnswer": "smæk",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "The idiom is “to fluer med ét smæk”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Fodbold er ikke min kop ___.”",
+      "expectedAnswer": "te",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "“Det er ikke min kop te.”"
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about your week, each with one of the idioms from this lesson."
+    }
+  ]
+}

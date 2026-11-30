@@ -1,0 +1,74 @@
+{
+  "id": "pl-a1-03-nationality",
+  "languageCode": "pl",
+  "title": "Jestem Polakiem: być + instrumental",
+  "level": "A1 · pierwsze zdania",
+  "topic": "Nationality and jobs",
+  "objective": "Say your nationality and your job with the right ending.",
+  "explanation": "After “jestem” with a noun, Polish uses the instrumental: masculine nouns take -em (Polak → Jestem Polakiem, student → Jestem studentem, lekarz → Jestem lekarzem), feminine nouns take -ą (Polka → Jestem Polką, studentka → Jestem studentką). With an adjective, no change of case: “Jestem zmęczony.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.noun.instrumental-be",
+  "sortOrder": 3,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "A man says “I am a student.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: -em.",
+      "feedbackIncorrect": "After jestem + noun: instrumental, studentem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jestem studentem."
+        },
+        {
+          "key": "B",
+          "text": "Jestem student."
+        },
+        {
+          "key": "C",
+          "text": "Jestem studenta."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "A woman says “I am Polish.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: Polka → Polką.",
+      "feedbackIncorrect": "Feminine instrumental ends in -ą: Polką.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jestem Polką."
+        },
+        {
+          "key": "B",
+          "text": "Jestem Polka."
+        },
+        {
+          "key": "C",
+          "text": "Jestem Polakiem."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “On jest ___.” (lekarz = doctor)",
+      "expectedAnswer": "lekarzem",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Masculine instrumental: lekarz → lekarzem."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Ona jest ___.” (nauczycielka = teacher)",
+      "expectedAnswer": "nauczycielką",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Feminine instrumental: nauczycielka → nauczycielką."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write your nationality and your job (or what you study) with “Jestem …”."
+    }
+  ]
+}

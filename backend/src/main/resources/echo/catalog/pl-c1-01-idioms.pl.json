@@ -1,0 +1,88 @@
+{
+  "id": "pl-c1-01-idioms",
+  "languageCode": "pl",
+  "title": "Trzymam kciuki: everyday idioms",
+  "level": "C1 · idiomy",
+  "topic": "Idioms",
+  "objective": "Understand and use common Polish idioms.",
+  "explanation": "“Trzymam kciuki!” (I'm keeping my fingers crossed.) “Mieć muchy w nosie” (to be grumpy). “To bułka z masłem.” (a piece of cake). “Rzucać grochem o ścianę” (to talk to a wall). “Wpaść jak śliwka w kompot” (to get into real trouble). “Nie mój cyrk, nie moje małpy.” (not my problem). Use them in speech and informal writing, not in formal letters.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.vocabulary.idioms",
+  "sortOrder": 50,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“To bułka z masłem” means …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Bułka z masłem = a piece of cake.",
+      "options": [
+        {
+          "key": "A",
+          "text": "it's very easy"
+        },
+        {
+          "key": "B",
+          "text": "it's breakfast time"
+        },
+        {
+          "key": "C",
+          "text": "it's expensive"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Your friend has an exam tomorrow. You say:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Trzymam kciuki = good luck.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trzymam kciuki!"
+        },
+        {
+          "key": "B",
+          "text": "Masz muchy w nosie!"
+        },
+        {
+          "key": "C",
+          "text": "Nie mój cyrk!"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Mieć ___ w nosie” = to be grumpy",
+      "expectedAnswer": "muchy",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Mieć muchy w nosie."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Wpadł jak śliwka w kompot” means he …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Got into big trouble.",
+      "options": [
+        {
+          "key": "A",
+          "text": "got into serious trouble"
+        },
+        {
+          "key": "B",
+          "text": "fell into the water"
+        },
+        {
+          "key": "C",
+          "text": "loves fruit"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short story (5–6 sentences) using three idioms from this lesson."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "pl-b1-07-plural",
+  "languageCode": "pl",
+  "title": "Studenci, lekarze, Polacy: the plural of people",
+  "level": "B1 · gramatyka",
+  "topic": "Plural of people",
+  "objective": "Form the plural of nouns for men and of nationalities.",
+  "explanation": "Nouns for men (and mixed groups) have a special plural, often with a consonant change: student → studenci, Polak → Polacy, aktor → aktorzy, Amerykanin → Amerykanie, cudzoziemiec → cudzoziemcy. Some take -owie: pan → panowie, profesor → profesorowie. Many in -arz, -erz, -ec take -e/-y: lekarz → lekarze, nauczyciel → nauczyciele. Everything else has the ordinary plural: koty, kobiety, domy.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.noun.plural-masculine-personal",
+  "sortOrder": 26,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "plural of “student”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: t → c.",
+      "feedbackIncorrect": "Student → studenci.",
+      "options": [
+        {
+          "key": "A",
+          "text": "studenci"
+        },
+        {
+          "key": "B",
+          "text": "studenty"
+        },
+        {
+          "key": "C",
+          "text": "studentowie"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "plural of “Polak”",
+      "expectedAnswer": "Polacy",
+      "feedbackCorrect": "Correct: k → c.",
+      "feedbackIncorrect": "Polak → Polacy.",
+      "acceptedAnswers": [
+        "polacy"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "plural of “lekarz”",
+      "expectedAnswer": "lekarze",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Lekarz → lekarze."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "plural of “Amerykanin”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: -anin → -anie.",
+      "feedbackIncorrect": "Words in -anin lose -in: Amerykanie.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amerykanie"
+        },
+        {
+          "key": "B",
+          "text": "Amerykanini"
+        },
+        {
+          "key": "C",
+          "text": "Amerykaninowie"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four sentences about the people in your class or at work, using the plural."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": "da-c1-01-particles",
+  "languageCode": "da",
+  "title": "Jo, da, vel, nu: the small words that carry the tone",
+  "level": "C1 · finesse",
+  "topic": "Modal particles",
+  "objective": "Understand and use the small words that change the tone of a sentence.",
+  "explanation": "Spoken Danish is full of short unstressed words that add attitude. jo = as we both know: “Det er jo søndag.” da = surely / I insist: “Det er da klart!” or a mild protest: “Du kan da bare spørge.” vel = I suppose, asking for agreement: “Du kommer vel i morgen?” nu = just, softening: “Nu skal du høre.” or “Det er nu ikke så dårligt.” (actually). They sit right after the verb (or after the subject in inverted order) and are never stressed.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.particles.modal",
+  "sortOrder": 60,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You expect the other person to agree that it is Sunday.",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: jo = as we both know.",
+      "feedbackIncorrect": "Something both of you know is marked with jo.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Det er jo søndag."
+        },
+        {
+          "key": "B",
+          "text": "Det er vel søndag?"
+        },
+        {
+          "key": "C",
+          "text": "Det er nu søndag."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "You are asking for confirmation: “You are coming tomorrow, I suppose?”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: vel asks for agreement.",
+      "feedbackIncorrect": "Use vel to ask for confirmation.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Du kommer vel i morgen?"
+        },
+        {
+          "key": "B",
+          "text": "Du kommer jo i morgen?"
+        },
+        {
+          "key": "C",
+          "text": "Du kommer da i morgen."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Det er ___ ikke så dårligt.” (actually, softening)",
+      "expectedAnswer": "nu",
+      "feedbackCorrect": "Correct: nu softens a contradiction.",
+      "feedbackIncorrect": "Use nu for a soft “actually”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Where does jo go?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: right after the verb.",
+      "feedbackIncorrect": "Particles sit right after the verb: “Hun har jo travlt.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hun har jo travlt."
+        },
+        {
+          "key": "B",
+          "text": "Jo hun har travlt."
+        },
+        {
+          "key": "C",
+          "text": "Hun har travlt jo."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short dialogue (four lines) between two colleagues. Use jo, da, vel and nu once each."
+    }
+  ]
+}

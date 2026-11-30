@@ -1,0 +1,74 @@
+{
+  "id": "pl-a2-02-aspect",
+  "languageCode": "pl",
+  "title": "Czytałem or przeczytałem? Finished or not",
+  "level": "A2 · co się stało",
+  "topic": "Verb aspect",
+  "objective": "Choose the imperfective or perfective verb for what you did.",
+  "explanation": "Most Polish verbs come in pairs. The imperfective tells about the activity, a process or a habit: “Wczoraj czytałem książkę.” (I was reading.) The perfective tells it is finished, with a result: “Przeczytałem całą książkę.” (I read the whole book.) Pairs: robić / zrobić, pisać / napisać, kupować / kupić, oglądać / obejrzeć. Only the perfective has the simple future: “Zrobię to jutro.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.aspect",
+  "sortOrder": 11,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I finished the whole letter.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: finished → perfective, napisałem.",
+      "feedbackIncorrect": "A finished result: perfective, napisałem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Napisałem cały list."
+        },
+        {
+          "key": "B",
+          "text": "Pisałem cały list."
+        },
+        {
+          "key": "C",
+          "text": "Piszę cały list."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Every day I bought bread.” (a habit)",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: a habit → imperfective.",
+      "feedbackIncorrect": "Habits take the imperfective: kupowałem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Codziennie kupowałem chleb."
+        },
+        {
+          "key": "B",
+          "text": "Codziennie kupiłem chleb."
+        },
+        {
+          "key": "C",
+          "text": "Codziennie kupię chleb."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jutro ___ (zrobić) zakupy.” (I will do)",
+      "expectedAnswer": "zrobię",
+      "feedbackCorrect": "Correct: perfective future.",
+      "feedbackIncorrect": "The perfective future: zrobię."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "The perfective of “oglądać” is ___.",
+      "expectedAnswer": "obejrzeć",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "oglądać / obejrzeć."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write two sentences about something you did for a long time and two about something you finished."
+    }
+  ]
+}

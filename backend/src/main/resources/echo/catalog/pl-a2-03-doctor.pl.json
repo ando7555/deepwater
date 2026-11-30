@@ -1,0 +1,74 @@
+{
+  "id": "pl-a2-03-doctor",
+  "languageCode": "pl",
+  "title": "U lekarza: boli mnie głowa",
+  "level": "A2 · sprawy codzienne",
+  "topic": "Health",
+  "objective": "Say what hurts and book a visit.",
+  "explanation": "“Boli mnie głowa.” (My head hurts: literally “the head hurts me”.) With more than one thing: “Bolą mnie nogi.” Other symptoms: “Mam gorączkę.” “Mam katar.” “Kaszlę.” To book: “Chciałbym / Chciałabym umówić się na wizytę.” At the end you may get a prescription: recepta, and a sick note: zwolnienie lekarskie (L4).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.functional.doctor",
+  "sortOrder": 12,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Your head hurts.",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Polish says “Boli mnie głowa.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Boli mnie głowa."
+        },
+        {
+          "key": "B",
+          "text": "Mam boli głowa."
+        },
+        {
+          "key": "C",
+          "text": "Głowa boli ja."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “___ mnie nogi.” (hurt, plural)",
+      "expectedAnswer": "Bolą",
+      "feedbackCorrect": "Correct: two legs → bolą.",
+      "feedbackIncorrect": "With a plural thing: bolą."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Mam ___.” (a fever: gorączka)",
+      "expectedAnswer": "gorączkę",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Accusative after mam: gorączkę."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "A woman books a visit:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: woman → chciałabym.",
+      "feedbackIncorrect": "A woman says chciałabym.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chciałabym umówić się na wizytę."
+        },
+        {
+          "key": "B",
+          "text": "Chciałbym umówić się na wizytę."
+        },
+        {
+          "key": "C",
+          "text": "Chcę wizyta."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Call the clinic: say who you are, what hurts and since when, and ask for a visit."
+    }
+  ]
+}

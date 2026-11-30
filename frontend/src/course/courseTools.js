@@ -7,6 +7,15 @@ export const COURSE_LEVELS = {
     { band: 'A2', title: 'Everyday Denmark', goal: 'Talk about what you did, see a doctor, rent a flat, take the bus and say what you can and must do.' },
     { band: 'B1', title: 'Work and society', goal: 'Handle the workplace and a job interview, give your opinion with reasons and write a clear email.' },
     { band: 'PD3', title: 'Exam readiness', goal: 'Know each part of Prøve i Dansk 3 and how to tackle it, then take the practice tests.' },
+    { band: 'B2', title: 'Beyond the exam', goal: 'Say what you would do, report what others said, use sin and hans right and link your arguments.' },
+    { band: 'C1', title: 'Fine tuning', goal: 'Sound natural with jo, da, vel and nu, use idioms and build long compound words.' },
+  ],
+  pl: [
+    { band: 'A1', title: 'Pierwsze kroki', goal: 'Introduce yourself, know the three genders, give prices and say what you have and do not have.' },
+    { band: 'A2', title: 'Codzienność', goal: 'Tell what happened, choose the right aspect, see a doctor, say where things are and make plans.' },
+    { band: 'B1', title: 'Egzamin B1', goal: 'The grammar, writing forms and speaking tasks of the state B1 exam, then the practice tests and handwritten writing checked by your teacher.' },
+    { band: 'B2', title: 'Styl i urzędy', goal: 'Use the passive, the conditional and adverbial participles, and write formally to offices and employers.' },
+    { band: 'C1', title: 'Precyzja', goal: 'Idioms, advanced argument and verbs of motion with prefixes.' },
   ],
 };
 

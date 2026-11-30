@@ -52,6 +52,7 @@ public class AccountController {
     PersonPhotoService.Photo upload(@RequestHeader(value = AUTH, required = false) String auth, @RequestPart("photo") MultipartFile file)
             throws IOException {
         String accountId = platform.requireAccount(auth);
+        if (file.getSize() > 5L * 1024 * 1024) throw new MaxUploadSizeExceededException(5L * 1024 * 1024);
         return photos.add(accountId, file.getBytes());
     }
 

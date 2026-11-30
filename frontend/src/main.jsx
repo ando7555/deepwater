@@ -15,6 +15,7 @@ import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
 import CourseManager from './course/CourseManager.jsx';
+import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
 import Auth from './Auth.jsx';
 import AppHeader from './AppHeader.jsx';
@@ -386,7 +387,7 @@ function App() {
       </section>
 
       <Tabs label="Echo sections" value={tab} onChange={setTab} items={[
-        { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' },
+        { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' }, { id: 'writing', label: 'Writing' },
         { id: 'cards', label: 'My cards', badge: cards.filter(card => card.due).length || '' }, { id: 'progress', label: 'Progress' },
       ]} />
 
@@ -407,6 +408,8 @@ function App() {
 
       {tab === 'cards' && <PhraseCards cards={cards} languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)}
         busy={busy} onSave={saveCard} onSaveMany={saveCards} onReview={reviewCard} onDelete={deleteCard} />}
+
+      {tab === 'writing' && <WritingPractice languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)} />}
 
       {tab === 'progress' && <CalmProgress home={home} cards={cards} />}
 

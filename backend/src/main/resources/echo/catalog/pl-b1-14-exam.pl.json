@@ -1,0 +1,80 @@
+{
+  "id": "pl-b1-14-exam",
+  "languageCode": "pl",
+  "title": "Egzamin B1: five parts and how to prepare",
+  "level": "B1 · egzamin",
+  "topic": "The B1 exam",
+  "objective": "Know the parts of the state B1 exam and how much time each takes.",
+  "explanation": "According to the exam guide you were given: 1. Rozumienie ze słuchu, about 30 min, 4–5 tasks; some recordings are played only once. 2. Rozumienie tekstów pisanych, about 30 min, 4–5 tasks, in any order. 3. Poprawność gramatyczna, 45 min, 8 tasks, 0.25–1 point per item. 4. Pisanie, 75 min: choose ONE set and write both tasks a and b. 5. Mówienie, about 15 min plus 5 min to prepare. Write in pen, not pencil, no correction fluid; write clearly with spaces between words. Check the current rules at certyfikatpolski.pl before the exam.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.exam.b1-overview",
+  "sortOrder": 33,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "In the writing part you …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "One set, both tasks a and b.",
+      "options": [
+        {
+          "key": "A",
+          "text": "choose one set and write both tasks a and b"
+        },
+        {
+          "key": "B",
+          "text": "write all three sets"
+        },
+        {
+          "key": "C",
+          "text": "write only task a"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "How many minutes for the grammar part?",
+      "expectedAnswer": "45",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Poprawność gramatyczna: 45 minutes.",
+      "acceptedAnswers": [
+        "45 min"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is NOT allowed in the written part?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: no korektor, no pencil.",
+      "feedbackIncorrect": "No korektor and no pencil.",
+      "options": [
+        {
+          "key": "A",
+          "text": "correction fluid (korektor)"
+        },
+        {
+          "key": "B",
+          "text": "a pen"
+        },
+        {
+          "key": "C",
+          "text": "the rough-work sheet (brudnopis)"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "The speaking part has about 15 minutes plus how many minutes to prepare?",
+      "expectedAnswer": "5",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "About 15 minutes plus 5 to prepare.",
+      "acceptedAnswers": [
+        "5 min"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Make your weekly plan for the exam: one thing for each of the five parts."
+    }
+  ]
+}

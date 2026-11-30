@@ -1,0 +1,74 @@
+{
+  "id": "pl-a2-05-plans",
+  "languageCode": "pl",
+  "title": "Będę pracować: plans and the future",
+  "level": "A2 · plany",
+  "topic": "Future",
+  "objective": "Talk about your plans for the weekend.",
+  "explanation": "Two futures. Imperfective verbs: będę + the infinitive (or the past form): “Będę pracować.” / “Będę pracował(a).” = I will be working. Perfective verbs have their own future form: zrobię, napiszę, kupię = I will do/write/buy (and finish). For near plans you can also use the present: “Jutro idę do kina.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.future",
+  "sortOrder": 14,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I will be studying all evening.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: a process → będę + infinitive.",
+      "feedbackIncorrect": "A process takes będę + infinitive.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Będę się uczyć cały wieczór."
+        },
+        {
+          "key": "B",
+          "text": "Nauczę się cały wieczór."
+        },
+        {
+          "key": "C",
+          "text": "Będę nauczę się cały wieczór."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jutro ___ (napisać) mail do szefa.” (I will write)",
+      "expectedAnswer": "napiszę",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Perfective future of napisać: napiszę."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “W sobotę ___ pracować.” (I will)",
+      "expectedAnswer": "będę",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "I will = będę."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is NOT correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: never będę + a perfective form.",
+      "feedbackIncorrect": "“Będę” never goes with a perfective form like zrobię.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Będę zrobię to jutro."
+        },
+        {
+          "key": "B",
+          "text": "Zrobię to jutro."
+        },
+        {
+          "key": "C",
+          "text": "Będę to robić jutro."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four sentences about your plans for next weekend."
+    }
+  ]
+}

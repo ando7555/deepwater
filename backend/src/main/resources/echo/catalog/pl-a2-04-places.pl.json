@@ -1,0 +1,74 @@
+{
+  "id": "pl-a2-04-places",
+  "languageCode": "pl",
+  "title": "W sklepie, na poczcie: where you are",
+  "level": "A2 · sprawy codzienne",
+  "topic": "Places and the locative",
+  "objective": "Say where you are with w or na and the locative.",
+  "explanation": "To say where something is, use w or na + the locative: w sklepie, w banku, w szkole, w domu; na poczcie, na dworcu, na uczelni, na koncercie. Which preposition goes with which place has to be learned with the word: na poczcie (post office), but w banku. To say where you are going, the case changes: do sklepu, do banku (genitive), but na pocztę (accusative).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.case.locative",
+  "sortOrder": 13,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I am at the post office.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: na poczcie.",
+      "feedbackIncorrect": "Poczta takes na: na poczcie.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jestem na poczcie."
+        },
+        {
+          "key": "B",
+          "text": "Jestem w poczcie."
+        },
+        {
+          "key": "C",
+          "text": "Jestem na poczta."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Pracuję w ___.” (bank)",
+      "expectedAnswer": "banku",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Locative of bank: w banku."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Idę do ___.” (sklep)",
+      "expectedAnswer": "sklepu",
+      "feedbackCorrect": "Correct: do + genitive.",
+      "feedbackIncorrect": "Going to: do sklepu."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“We are at the station.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "At the station: na dworcu.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jesteśmy na dworcu."
+        },
+        {
+          "key": "B",
+          "text": "Jesteśmy w dworzec."
+        },
+        {
+          "key": "C",
+          "text": "Jesteśmy do dworca."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four places you visit in a week, with w or na."
+    }
+  ]
+}

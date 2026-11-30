@@ -50,8 +50,8 @@ public class EchoCourseService {
     /** Publishes every draft (and withdrawn lesson) in one level of one language. Returns how many went live. */
     @Transactional
     public LevelPublished publishLevel(String teacherId, String languageCode, String band) {
-        if (languageCode == null || !List.of("da", "de").contains(languageCode))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose Danish or German.");
+        if (languageCode == null || !EchoService.COURSE_LANGUAGES.contains(languageCode))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose Danish, German or Polish.");
         if (band == null || band.isBlank() || band.length() > 16)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a level to publish.");
         String wanted = band.strip().toUpperCase(Locale.ROOT);
@@ -123,8 +123,8 @@ public class EchoCourseService {
         if (lesson == null || !lesson.isObject()) return List.of("is not a lesson (expected { \"title\": …, \"exercises\": [ … ] }).");
         List<String> problems = new ArrayList<>();
         String language = text(lesson, "languageCode");
-        if (language == null) problems.add("languageCode is missing (\"da\" for Danish, \"de\" for German).");
-        else if (!List.of("da", "de").contains(language)) problems.add("languageCode must be \"da\" or \"de\", not \"" + language + "\".");
+        if (language == null) problems.add("languageCode is missing (\"da\" Danish, \"de\" German, \"pl\" Polish).");
+        else if (!EchoService.COURSE_LANGUAGES.contains(language)) problems.add("languageCode must be \"da\", \"de\" or \"pl\", not \"" + language + "\".");
         need(lesson, TITLE, 240, problems);
         need(lesson, LEVEL, 32, problems);
         String level = text(lesson, LEVEL);
@@ -165,7 +165,11 @@ public class EchoCourseService {
         String language = text(lesson, "languageCode");
         String topic = text(lesson, "topic");
         String skillKey = text(lesson, "skillKey");
-        if (skillKey == null) skillKey = ("de".equals(language) ? "german." : "danish.") + slug(topic);
+        if (skillKey == null) skillKey = switch (language) {
+            case "de" -> "german.";
+            case "pl" -> "polish.";
+            default -> "danish.";
+        } + slug(topic);
         String source = text(lesson, "sourceReference");
         if (source == null) source = "Lesson file uploaded by the owner on " + LocalDate.now(ZoneId.of("Europe/Copenhagen")) + ".";
         List<ExerciseDraft> exercises = new ArrayList<>();

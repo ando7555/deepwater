@@ -1,0 +1,74 @@
+{
+  "id": "pl-a1-02-gender",
+  "languageCode": "pl",
+  "title": "Ten, ta, to: three genders",
+  "level": "A1 · pierwsze słowa",
+  "topic": "Gender of nouns",
+  "objective": "Recognise masculine, feminine and neuter nouns from their ending.",
+  "explanation": "Polish nouns have a gender you can usually see from the ending. Ending in a consonant: masculine, ten (ten dom, ten telefon). Ending in -a: feminine, ta (ta kawa, ta szkoła). Ending in -o, -e, -ę, -um: neuter, to (to okno, to morze, to muzeum). Watch out: some nouns for men end in -a but stay masculine (ten mężczyzna, ten kolega).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.noun.gender",
+  "sortOrder": 2,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is right?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: -a → feminine, ta.",
+      "feedbackIncorrect": "Kawa ends in -a, so it is feminine: ta kawa.",
+      "options": [
+        {
+          "key": "A",
+          "text": "ta kawa"
+        },
+        {
+          "key": "B",
+          "text": "ten kawa"
+        },
+        {
+          "key": "C",
+          "text": "to kawa"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is right?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: -o → neuter, to.",
+      "feedbackIncorrect": "Okno ends in -o: neuter, to okno.",
+      "options": [
+        {
+          "key": "A",
+          "text": "to okno"
+        },
+        {
+          "key": "B",
+          "text": "ta okno"
+        },
+        {
+          "key": "C",
+          "text": "ten okno"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Write ten, ta or to: “___ telefon”",
+      "expectedAnswer": "ten",
+      "feedbackCorrect": "Correct: ten telefon.",
+      "feedbackIncorrect": "Telefon ends in a consonant: masculine, ten."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Write ten, ta or to: “___ mężczyzna”",
+      "expectedAnswer": "ten",
+      "feedbackCorrect": "Correct: a man is masculine even with -a.",
+      "feedbackIncorrect": "Mężczyzna ends in -a but means a man, so: ten mężczyzna."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write five things in your room with ten, ta or to (for example: ten stół, ta lampa, to łóżko)."
+    }
+  ]
+}

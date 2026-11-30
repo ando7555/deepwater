@@ -67,7 +67,7 @@ class CourseLevelsTest {
 
         assertThat(post(PUBLISH_LEVEL, Map.of("l", "da", "b", "A2"), owner)).contains("Nothing in A2 is waiting to be published.");
         assertThat(post(PUBLISH_LEVEL, Map.of("l", "da", "b", "B1"), learner)).contains("Teacher access is not enabled");
-        assertThat(post(PUBLISH_LEVEL, Map.of("l", "pl", "b", "B1"), owner)).contains("Choose Danish or German.");
+        assertThat(post(PUBLISH_LEVEL, Map.of("l", "sv", "b", "B1"), owner)).contains("Choose Danish, German or Polish.");
     }
 
     @Test
