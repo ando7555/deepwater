@@ -1,0 +1,58 @@
+// The course as levels: A1 → A2 → B1 → exam. Shared by the learner's path and the owner's Course screen.
+
+/** What each level is for, per language. A level not listed here still shows, under its band name. */
+export const COURSE_LEVELS = {
+  da: [
+    { band: 'A1', title: 'Foundations', goal: 'Greet, introduce yourself, order, ask the way and make plans.' },
+    { band: 'A2', title: 'Everyday Denmark', goal: 'Talk about what you did, see a doctor, rent a flat, take the bus and say what you can and must do.' },
+    { band: 'B1', title: 'Work and society', goal: 'Handle the workplace and a job interview, give your opinion with reasons and write a clear email.' },
+    { band: 'PD3', title: 'Exam readiness', goal: 'Know each part of Prøve i Dansk 3 and how to tackle it, then take the practice tests.' },
+  ],
+};
+
+/** "A2 · everyday life" → "A2". Matches EchoCourseService.bandOf on the server. */
+export function bandOf(level) {
+  const band = (level || '').split('·')[0].trim().toUpperCase();
+  return band || 'OTHER';
+}
+
+/** The level's title for a language, or the band itself. */
+export function levelInfo(languageCode, band) {
+  const known = (COURSE_LEVELS[languageCode] || []).find(level => level.band === band);
+  return known || { band, title: band === 'OTHER' ? 'Other lessons' : band, goal: '' };
+}
+
+/**
+ * Owner view: lessons grouped by level in course order (known levels first, then any others),
+ * each with counts. Archived versions are left out.
+ */
+export function groupByLevel(lessons, languageCode) {
+  const order = (COURSE_LEVELS[languageCode] || []).map(level => level.band);
+  const groups = new Map(order.map(band => [band, []]));
+  lessons.filter(lesson => lesson.languageCode === languageCode && lesson.reviewStatus !== 'ARCHIVED' && !lesson.audio)
+    .forEach(lesson => {
+      const band = bandOf(lesson.level);
+      if (!groups.has(band)) groups.set(band, []);
+      groups.get(band).push(lesson);
+    });
+  return [...groups.entries()].map(([band, items]) => ({
+    ...levelInfo(languageCode, band),
+    band,
+    lessons: items,
+    waiting: items.filter(lesson => lesson.reviewStatus === 'DRAFT' || lesson.reviewStatus === 'UNPUBLISHED').length,
+    live: items.filter(lesson => lesson.reviewStatus === 'PUBLISHED').length,
+  }));
+}
+
+/** Plain-word status for the owner. */
+export function statusLabel(status) {
+  return { DRAFT: 'Not published yet', PUBLISHED: 'Learners see it', UNPUBLISHED: 'Taken down' }[status] || status;
+}
+
+/** Reads a dropped/chosen file as text; rejects anything that is clearly not a lesson file. */
+export function fileProblem(file) {
+  if (!file) return 'Choose a file.';
+  if (!/\.json$/i.test(file.name)) return 'A lesson file ends in .json.';
+  if (file.size > 400_000) return 'The file is too big. Split it into smaller files.';
+  return '';
+}

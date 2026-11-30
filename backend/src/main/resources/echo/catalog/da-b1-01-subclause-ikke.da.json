@@ -1,0 +1,74 @@
+{
+  "id": "da-b1-01-subclause-ikke",
+  "languageCode": "da",
+  "title": "…fordi jeg ikke har tid: ikke before the verb",
+  "level": "B1 · longer sentences",
+  "topic": "Word order in subclauses",
+  "objective": "Put ikke, altid and aldrig in the right place after fordi, at and hvis.",
+  "explanation": "In a main sentence, ikke comes after the verb: “Jeg har ikke tid.” In a subclause (after fordi, at, hvis, når, da, som, selvom) it moves in front of the verb: “…, fordi jeg ikke har tid.” The same goes for altid, aldrig, også and gerne: “Han siger, at han altid kommer for sent.” Tip: in a subclause, the order is word + subject + ikke + verb.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.subclause.adverb",
+  "sortOrder": 30,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: main sentence “kommer ikke”, subclause “ikke har”.",
+      "feedbackIncorrect": "In the subclause after fordi, ikke goes before the verb: “fordi jeg ikke har tid”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg kommer ikke, fordi jeg ikke har tid."
+        },
+        {
+          "key": "B",
+          "text": "Jeg kommer ikke, fordi jeg har ikke tid."
+        },
+        {
+          "key": "C",
+          "text": "Jeg ikke kommer, fordi jeg har ikke tid."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hun siger, at hun ___ ryger.” (never)",
+      "expectedAnswer": "aldrig",
+      "feedbackCorrect": "Correct: “at hun aldrig ryger”.",
+      "feedbackIncorrect": "In a subclause, aldrig comes before the verb: “at hun aldrig ryger”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“If you can't come, write to me.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: hvis + du + ikke + kan.",
+      "feedbackIncorrect": "After hvis: subject, then ikke, then the verb.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hvis du ikke kan komme, så skriv til mig."
+        },
+        {
+          "key": "B",
+          "text": "Hvis du kan ikke komme, så skriv til mig."
+        },
+        {
+          "key": "C",
+          "text": "Hvis kan du ikke komme, skriv til mig."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg er glad, fordi jeg ___ har fået et job.” (also / too)",
+      "expectedAnswer": "også",
+      "feedbackCorrect": "Correct: “fordi jeg også har fået et job”.",
+      "feedbackIncorrect": "Også goes before the verb in a subclause."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write two sentences with fordi that explain something you do not do, for example why you do not have a car."
+    }
+  ]
+}

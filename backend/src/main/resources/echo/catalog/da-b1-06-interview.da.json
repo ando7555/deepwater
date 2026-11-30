@@ -1,0 +1,74 @@
+{
+  "id": "da-b1-06-interview",
+  "languageCode": "da",
+  "title": "The job interview: talk about yourself",
+  "level": "B1 · work",
+  "topic": "Job interview",
+  "objective": "Answer the common interview questions in clear Danish.",
+  "explanation": "Expect: “Fortæl lidt om dig selv.” “Hvorfor søger du stillingen?” (Why are you applying for the job?) “Hvad er dine styrker og svagheder?” Useful answers: “Jeg har fem års erfaring med …”, “Jeg er god til at …”, “Jeg søger stillingen, fordi …”, “Jeg lærer hurtigt.” Words: stilling (position), ansøgning (application), erfaring (experience), uddannelse (education), løn (salary). Remember: after “jeg er god til at” comes the infinitive.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.functional.job-interview",
+  "sortOrder": 35,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“Why are you applying for the job?”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "The question is “Hvorfor søger du stillingen?”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hvorfor søger du stillingen?"
+        },
+        {
+          "key": "B",
+          "text": "Hvorfor ansøger du løn?"
+        },
+        {
+          "key": "C",
+          "text": "Hvad søger du stillingen?"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg har fem års ___ med salg.” (experience)",
+      "expectedAnswer": "erfaring",
+      "feedbackCorrect": "Correct: erfaring = experience.",
+      "feedbackIncorrect": "Experience is “erfaring”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg er god til ___ samarbejde.” (to)",
+      "expectedAnswer": "at",
+      "feedbackCorrect": "Correct: god til at + infinitive.",
+      "feedbackIncorrect": "After “god til” comes “at” + infinitive."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Your letter for a job is called …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: ansøgning = application.",
+      "feedbackIncorrect": "The letter you send is “en ansøgning”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "en ansøgning"
+        },
+        {
+          "key": "B",
+          "text": "en stilling"
+        },
+        {
+          "key": "C",
+          "text": "en løn"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Answer “Fortæl lidt om dig selv” in four sentences: education, experience, one strength, why this job."
+    }
+  ]
+}

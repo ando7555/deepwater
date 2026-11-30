@@ -1,0 +1,80 @@
+{
+  "id": "da-b1-08-society",
+  "languageCode": "da",
+  "title": "Words for the system: kommune, CPR, MitID",
+  "level": "B1 · society",
+  "topic": "Danish society",
+  "objective": "Understand the words you meet in letters from Danish authorities.",
+  "explanation": "kommunen: your municipality, which runs schools, childcare and many services. Borgerservice: the citizen service desk of the kommune. CPR-nummer: your personal ID number. MitID: the digital ID you use to log in to banks and public sites. Digital Post: letters from authorities arrive digitally (read in e-Boks or mit.dk). Skattestyrelsen (“SKAT”): the tax agency. a-kasse: unemployment insurance fund. fagforening: trade union. Check the current rules on borger.dk.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.vocabulary.society",
+  "sortOrder": 37,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Your personal ID number is your …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Your personal number is the CPR-nummer.",
+      "options": [
+        {
+          "key": "A",
+          "text": "CPR-nummer"
+        },
+        {
+          "key": "B",
+          "text": "MitID"
+        },
+        {
+          "key": "C",
+          "text": "a-kasse"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "You want unemployment insurance. You join …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: a-kasse = unemployment insurance fund.",
+      "feedbackIncorrect": "Unemployment insurance is an a-kasse.",
+      "options": [
+        {
+          "key": "A",
+          "text": "en a-kasse"
+        },
+        {
+          "key": "B",
+          "text": "Borgerservice"
+        },
+        {
+          "key": "C",
+          "text": "Skattestyrelsen"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "You log in to your bank with ___.",
+      "expectedAnswer": "MitID",
+      "feedbackCorrect": "Correct: MitID.",
+      "feedbackIncorrect": "The digital ID is MitID.",
+      "acceptedAnswers": [
+        "mit id"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "The municipality is called ___ (with “the”).",
+      "expectedAnswer": "kommunen",
+      "feedbackCorrect": "Correct: kommunen.",
+      "feedbackIncorrect": "Municipality: kommune, with the: kommunen.",
+      "acceptedAnswers": [
+        "kommune"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Explain in three sentences which authority you would contact to get childcare, to change your tax card, and to get a new ID."
+    }
+  ]
+}

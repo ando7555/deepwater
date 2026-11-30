@@ -1,0 +1,81 @@
+{
+  "id": "da-pd3-03-writing",
+  "languageCode": "da",
+  "title": "Writing: plan, link and check",
+  "level": "PD3 · exam readiness",
+  "topic": "Writing strategy",
+  "objective": "Plan a text with a clear structure and link your arguments.",
+  "explanation": "Spend a few minutes planning. Answer every point in the task: examiners check that you did. Use three parts: indledning (say what you write about), hoveddel (one point per paragraph with a reason or example), afslutning (sum up or say what you want). Link your points: først, desuden (moreover), derfor (therefore), dog / alligevel (however / still), til sidst. Match the reader: an email to a landlord is polite and direct; a debate piece gives your opinion with reasons. Check at the end: verb second, ikke in subclauses, adjective endings.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.exam.writing-strategy",
+  "sortOrder": 42,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“Therefore” is …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Therefore = derfor.",
+      "options": [
+        {
+          "key": "A",
+          "text": "derfor"
+        },
+        {
+          "key": "B",
+          "text": "desuden"
+        },
+        {
+          "key": "C",
+          "text": "dog"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Moreover” is ___.",
+      "expectedAnswer": "desuden",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Moreover = desuden.",
+      "acceptedAnswers": [
+        "i øvrigt",
+        "endvidere"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "What must you do with all the points in the task?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: missing a point costs marks.",
+      "feedbackIncorrect": "Answer every point; that is checked.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Answer every one of them"
+        },
+        {
+          "key": "B",
+          "text": "Pick your favourite one"
+        },
+        {
+          "key": "C",
+          "text": "Copy them into the text"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "The introduction of a text is called ___.",
+      "expectedAnswer": "indledning",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Introduction = indledning.",
+      "acceptedAnswers": [
+        "indledningen"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Plan (don't write yet) a debate piece: “Bør alle lære at kode i skolen?” Write your opinion, two reasons and one counter-argument as short notes."
+    }
+  ]
+}

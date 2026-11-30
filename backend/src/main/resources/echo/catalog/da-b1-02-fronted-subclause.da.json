@@ -1,0 +1,74 @@
+{
+  "id": "da-b1-02-fronted-subclause",
+  "languageCode": "da",
+  "title": "When I get home, I cook: start with the subclause",
+  "level": "B1 · longer sentences",
+  "topic": "Fronting a subclause",
+  "objective": "Start a sentence with a when/if/because part and keep the verb second.",
+  "explanation": "A whole subclause can stand first. It then counts as place one, so the main verb comes straight after the comma, before the subject: “Når jeg kommer hjem, laver jeg mad.” “Hvis det regner, tager vi bussen.” “Selvom jeg er træt, går jeg til træning.” This is the same verb-second rule as “I dag arbejder jeg”, just with a longer first part.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.main-clause.v2-subclause",
+  "sortOrder": 31,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: the subclause is place one, the verb laver is place two.",
+      "feedbackIncorrect": "After a fronted subclause the verb comes first: “…, laver jeg mad.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Når jeg kommer hjem, laver jeg mad."
+        },
+        {
+          "key": "B",
+          "text": "Når jeg kommer hjem, jeg laver mad."
+        },
+        {
+          "key": "C",
+          "text": "Når kommer jeg hjem, laver jeg mad."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hvis det regner, ___ vi bussen.” (tage, present)",
+      "expectedAnswer": "tager",
+      "feedbackCorrect": "Correct: “…, tager vi bussen.”",
+      "feedbackIncorrect": "The verb comes straight after the comma: “tager vi”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Although I'm tired, I go to training.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Subclause first (selvom jeg er træt), then verb, then subject: “går jeg”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Selvom jeg er træt, går jeg til træning."
+        },
+        {
+          "key": "B",
+          "text": "Selvom jeg er træt, jeg går til træning."
+        },
+        {
+          "key": "C",
+          "text": "Selvom er jeg træt, går jeg til træning."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Da jeg kom til Danmark, ___ jeg ingen dansk.” (kunne)",
+      "expectedAnswer": "kunne",
+      "feedbackCorrect": "Correct: “…, kunne jeg ingen dansk.”",
+      "feedbackIncorrect": "Verb second: “kunne jeg”."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences that each start with når, hvis or selvom."
+    }
+  ]
+}

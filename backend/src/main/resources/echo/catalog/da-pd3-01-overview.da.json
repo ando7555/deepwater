@@ -1,0 +1,88 @@
+{
+  "id": "da-pd3-01-overview",
+  "languageCode": "da",
+  "title": "How Prøve i Dansk 3 is built",
+  "level": "PD3 · exam readiness",
+  "topic": "The exam",
+  "objective": "Know the parts of PD3 and what each one asks of you.",
+  "explanation": "Prøve i Dansk 3 (PD3) ends Danskuddannelse 3 and sits at about B2. It has a written part and an oral part. Written: reading comprehension (læseforståelse) in two parts, and a written presentation (skriftlig fremstilling) where you write texts for a given purpose. Oral: listening comprehension (lytteforståelse), and oral communication (mundtlig kommunikation): you talk about a topic you prepared and discuss a topic given on the day. Exact timings and pass rules can change: check them with your sprogcenter before the exam.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.exam.pd3-overview",
+  "sortOrder": 40,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which part is the written presentation?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: skriftlig fremstilling = written presentation.",
+      "feedbackIncorrect": "Written presentation is “skriftlig fremstilling”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Skriftlig fremstilling"
+        },
+        {
+          "key": "B",
+          "text": "Læseforståelse"
+        },
+        {
+          "key": "C",
+          "text": "Lytteforståelse"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "In mundtlig kommunikation you …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "You present a prepared topic and discuss a new one.",
+      "options": [
+        {
+          "key": "A",
+          "text": "talk about a prepared topic and discuss a topic given on the day"
+        },
+        {
+          "key": "B",
+          "text": "read a text aloud"
+        },
+        {
+          "key": "C",
+          "text": "translate sentences"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Listening comprehension in Danish is ___.",
+      "expectedAnswer": "lytteforståelse",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Listening comprehension: lytteforståelse."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Who can confirm the exact timings and pass rules for your exam?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: rules can change, so check with your sprogcenter.",
+      "feedbackIncorrect": "Ask your sprogcenter; rules can change.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Your sprogcenter"
+        },
+        {
+          "key": "B",
+          "text": "Any app"
+        },
+        {
+          "key": "C",
+          "text": "Nobody: they never change"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write which PD3 part you find hardest and one thing you will do each week to prepare for it."
+    }
+  ]
+}

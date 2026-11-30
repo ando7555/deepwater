@@ -1,0 +1,74 @@
+{
+  "id": "da-b1-03-opinion",
+  "languageCode": "da",
+  "title": "I think, I believe, in my opinion: synes, tror, mener",
+  "level": "B1 · opinions",
+  "topic": "Giving your opinion",
+  "objective": "Give your opinion with a reason, and agree or disagree politely.",
+  "explanation": "Danish has three words for “think”. synes: your taste or experience (“Jeg synes, filmen var god.”). tror: you believe or guess something is true (“Jeg tror, det regner i morgen.”). mener: an opinion you can argue for (“Jeg mener, at skolerne skal have flere lærere.”). Useful frames: “Efter min mening …”, “Jeg er enig / uenig”, “På den ene side … på den anden side …”. A strong answer is opinion + reason + example.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.functional.opinion",
+  "sortOrder": 32,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You liked the film. Which word?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: taste and experience take synes.",
+      "feedbackIncorrect": "When you saw it yourself, use synes.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg synes, filmen var god."
+        },
+        {
+          "key": "B",
+          "text": "Jeg tror, filmen var god."
+        },
+        {
+          "key": "C",
+          "text": "Jeg mener, filmen var god."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "You are not sure, you guess: “I think it will rain tomorrow.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: a guess takes tror.",
+      "feedbackIncorrect": "A guess about facts takes tror.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg tror, det regner i morgen."
+        },
+        {
+          "key": "B",
+          "text": "Jeg synes, det regner i morgen."
+        },
+        {
+          "key": "C",
+          "text": "Jeg er enig, det regner i morgen."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg er ikke ___ med dig.” (agree)",
+      "expectedAnswer": "enig",
+      "feedbackCorrect": "Correct: enig = agree.",
+      "feedbackIncorrect": "Agree is “enig”: “Jeg er ikke enig med dig.”"
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “På den ene side er det dyrt, på den ___ side er det godt.”",
+      "expectedAnswer": "anden",
+      "feedbackCorrect": "Correct: på den anden side.",
+      "feedbackIncorrect": "The pair is “på den ene side … på den anden side”."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Should public transport be free? Write your opinion in three to four sentences: opinion, reason, example."
+    }
+  ]
+}

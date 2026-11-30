@@ -1,0 +1,74 @@
+{
+  "id": "da-a2-05-adjectives",
+  "languageCode": "da",
+  "title": "A big city, a big house: adjective endings",
+  "level": "A2 · describing",
+  "topic": "Adjectives",
+  "objective": "Describe things with the right adjective ending.",
+  "explanation": "Danish adjectives change their ending. With an en-word, no ending: en stor by. With an et-word, add -t: et stort hus. In the plural, add -e: store byer, store huse. With “the” in front (den/det/de), always -e: den store by, det store hus. Note: with an adjective, “the” moves to the front as a separate word: byen, but den store by.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.adjective.agreement",
+  "sortOrder": 24,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is right?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: et-word → -t.",
+      "feedbackIncorrect": "Hus is an et-word, so the adjective takes -t: et stort hus.",
+      "options": [
+        {
+          "key": "A",
+          "text": "et stort hus"
+        },
+        {
+          "key": "B",
+          "text": "et stor hus"
+        },
+        {
+          "key": "C",
+          "text": "et store hus"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Vi bor i en ___ lejlighed.” (ny = new)",
+      "expectedAnswer": "ny",
+      "feedbackCorrect": "Correct: en-word, no ending: en ny lejlighed.",
+      "feedbackIncorrect": "Lejlighed is an en-word, so no ending: “en ny lejlighed”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg kan godt lide de ___ huse.” (gammel = old; plural)",
+      "expectedAnswer": "gamle",
+      "feedbackCorrect": "Correct: gammel → gamle.",
+      "feedbackIncorrect": "Plural with de takes -e, and gammel shortens: gamle."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“the big city”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: den + adjective with -e + noun without ending.",
+      "feedbackIncorrect": "With an adjective, use den in front: “den store by”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "den store by"
+        },
+        {
+          "key": "B",
+          "text": "byen stor"
+        },
+        {
+          "key": "C",
+          "text": "den stor byen"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe your home in three sentences with at least three adjectives (for example stor, lille, ny, gammel, lys)."
+    }
+  ]
+}

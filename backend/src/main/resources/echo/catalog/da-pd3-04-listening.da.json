@@ -1,0 +1,77 @@
+{
+  "id": "da-pd3-04-listening",
+  "languageCode": "da",
+  "title": "Listening: numbers, times and the small words",
+  "level": "PD3 · exam readiness",
+  "topic": "Listening strategy",
+  "objective": "Catch numbers, times and negations when you listen.",
+  "explanation": "Before the audio starts, read the questions and guess what kind of answer you need: a number, a time, a place, yes or no. Danish numbers are the classic trap: 50 halvtreds, 60 tres, 70 halvfjerds, 80 firs, 90 halvfems, and the ones come first: 75 = femoghalvfjerds (five and seventy). Times: halv tre = 2:30. Listen for ikke, aldrig and men, which often hold the answer. On the first listen, catch the main idea; on the second, check details.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.exam.listening-strategy",
+  "sortOrder": 43,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“halvfjerds” is …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: halvfjerds = 70.",
+      "feedbackIncorrect": "Halvfjerds = 70 (halvtreds 50, tres 60, firs 80, halvfems 90).",
+      "options": [
+        {
+          "key": "A",
+          "text": "70"
+        },
+        {
+          "key": "B",
+          "text": "50"
+        },
+        {
+          "key": "C",
+          "text": "90"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Write the number: “femoghalvtreds”",
+      "expectedAnswer": "55",
+      "feedbackCorrect": "Correct: fem + halvtreds = 55.",
+      "feedbackIncorrect": "Ones first: fem (5) og halvtreds (50) = 55.",
+      "acceptedAnswers": [
+        "fifty-five"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Write the number: “toogfirs”",
+      "expectedAnswer": "82",
+      "feedbackCorrect": "Correct: to + firs = 82.",
+      "feedbackIncorrect": "To (2) og firs (80) = 82."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "You hear: “Mødet er ikke i morgen, men på torsdag.” When is the meeting?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: ikke … men gives the real answer.",
+      "feedbackIncorrect": "“ikke i morgen, men på torsdag”: Thursday.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thursday"
+        },
+        {
+          "key": "B",
+          "text": "Tomorrow"
+        },
+        {
+          "key": "C",
+          "text": "We don't know"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write five Danish numbers between 50 and 99 in words, then say them aloud. Check them in a dictionary."
+    }
+  ]
+}
