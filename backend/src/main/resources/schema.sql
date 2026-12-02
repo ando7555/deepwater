@@ -228,6 +228,22 @@ create table if not exists harbor_applications (
 );
 -- Styling and formatting check of the last uploaded CV, as JSON (CvCheck).
 alter table harbor_profiles add column if not exists cv_check varchar(8000);
+-- Harbor move planner: the person's plan for moving to Denmark (track, target date) and where each step stands.
+create table if not exists harbor_move_plans (
+  account_id varchar(36) primary key references accounts(id),
+  country varchar(2) not null default 'DK',
+  track varchar(16),
+  move_date date,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create table if not exists harbor_move_steps (
+  account_id varchar(36) not null references accounts(id),
+  step_id varchar(40) not null,
+  status varchar(8) not null,
+  note varchar(500),
+  updated_at timestamp with time zone not null default current_timestamp,
+  primary key(account_id, step_id)
+);
 -- Polish B1 practice exam attempts. result is the whole marked attempt as JSON (ExamService.Result).
 create table if not exists exam_attempts (
   id varchar(36) primary key,

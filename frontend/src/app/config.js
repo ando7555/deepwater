@@ -6,8 +6,8 @@
 export const PRODUCTS = [
   { id: 'echo', name: 'Echo', hint: 'Languages', tag: 'Danish, German or Polish',
     line: 'Short lessons that explain the pattern, reviews just before you would forget, and Danish PD3, German B1 and Polish B1 exam practice with an examiner that says if you look ready.' },
-  { id: 'harbor', name: 'Harbor', hint: 'Jobs', tag: 'Find a job in Denmark',
-    line: 'Upload your CV, see matched jobs in Denmark and the Nordics, with visa and language filters.' },
+  { id: 'harbor', name: 'Harbor', hint: 'Jobs', tag: 'Find a job and move to Denmark',
+    line: 'Upload your CV, see matched jobs in Denmark and the Nordics with visa and language filters, then follow a step-by-step plan for the move.' },
   { id: 'amber', name: 'Amber', hint: 'Connections', tag: 'Meet people, by choice',
     line: 'Dating and new friends. Every suggestion says why it appears, and chat opens only when you both say yes.' },
 ];
