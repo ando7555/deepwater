@@ -2,10 +2,10 @@ package com.deepwater.echo;
 
 import java.util.List;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.core.io.Resource;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.Resource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
@@ -23,10 +23,12 @@ class EchoCatalogImport {
             for (Resource resource : catalogs) {
                 transactions.executeWithoutResult(status -> {
                     try {
-                        importLesson(db, json.readValue(resource.getInputStream().readAllBytes(), LessonSeed.class));
+                        importLesson(
+                                db, json.readValue(resource.getInputStream().readAllBytes(), LessonSeed.class));
                     } catch (Exception ex) {
                         status.setRollbackOnly();
-                        throw new IllegalStateException("Could not import catalog lesson: " + resource.getFilename(), ex);
+                        throw new IllegalStateException(
+                                "Could not import catalog lesson: " + resource.getFilename(), ex);
                     }
                 });
             }
@@ -37,43 +39,84 @@ class EchoCatalogImport {
     private static void importLesson(JdbcTemplate db, LessonSeed lesson) {
         Integer exists = db.queryForObject("select count(*) from echo_lessons where id=?", Integer.class, lesson.id());
         if (exists != null && exists > 0) return;
-        db.update("insert into echo_lessons(id,language_code,title,level,topic,objective,explanation," +
-                  "source_reference,content_status,skill_key,sort_order,review_status,version) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                lesson.id(), lesson.languageCode(), lesson.title(), lesson.level(), lesson.topic(),
-                lesson.objective(), lesson.explanation(), lesson.sourceReference(),
+        db.update(
+                "insert into echo_lessons(id,language_code,title,level,topic,objective,explanation,"
+                        + "source_reference,content_status,skill_key,sort_order,review_status,version) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                lesson.id(),
+                lesson.languageCode(),
+                lesson.title(),
+                lesson.level(),
+                lesson.topic(),
+                lesson.objective(),
+                lesson.explanation(),
+                lesson.sourceReference(),
                 "Starter catalog — teacher review required",
-                lesson.skillKey(), lesson.sortOrder() != null ? lesson.sortOrder() : nextSortOrder(db, lesson.languageCode()), "DRAFT", 1);
+                lesson.skillKey(),
+                lesson.sortOrder() != null ? lesson.sortOrder() : nextSortOrder(db, lesson.languageCode()),
+                "DRAFT",
+                1);
         int position = 0;
         for (ExerciseSeed exercise : lesson.exercises()) importExercise(db, lesson.id(), ++position, exercise);
     }
 
     private static void importExercise(JdbcTemplate db, String lessonId, int position, ExerciseSeed exercise) {
         String exerciseId = lessonId + "-" + position;
-        db.update("insert into echo_exercises(id,lesson_id,position,task_type,prompt,expected_answer," +
-                  "feedback_correct,feedback_incorrect) values(?,?,?,?,?,?,?,?)",
-                exerciseId, lessonId, position, exercise.taskType(), exercise.prompt(),
-                exercise.expectedAnswer(), text(exercise.feedbackCorrect()), text(exercise.feedbackIncorrect()));
+        db.update(
+                "insert into echo_exercises(id,lesson_id,position,task_type,prompt,expected_answer,"
+                        + "feedback_correct,feedback_incorrect) values(?,?,?,?,?,?,?,?)",
+                exerciseId,
+                lessonId,
+                position,
+                exercise.taskType(),
+                exercise.prompt(),
+                exercise.expectedAnswer(),
+                text(exercise.feedbackCorrect()),
+                text(exercise.feedbackIncorrect()));
         EchoService.saveAcceptedAnswers(db, exerciseId, exercise.acceptedAnswers());
         int optionPosition = 0;
         for (OptionSeed option : exercise.options() == null ? List.<OptionSeed>of() : exercise.options()) {
-            db.update("insert into echo_exercise_options(exercise_id,option_key,option_text,sort_order) values(?,?,?,?)",
-                    exerciseId, option.key(), option.text(), ++optionPosition);
+            db.update(
+                    "insert into echo_exercise_options(exercise_id,option_key,option_text,sort_order) values(?,?,?,?)",
+                    exerciseId,
+                    option.key(),
+                    option.text(),
+                    ++optionPosition);
         }
     }
 
     private static int nextSortOrder(JdbcTemplate db, String languageCode) {
         Integer max = db.queryForObject(
-            "select coalesce(max(sort_order),0) from echo_lessons where language_code=?",
-            Integer.class, languageCode);
+                "select coalesce(max(sort_order),0) from echo_lessons where language_code=?",
+                Integer.class,
+                languageCode);
         return (max == null ? 0 : max) + 1;
     }
 
-    private static String text(String value) { return value == null ? "" : value; }
+    private static String text(String value) {
+        return value == null ? "" : value;
+    }
 
-    record LessonSeed(String id, String languageCode, String title, String level, String topic,
-                      String objective, String explanation, String sourceReference, String skillKey,
-                      Integer sortOrder, List<ExerciseSeed> exercises) {}
-    record ExerciseSeed(String taskType, String prompt, String expectedAnswer, List<String> acceptedAnswers, String feedbackCorrect,
-                        String feedbackIncorrect, List<OptionSeed> options) {}
+    record LessonSeed(
+            String id,
+            String languageCode,
+            String title,
+            String level,
+            String topic,
+            String objective,
+            String explanation,
+            String sourceReference,
+            String skillKey,
+            Integer sortOrder,
+            List<ExerciseSeed> exercises) {}
+
+    record ExerciseSeed(
+            String taskType,
+            String prompt,
+            String expectedAnswer,
+            List<String> acceptedAnswers,
+            String feedbackCorrect,
+            String feedbackIncorrect,
+            List<OptionSeed> options) {}
+
     record OptionSeed(String key, String text) {}
 }

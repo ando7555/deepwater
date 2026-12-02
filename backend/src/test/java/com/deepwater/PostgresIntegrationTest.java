@@ -32,23 +32,30 @@ class PostgresIntegrationTest {
     @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
-    @Autowired TestRestTemplate http;
-    @Autowired JdbcTemplate db;
+    @Autowired
+    TestRestTemplate http;
+
+    @Autowired
+    JdbcTemplate db;
 
     @Test
     void schemaAppliesOnPostgresAndASignedInJourneyWorks() {
         assertThat(db.queryForObject("select version()", String.class)).startsWith("PostgreSQL");
 
         String email = "pg-" + UUID.randomUUID() + "@example.test";
-        var registered = http.postForObject("/api/v1/auth/register",
-                Map.of("name", "Postgres Learner", "email", email, "password", "A-good-demo-password-2026"), Map.class);
+        var registered = http.postForObject(
+                "/api/v1/auth/register",
+                Map.of("name", "Postgres Learner", "email", email, "password", "A-good-demo-password-2026"),
+                Map.class);
         assertThat(registered).containsKey("token");
-        var signedIn = http.postForObject("/api/v1/auth/login", Map.of("email", email, "password", "A-good-demo-password-2026"), Map.class);
+        var signedIn = http.postForObject(
+                "/api/v1/auth/login", Map.of("email", email, "password", "A-good-demo-password-2026"), Map.class);
         assertThat(signedIn).containsKey("token");
 
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth((String) signedIn.get("token"));
-        var history = http.exchange("/api/v1/exam/polish-b1/attempts", HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        var history = http.exchange(
+                "/api/v1/exam/polish-b1/attempts", HttpMethod.GET, new HttpEntity<>(headers), String.class);
         assertThat(history.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(history.getBody()).isEqualTo("[]");
     }

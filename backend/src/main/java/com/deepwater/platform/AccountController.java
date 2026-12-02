@@ -49,7 +49,8 @@ public class AccountController {
 
     /** Upload one photo as multipart field "photo". It is re-encoded, so its metadata is dropped. */
     @PostMapping("/photos")
-    PersonPhotoService.Photo upload(@RequestHeader(value = AUTH, required = false) String auth, @RequestPart("photo") MultipartFile file)
+    PersonPhotoService.Photo upload(
+            @RequestHeader(value = AUTH, required = false) String auth, @RequestPart("photo") MultipartFile file)
             throws IOException {
         String accountId = platform.requireAccount(auth);
         if (file.getSize() > 5L * 1024 * 1024) throw new MaxUploadSizeExceededException(5L * 1024 * 1024);
@@ -79,9 +80,12 @@ public class AccountController {
     ResponseEntity<Map<String, Object>> export(@RequestHeader(value = AUTH, required = false) String auth) {
         Map<String, Object> data = accounts.export(platform.requireAccount(auth));
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"deepwater-data-" + LocalDate.now(java.time.ZoneOffset.UTC) + ".json\"")
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"deepwater-data-" + LocalDate.now(java.time.ZoneOffset.UTC) + ".json\"")
                 .cacheControl(CacheControl.noStore())
-                .contentType(MediaType.APPLICATION_JSON).body(data);
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(data);
     }
 
     /** Signs this account out on every device, including this one. */
@@ -90,10 +94,10 @@ public class AccountController {
         return Map.of("sessionsEnded", accounts.signOutEverywhere(platform.requireAccount(auth)));
     }
 
-
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ProblemDetail> tooLarge() {
         return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
-                .body(ProblemDetail.forStatusAndDetail(HttpStatus.CONTENT_TOO_LARGE, "The photo must be 5 MB or smaller."));
+                .body(ProblemDetail.forStatusAndDetail(
+                        HttpStatus.CONTENT_TOO_LARGE, "The photo must be 5 MB or smaller."));
     }
 }

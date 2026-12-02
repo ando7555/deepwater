@@ -6,7 +6,6 @@ import com.deepwater.workspace.WorkspaceService.TaskInput;
 import com.deepwater.workspace.WorkspaceService.TaskView;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,7 +30,8 @@ public class WorkspaceController {
     private final AgentRoles roles;
     private final WorkspaceVoice voice;
 
-    public WorkspaceController(PlatformService platform, WorkspaceService workspace, AgentRoles roles, WorkspaceVoice voice) {
+    public WorkspaceController(
+            PlatformService platform, WorkspaceService workspace, AgentRoles roles, WorkspaceVoice voice) {
         this.platform = platform;
         this.workspace = workspace;
         this.roles = roles;
@@ -43,9 +43,14 @@ public class WorkspaceController {
      * recent conversation; the role answers in a few spoken sentences, which the browser reads aloud.
      */
     @PostMapping("/roles/{roleId}/talk")
-    WorkspaceVoice.Reply talk(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String roleId,
-                              @RequestBody TalkRequest body) {
-        return voice.talk(platform.requireAccount(auth), roleId, body == null ? null : body.messages(),
+    WorkspaceVoice.Reply talk(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String roleId,
+            @RequestBody TalkRequest body) {
+        return voice.talk(
+                platform.requireAccount(auth),
+                roleId,
+                body == null ? null : body.messages(),
                 body == null ? null : body.text());
     }
 
@@ -54,13 +59,15 @@ public class WorkspaceController {
 
     /** The saved conversation with one role, so it can be continued later. */
     @GetMapping("/roles/{roleId}/talk")
-    Map<String, Object> conversation(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String roleId) {
+    Map<String, Object> conversation(
+            @RequestHeader(value = AUTH, required = false) String auth, @PathVariable String roleId) {
         return Map.of("turns", voice.conversation(platform.requireAccount(auth), roleId));
     }
 
     /** Starts a new conversation with one role. */
     @org.springframework.web.bind.annotation.DeleteMapping("/roles/{roleId}/talk")
-    org.springframework.http.ResponseEntity<Void> forget(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String roleId) {
+    org.springframework.http.ResponseEntity<Void> forget(
+            @RequestHeader(value = AUTH, required = false) String auth, @PathVariable String roleId) {
         voice.forget(platform.requireAccount(auth), roleId);
         return org.springframework.http.ResponseEntity.noContent().build();
     }
@@ -78,7 +85,8 @@ public class WorkspaceController {
     }
 
     @GetMapping("/tasks")
-    List<TaskView> tasks(@RequestHeader(value = AUTH, required = false) String auth, @RequestParam(required = false) String status) {
+    List<TaskView> tasks(
+            @RequestHeader(value = AUTH, required = false) String auth, @RequestParam(required = false) String status) {
         return workspace.tasks(platform.requireAccount(auth), status);
     }
 
@@ -93,17 +101,26 @@ public class WorkspaceController {
     }
 
     @PutMapping("/tasks/{id}")
-    TaskView edit(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @RequestBody EditRequest body) {
+    TaskView edit(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody EditRequest body) {
         return workspace.edit(platform.requireAccount(auth), id, version(body.version()), body.task());
     }
 
     @PostMapping("/tasks/{id}/approve")
-    TaskView approve(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @RequestBody MoveRequest body) {
+    TaskView approve(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody MoveRequest body) {
         return workspace.approve(platform.requireAccount(auth), id, version(body.version()));
     }
 
     @PostMapping("/tasks/{id}/reject")
-    TaskView reject(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @RequestBody MoveRequest body) {
+    TaskView reject(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody MoveRequest body) {
         return workspace.reject(platform.requireAccount(auth), id, version(body.version()), body.note());
     }
 
@@ -113,17 +130,26 @@ public class WorkspaceController {
     }
 
     @PostMapping("/tasks/{id}/evidence")
-    TaskView evidence(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @RequestBody MoveRequest body) {
+    TaskView evidence(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody MoveRequest body) {
         return workspace.submitEvidence(platform.requireAccount(auth), Actor.owner(), id, body.note());
     }
 
     @PostMapping("/tasks/{id}/accept")
-    TaskView accept(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @RequestBody MoveRequest body) {
+    TaskView accept(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody MoveRequest body) {
         return workspace.accept(platform.requireAccount(auth), id, version(body.version()));
     }
 
     @PostMapping("/tasks/{id}/send-back")
-    TaskView sendBack(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @RequestBody MoveRequest body) {
+    TaskView sendBack(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody MoveRequest body) {
         return workspace.sendBack(platform.requireAccount(auth), id, version(body.version()), body.note());
     }
 
@@ -132,8 +158,10 @@ public class WorkspaceController {
     record EditRequest(Integer version, TaskInput task) {}
 
     private static int version(Integer version) {
-        if (version == null) throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
-                "Send the task version you saw, so a stale screen cannot overwrite a newer change.");
+        if (version == null)
+            throw new ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Send the task version you saw, so a stale screen cannot overwrite a newer change.");
         return version;
     }
 }

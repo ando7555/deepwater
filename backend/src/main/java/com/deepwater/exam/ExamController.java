@@ -3,7 +3,6 @@ package com.deepwater.exam;
 import com.deepwater.platform.PlatformService;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,26 +30,37 @@ public class ExamController {
     }
 
     @GetMapping
-    Map<String, Object> exam(@RequestHeader(value = AUTHORIZATION, required = false) String auth, @PathVariable String examId) {
+    Map<String, Object> exam(
+            @RequestHeader(value = AUTHORIZATION, required = false) String auth, @PathVariable String examId) {
         platform.requireAccount(auth);
-        return Map.of("exam", content.publicExam(examId), "passPercent", exams.passPercent(), "aiExaminer", exams.aiExaminer());
+        return Map.of(
+                "exam",
+                content.publicExam(examId),
+                "passPercent",
+                exams.passPercent(),
+                "aiExaminer",
+                exams.aiExaminer());
     }
 
     @PostMapping("/attempts")
-    ExamService.Result submit(@RequestHeader(value = AUTHORIZATION, required = false) String auth, @PathVariable String examId,
-                              @RequestBody Submission body) {
+    ExamService.Result submit(
+            @RequestHeader(value = AUTHORIZATION, required = false) String auth,
+            @PathVariable String examId,
+            @RequestBody Submission body) {
         return exams.submit(platform.requireAccount(auth), examId, body == null ? null : body.answers());
     }
 
     @GetMapping("/attempts")
-    List<ExamService.AttemptSummary> history(@RequestHeader(value = AUTHORIZATION, required = false) String auth,
-                                             @PathVariable String examId) {
+    List<ExamService.AttemptSummary> history(
+            @RequestHeader(value = AUTHORIZATION, required = false) String auth, @PathVariable String examId) {
         return exams.history(platform.requireAccount(auth), examId);
     }
 
     @GetMapping("/attempts/{id}")
-    ExamService.Result attempt(@RequestHeader(value = AUTHORIZATION, required = false) String auth, @PathVariable String examId,
-                               @PathVariable String id) {
+    ExamService.Result attempt(
+            @RequestHeader(value = AUTHORIZATION, required = false) String auth,
+            @PathVariable String examId,
+            @PathVariable String id) {
         return exams.attempt(platform.requireAccount(auth), examId, id);
     }
 

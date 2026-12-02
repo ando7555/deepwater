@@ -4,25 +4,24 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,12 +35,18 @@ public class AuthController {
     private final GoogleAuthService google;
     private final EmailVerificationService verification;
     private final PersonProfileService profiles;
-    @Value("${deepwater.frontend.base-url:http://localhost:5173}") private String frontendBaseUrl;
-    /** The state cookie is only sent to the Google sign-in endpoints. */
-    @Value("${deepwater.auth.state-cookie-path:/api/v1/auth/google}") private String stateCookiePath;
 
-    public AuthController(PlatformService platform, GoogleAuthService google, EmailVerificationService verification,
-                          PersonProfileService profiles) {
+    @Value("${deepwater.frontend.base-url:http://localhost:5173}")
+    private String frontendBaseUrl;
+    /** The state cookie is only sent to the Google sign-in endpoints. */
+    @Value("${deepwater.auth.state-cookie-path:/api/v1/auth/google}")
+    private String stateCookiePath;
+
+    public AuthController(
+            PlatformService platform,
+            GoogleAuthService google,
+            EmailVerificationService verification,
+            PersonProfileService profiles) {
         this.platform = platform;
         this.google = google;
         this.verification = verification;
@@ -77,7 +82,8 @@ public class AuthController {
 
     @DeleteMapping("/account")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void deleteAccount(@RequestHeader(value = "Authorization", required = false) String authorization,
+    void deleteAccount(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestBody DeleteRequest body) {
         platform.deleteAccount(authorization, body.confirmEmail());
     }
@@ -92,9 +98,13 @@ public class AuthController {
 
     /** Google redirects here. The browser is sent back to the frontend with a one-time code, never a session token. */
     @GetMapping("/google/callback")
-    void googleCallback(@RequestParam(required = false) String code, @RequestParam(required = false) String state,
-            @RequestParam(required = false) String error, HttpServletRequest request,
-            HttpServletResponse response) throws IOException {
+    void googleCallback(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String error,
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
         response.addHeader("Set-Cookie", stateCookie("", 0).toString());
         if (error != null || code == null || !stateMatches(state, request)) {
             frontendRedirect(response, LOGIN_ERROR, error != null ? "cancelled" : "failed");
@@ -121,19 +131,24 @@ public class AuthController {
     }
 
     /** Sends the reason as JSON ({"detail": ...}) so the sign-in page can show it. */
-
     private boolean stateMatches(String state, HttpServletRequest request) {
         if (state == null || request.getCookies() == null) return false;
         return Arrays.stream(request.getCookies())
                 .filter(c -> STATE_COOKIE.equals(c.getName()))
                 .map(Cookie::getValue)
-                .anyMatch(v -> MessageDigest.isEqual(v.getBytes(StandardCharsets.UTF_8), state.getBytes(StandardCharsets.UTF_8)));
+                .anyMatch(v -> MessageDigest.isEqual(
+                        v.getBytes(StandardCharsets.UTF_8), state.getBytes(StandardCharsets.UTF_8)));
     }
 
     private ResponseCookie stateCookie(String value, long maxAgeSeconds) {
         // Lax is enough: Google returns to the callback with a top-level GET navigation.
-        return ResponseCookie.from(STATE_COOKIE, value).httpOnly(true).secure(google.usesHttps())
-                .sameSite("Lax").path(stateCookiePath).maxAge(maxAgeSeconds).build();
+        return ResponseCookie.from(STATE_COOKIE, value)
+                .httpOnly(true)
+                .secure(google.usesHttps())
+                .sameSite("Lax")
+                .path(stateCookiePath)
+                .maxAge(maxAgeSeconds)
+                .build();
     }
 
     private void frontendRedirect(HttpServletResponse response, String param, String value) throws IOException {
@@ -143,7 +158,10 @@ public class AuthController {
     }
 
     record Credentials(String name, String email, String password, String phone) {}
+
     record LoginCode(String code) {}
+
     record DeleteRequest(String confirmEmail) {}
+
     record VerifyRequest(String token) {}
 }

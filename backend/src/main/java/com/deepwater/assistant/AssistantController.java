@@ -57,22 +57,29 @@ class AssistantController {
     }
 
     @DeleteMapping("/consent")
-    ResponseEntity<Void> withdrawConsent(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth) {
+    ResponseEntity<Void> withdrawConsent(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth) {
         consent.withdraw(platform.requireAccount(auth));
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping(value = "/runs", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    SseEmitter run(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth, @RequestBody RunInput body) {
+    SseEmitter run(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth,
+            @RequestBody RunInput body) {
         String account = platform.requireAccount(auth);
         String sharedWith = assistant.sharesDataWith();
         if (!consent.given(account, sharedWith))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Ask Deepwater needs your permission first: your questions and your Deepwater data go to " + sharedWith + " to answer them.");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Ask Deepwater needs your permission first: your questions and your Deepwater data go to "
+                            + sharedWith + " to answer them.");
         RunInput input = body == null ? new RunInput(null, null) : body;
         List<AssistantService.ChatMessage> messages = input.messages();
         assistant.validate(account, messages);
-        String threadId = input.threadId() == null || input.threadId().isBlank() ? java.util.UUID.randomUUID().toString() : input.threadId();
+        String threadId = input.threadId() == null || input.threadId().isBlank()
+                ? java.util.UUID.randomUUID().toString()
+                : input.threadId();
         SseEmitter emitter = new SseEmitter(TIMEOUT_MS);
         Thread.startVirtualThread(() -> {
             try {

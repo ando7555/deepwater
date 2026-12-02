@@ -38,8 +38,11 @@ class McpController {
     private final ObjectMapper json;
     private final String version;
 
-    McpController(PlatformService platform, DeepwaterTools tools, ObjectMapper json,
-                  @Value("${deepwater.mcp.server-version:0.1.0}") String version) {
+    McpController(
+            PlatformService platform,
+            DeepwaterTools tools,
+            ObjectMapper json,
+            @Value("${deepwater.mcp.server-version:0.1.0}") String version) {
         this.platform = platform;
         this.tools = tools;
         this.json = json;
@@ -47,8 +50,9 @@ class McpController {
     }
 
     @PostMapping(value = "/mcp", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<?> handle(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
-                             @RequestBody(required = false) JsonNode message) {
+    ResponseEntity<?> handle(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestBody(required = false) JsonNode message) {
         String account;
         try {
             account = platform.requireAccount(authorization);
@@ -57,7 +61,9 @@ class McpController {
                     .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer realm=\"deepwater\"")
                     .body(error(null, -32001, "Send your Deepwater session token as Authorization: Bearer <token>."));
         }
-        if (message == null || !message.isObject() || !"2.0".equals(message.path(JSONRPC).asString(""))
+        if (message == null
+                || !message.isObject()
+                || !"2.0".equals(message.path(JSONRPC).asString(""))
                 || !message.path("method").isString())
             return ResponseEntity.badRequest().body(error(null, -32600, "Send one JSON-RPC 2.0 request."));
 
@@ -67,24 +73,29 @@ class McpController {
         if (id == null || id.isNull()) return ResponseEntity.accepted().build();
 
         JsonNode params = message.path("params");
-        return ResponseEntity.ok(switch (method) {
-            case "initialize" -> result(id, initialize(params));
-            case "ping" -> result(id, Map.of());
-            case "tools/list" -> result(id, Map.of("tools", tools.listFor(account)));
-            case "tools/call" -> callTool(id, account, params);
-            default -> error(id, -32601, "Unknown method: " + method);
-        });
+        return ResponseEntity.ok(
+                switch (method) {
+                    case "initialize" -> result(id, initialize(params));
+                    case "ping" -> result(id, Map.of());
+                    case "tools/list" -> result(id, Map.of("tools", tools.listFor(account)));
+                    case "tools/call" -> callTool(id, account, params);
+                    default -> error(id, -32601, "Unknown method: " + method);
+                });
     }
 
     /** No server-to-client event stream in this version; the spec allows answering 405 here. */
     @GetMapping("/mcp")
     ResponseEntity<Void> stream() {
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).header(HttpHeaders.ALLOW, "POST").build();
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .header(HttpHeaders.ALLOW, "POST")
+                .build();
     }
 
     @DeleteMapping("/mcp")
     ResponseEntity<Void> endSession() {
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).header(HttpHeaders.ALLOW, "POST").build();
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .header(HttpHeaders.ALLOW, "POST")
+                .build();
     }
 
     private Map<String, Object> initialize(JsonNode params) {
@@ -94,9 +105,11 @@ class McpController {
         out.put("protocolVersion", chosen);
         out.put("capabilities", Map.of("tools", Map.of("listChanged", false)));
         out.put("serverInfo", Map.of("name", "deepwater", "title", "Deepwater", "version", version));
-        out.put("instructions", "Tools for the signed-in Deepwater member: Echo language learning (overview, phrase cards, "
-                + "adding a card), Harbor jobs (matched jobs, application tracker), Polish B1 practice results, and their own "
-                + "Amber profile. Every tool sees only this member's data.");
+        out.put(
+                "instructions",
+                "Tools for the signed-in Deepwater member: Echo language learning (overview, phrase cards, "
+                        + "adding a card), Harbor jobs (matched jobs, application tracker), Polish B1 practice results, and their own "
+                        + "Amber profile. Every tool sees only this member's data.");
         return out;
     }
 
@@ -109,7 +122,9 @@ class McpController {
         @SuppressWarnings("unchecked")
         Map<String, Object> args = rawArgs.isObject() ? json.convertValue(rawArgs, Map.class) : Map.of();
         DeepwaterTools.Outcome outcome = tools.call(account, tool, args);
-        return result(id, Map.of("content", List.of(Map.of("type", "text", "text", outcome.text())), "isError", outcome.error()));
+        return result(
+                id,
+                Map.of("content", List.of(Map.of("type", "text", "text", outcome.text())), "isError", outcome.error()));
     }
 
     private static Map<String, Object> result(JsonNode id, Object result) {

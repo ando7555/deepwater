@@ -25,34 +25,66 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @AnalyzeClasses(packages = "com.deepwater", importOptions = ImportOption.DoNotIncludeTests.class)
 class ModuleBoundariesTest {
-    private static final String[] PRODUCTS = {"com.deepwater.echo..", "com.deepwater.amber..", "com.deepwater.harbor..",
-            "com.deepwater.exam..", "com.deepwater.writing..", "com.deepwater.pricing.."};
-    private static final String[] ADAPTERS = {"com.deepwater.assistant..", "com.deepwater.mcp..", "com.deepwater.workspace..",
-            "com.deepwater.api..", "com.deepwater.notify.."};
+    private static final String[] PRODUCTS = {
+        "com.deepwater.echo..",
+        "com.deepwater.amber..",
+        "com.deepwater.harbor..",
+        "com.deepwater.exam..",
+        "com.deepwater.writing..",
+        "com.deepwater.pricing.."
+    };
+    private static final String[] ADAPTERS = {
+        "com.deepwater.assistant..",
+        "com.deepwater.mcp..",
+        "com.deepwater.workspace..",
+        "com.deepwater.api..",
+        "com.deepwater.notify.."
+    };
 
     @ArchTest
-    static final ArchRule modulesHaveNoCycles = slices().matching("com.deepwater.(*)..").should().beFreeOfCycles();
+    static final ArchRule modulesHaveNoCycles =
+            slices().matching("com.deepwater.(*)..").should().beFreeOfCycles();
 
     @ArchTest
-    static final ArchRule commonDependsOnNoModule = noClasses().that().resideInAPackage("com.deepwater.common..")
-            .should().dependOnClassesThat().resideInAnyPackage(concat(PRODUCTS, ADAPTERS, "com.deepwater.platform..", "com.deepwater.tools.."));
+    static final ArchRule commonDependsOnNoModule = noClasses()
+            .that()
+            .resideInAPackage("com.deepwater.common..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(concat(PRODUCTS, ADAPTERS, "com.deepwater.platform..", "com.deepwater.tools.."));
 
     @ArchTest
-    static final ArchRule platformDependsOnNoProduct = noClasses().that().resideInAPackage("com.deepwater.platform..")
-            .should().dependOnClassesThat().resideInAnyPackage(concat(PRODUCTS, ADAPTERS, "com.deepwater.tools.."));
+    static final ArchRule platformDependsOnNoProduct = noClasses()
+            .that()
+            .resideInAPackage("com.deepwater.platform..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(concat(PRODUCTS, ADAPTERS, "com.deepwater.tools.."));
 
     @ArchTest
-    static final ArchRule productsDoNotReachUpIntoAdapters = noClasses().that().resideInAnyPackage(PRODUCTS)
-            .should().dependOnClassesThat().resideInAnyPackage(ADAPTERS);
+    static final ArchRule productsDoNotReachUpIntoAdapters = noClasses()
+            .that()
+            .resideInAnyPackage(PRODUCTS)
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(ADAPTERS);
 
     @ArchTest
-    static final ArchRule controllersDoNotRunSql = noClasses().that().areAnnotatedWith(RestController.class)
-            .should().dependOnClassesThat().areAssignableTo(JdbcTemplate.class)
+    static final ArchRule controllersDoNotRunSql = noClasses()
+            .that()
+            .areAnnotatedWith(RestController.class)
+            .should()
+            .dependOnClassesThat()
+            .areAssignableTo(JdbcTemplate.class)
             .because("SQL belongs in services, so every endpoint goes through the same rules");
 
     @ArchTest
-    static final ArchRule controllersAreNotUsedByOtherClasses = classes().that().areAnnotatedWith(RestController.class)
-            .should().onlyHaveDependentClassesThat().haveNameMatching(".*Controller.*")
+    static final ArchRule controllersAreNotUsedByOtherClasses = classes()
+            .that()
+            .areAnnotatedWith(RestController.class)
+            .should()
+            .onlyHaveDependentClassesThat()
+            .haveNameMatching(".*Controller.*")
             .because("shared code belongs in a service or in common, not in another module's controller");
 
     private static String[] concat(String[] a, String[] b, String... more) {

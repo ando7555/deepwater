@@ -40,7 +40,8 @@ public class AmberController {
     }
 
     @PutMapping("/profile")
-    AmberService.MyProfile save(@RequestHeader(value = AUTH, required = false) String auth, @RequestBody AmberService.ProfileInput body) {
+    AmberService.MyProfile save(
+            @RequestHeader(value = AUTH, required = false) String auth, @RequestBody AmberService.ProfileInput body) {
         return amber.save(platform.requireAccount(auth), body);
     }
 
@@ -71,7 +72,8 @@ public class AmberController {
     }
 
     @PostMapping("/invitations")
-    AmberConnections.InvitationView invite(@RequestHeader(value = AUTH, required = false) String auth, @RequestBody MemberRequest body) {
+    AmberConnections.InvitationView invite(
+            @RequestHeader(value = AUTH, required = false) String auth, @RequestBody MemberRequest body) {
         return connections.invite(platform.requireAccount(auth), body.memberId());
     }
 
@@ -104,21 +106,26 @@ public class AmberController {
     }
 
     @GetMapping("/connections/{id}/messages")
-    List<AmberConnections.Message> messages(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
+    List<AmberConnections.Message> messages(
+            @RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
         return connections.messages(platform.requireAccount(auth), id);
     }
 
     @PostMapping("/connections/{id}/messages")
-    AmberConnections.Message send(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id,
-                                  @RequestBody MessageRequest body) {
+    AmberConnections.Message send(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody MessageRequest body) {
         return connections.send(platform.requireAccount(auth), id, body.body());
     }
 
     /** Ends a conversation for both. The optional body {"note": "NOT_A_MATCH"} sends one of the fixed kind goodbyes. */
     @PostMapping("/connections/{id}/leave")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void leaveConnection(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id,
-                         @RequestBody(required = false) LeaveRequest body) {
+    void leaveConnection(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody(required = false) LeaveRequest body) {
         connections.leave(platform.requireAccount(auth), id, body == null ? null : body.note());
     }
 
@@ -130,8 +137,10 @@ public class AmberController {
 
     /** Another member's photo, when this viewer may see it (see AmberService.photo). */
     @GetMapping("/members/{memberId}/photos/{photoId}")
-    ResponseEntity<byte[]> photo(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String memberId,
-                                 @PathVariable String photoId) {
+    ResponseEntity<byte[]> photo(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String memberId,
+            @PathVariable String photoId) {
         return PrivateImages.jpeg(amber.photo(platform.requireAccount(auth), memberId, photoId));
     }
 
@@ -148,7 +157,10 @@ public class AmberController {
     }
 
     record MemberRequest(String memberId) {}
+
     record MessageRequest(String body) {}
+
     record ReportRequest(String memberId, String reason, String note) {}
+
     record LeaveRequest(String note) {}
 }

@@ -34,20 +34,31 @@ public class WritingController {
     private final WritingService writing;
 
     public WritingController(PlatformService platform, WritingTasks tasks, WritingService writing) {
-        this.platform = platform; this.tasks = tasks; this.writing = writing;
+        this.platform = platform;
+        this.tasks = tasks;
+        this.writing = writing;
     }
 
     @GetMapping("/tasks")
-    Map<String, Object> tasks(@RequestHeader(value = AUTH, required = false) String auth, @RequestParam String language) {
+    Map<String, Object> tasks(
+            @RequestHeader(value = AUTH, required = false) String auth, @RequestParam String language) {
         platform.requireAccount(auth);
-        return Map.of("tasks", tasks.forLanguage(language), "aiCheck", writing.aiCheck(),
-                "aiSharesWith", writing.aiSharesWith() == null ? "" : writing.aiSharesWith());
+        return Map.of(
+                "tasks",
+                tasks.forLanguage(language),
+                "aiCheck",
+                writing.aiCheck(),
+                "aiSharesWith",
+                writing.aiSharesWith() == null ? "" : writing.aiSharesWith());
     }
 
     /** Multipart field "pages": 1-3 photos of the handwritten page(s), in order. */
     @PostMapping(value = "/tasks/{taskId}/submissions", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    WritingService.Submission submit(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String taskId,
-                                     @RequestPart("pages") List<MultipartFile> files) throws IOException {
+    WritingService.Submission submit(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String taskId,
+            @RequestPart("pages") List<MultipartFile> files)
+            throws IOException {
         String account = platform.requireAccount(auth);
         List<byte[]> pages = new ArrayList<>();
         for (MultipartFile file : files == null ? List.<MultipartFile>of() : files) pages.add(file.getBytes());
@@ -60,10 +71,15 @@ public class WritingController {
     }
 
     @GetMapping("/submissions/{id}/pages/{position}")
-    ResponseEntity<byte[]> page(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id, @PathVariable int position) {
+    ResponseEntity<byte[]> page(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @PathVariable int position) {
         String account = platform.requireAccount(auth);
         boolean teacher = "TEACHER".equals(platform.role(account));
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.noStore())
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .cacheControl(CacheControl.noStore())
                 .body(writing.page(account, teacher, id, position));
     }
 
@@ -74,14 +90,18 @@ public class WritingController {
     }
 
     @PutMapping("/review/{id}")
-    WritingService.Submission verify(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id,
-                                     @RequestBody WritingService.Verification check) {
+    WritingService.Submission verify(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String id,
+            @RequestBody WritingService.Verification check) {
         return writing.verify(platform.requireTeacher(auth), id, check);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ProblemDetail> tooBig(MaxUploadSizeExceededException ex) {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
-                .body(ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "The photos are too big together. Use smaller photos (at most 16 MB in total)."));
+                .body(ProblemDetail.forStatusAndDetail(
+                        HttpStatus.PAYLOAD_TOO_LARGE,
+                        "The photos are too big together. Use smaller photos (at most 16 MB in total)."));
     }
 }

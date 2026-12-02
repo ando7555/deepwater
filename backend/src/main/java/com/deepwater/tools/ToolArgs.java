@@ -40,7 +40,8 @@ public final class ToolArgs {
 
     public static List<String> strings(Map<String, Object> args, String name) {
         Object value = args.get(name);
-        if (!(value instanceof List<?> list)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, name + " must be a list of strings.");
+        if (!(value instanceof List<?> list))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, name + " must be a list of strings.");
         return list.stream().map(String::valueOf).toList();
     }
 
@@ -54,7 +55,8 @@ public final class ToolArgs {
     public static Boolean bool(Map<String, Object> args, String name) {
         Object value = args.get(name);
         if (value instanceof Boolean b) return b;
-        if (value instanceof String text && (text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false"))) return Boolean.valueOf(text);
+        if (value instanceof String text && (text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false")))
+            return Boolean.valueOf(text);
         return null;
     }
 }

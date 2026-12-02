@@ -12,8 +12,12 @@ public interface ToolProvider {
     List<DeepwaterTools.Tool> tools();
 
     /** Whether this account may see and call these tools over MCP. Default: every signed-in account. */
-    default boolean visibleTo(String accountId) { return true; }
+    default boolean visibleTo(String accountId) {
+        return true;
+    }
 
     /** Whether Ask Deepwater (the in-app assistant) may offer these tools. Default: yes. */
-    default boolean offeredToAssistant() { return true; }
+    default boolean offeredToAssistant() {
+        return true;
+    }
 }

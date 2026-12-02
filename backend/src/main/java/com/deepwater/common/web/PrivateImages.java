@@ -11,8 +11,10 @@ public final class PrivateImages {
 
     /** A photo as image/jpeg that only the signed-in viewer's browser may keep for a few minutes. */
     public static ResponseEntity<byte[]> jpeg(byte[] bytes) {
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG)
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePrivate())
-                .header("X-Content-Type-Options", "nosniff").body(bytes);
+                .header("X-Content-Type-Options", "nosniff")
+                .body(bytes);
     }
 }
