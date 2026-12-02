@@ -1,5 +1,6 @@
 package com.deepwater.platform;
 
+import com.deepwater.common.web.PrivateImages;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,7 +23,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * The person's own account: profile photos, a download of their data, and signing out everywhere. The text fields
@@ -71,7 +71,7 @@ public class AccountController {
     /** The person's own photo, for their profile page. */
     @GetMapping("/photos/{id}")
     ResponseEntity<byte[]> photo(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
-        return jpeg(photos.bytes(platform.requireAccount(auth), id));
+        return PrivateImages.jpeg(photos.bytes(platform.requireAccount(auth), id));
     }
 
     /** Everything Deepwater keeps about this account, as a JSON file. */
@@ -90,17 +90,6 @@ public class AccountController {
         return Map.of("sessionsEnded", accounts.signOutEverywhere(platform.requireAccount(auth)));
     }
 
-    /** A photo as image/jpeg that only the signed-in viewer's browser may keep for a few minutes. */
-    public static ResponseEntity<byte[]> jpeg(byte[] bytes) {
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG)
-                .cacheControl(CacheControl.maxAge(java.time.Duration.ofMinutes(5)).cachePrivate())
-                .header("X-Content-Type-Options", "nosniff").body(bytes);
-    }
-
-    @ExceptionHandler(ResponseStatusException.class)
-    ResponseEntity<ProblemDetail> problem(ResponseStatusException ex) {
-        return ResponseEntity.status(ex.getStatusCode()).body(ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason()));
-    }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ProblemDetail> tooLarge() {

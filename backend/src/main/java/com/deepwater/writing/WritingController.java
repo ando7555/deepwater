@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Handwritten writing practice: tasks, handing in photos, the learner's results and the teacher's check queue. */
 @RestController
@@ -78,11 +77,6 @@ public class WritingController {
     WritingService.Submission verify(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id,
                                      @RequestBody WritingService.Verification check) {
         return writing.verify(platform.requireTeacher(auth), id, check);
-    }
-
-    @ExceptionHandler(ResponseStatusException.class)
-    ResponseEntity<ProblemDetail> problem(ResponseStatusException ex) {
-        return ResponseEntity.status(ex.getStatusCode()).body(ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason()));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

@@ -102,11 +102,13 @@ class McpController {
 
     private Map<String, Object> callTool(JsonNode id, String account, JsonNode params) {
         String name = params.path("name").asString("");
-        if (tools.find(name) == null) return error(id, -32602, "Unknown tool: " + name);
+        // A tool this account may not see is reported as unknown, the same as in tools/list (the service checks again).
+        DeepwaterTools.Tool tool = tools.find(name);
+        if (tool == null || !tools.visibleTo(tool, account)) return error(id, -32602, "Unknown tool: " + name);
         JsonNode rawArgs = params.path("arguments");
         @SuppressWarnings("unchecked")
         Map<String, Object> args = rawArgs.isObject() ? json.convertValue(rawArgs, Map.class) : Map.of();
-        DeepwaterTools.Outcome outcome = tools.call(account, name, args);
+        DeepwaterTools.Outcome outcome = tools.call(account, tool, args);
         return result(id, Map.of("content", List.of(Map.of("type", "text", "text", outcome.text())), "isError", outcome.error()));
     }
 

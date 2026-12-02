@@ -1,5 +1,12 @@
 package com.deepwater.tools;
 
+import static com.deepwater.tools.ToolArgs.bool;
+import static com.deepwater.tools.ToolArgs.integer;
+import static com.deepwater.tools.ToolArgs.optional;
+import static com.deepwater.tools.ToolArgs.prop;
+import static com.deepwater.tools.ToolArgs.schema;
+import static com.deepwater.tools.ToolArgs.text;
+
 import com.deepwater.amber.AmberService;
 import com.deepwater.echo.EchoCardService;
 import com.deepwater.echo.EchoService;
@@ -7,7 +14,6 @@ import com.deepwater.exam.ExamContent;
 import com.deepwater.exam.ExamService;
 import com.deepwater.harbor.ApplicationService;
 import com.deepwater.harbor.JobSearchService;
-import com.deepwater.workspace.WorkspaceService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +21,6 @@ import java.util.function.BiFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
@@ -47,15 +52,13 @@ public class DeepwaterTools {
     private static final Logger log = LoggerFactory.getLogger(DeepwaterTools.class);
     private final Map<String, Tool> tools = new LinkedHashMap<>();
     private final ObjectMapper json;
-    private final WorkspaceService workspace;
-    /** Workspace tools are for the owner's AI roles in Claude Code only: listed over MCP to the owner, never to the assistant. */
-    static final String WORKSPACE_PREFIX = "workspace_";
+    /** Which provider offered each tool from another module (absent = built in, visible to everyone). */
+    private final Map<String, ToolProvider> providerOf = new LinkedHashMap<>();
 
     DeepwaterTools(EchoService echo, EchoCardService cards, JobSearchService jobs, ApplicationService applications,
-             ExamService exams, AmberService amber, WorkspaceService workspace, ObjectMapper json,
+             ExamService exams, AmberService amber, List<ToolProvider> providers, ObjectMapper json,
              @Value("${deepwater.tools.enabled:}") String enabled) {
         this.json = json;
-        this.workspace = workspace;
         add(new Tool("echo_overview", "Echo learning overview",
                 "The person's Echo language-learning state: chosen language, goal, the suggested next step, "
                         + "answer totals, and each lesson with its mastery (0 to 1) and whether it is due for review.",
@@ -114,7 +117,12 @@ public class DeepwaterTools {
                         + "Never returns anything about other members.",
                 schema(Map.of(), List.of()), true,
                 (account, args) -> amber.profile(account)));
-        addWorkspaceTools(workspace);
+        for (ToolProvider provider : providers) {
+            for (Tool tool : provider.tools()) {
+                add(tool);
+                providerOf.put(tool.name(), provider);
+            }
+        }
         keepOnly(enabled);
     }
 
@@ -127,67 +135,23 @@ public class DeepwaterTools {
         return tools.values().stream().map(Tool::descriptor).toList();
     }
 
-    /** The MCP tools/list answer for one account: workspace tools appear only for the workspace owner. */
+    /** The MCP tools/list answer for one account: a provider may limit its tools to some accounts (the owner's workspace). */
     public List<Map<String, Object>> listFor(String accountId) {
-        boolean owner = workspace.isOwner(accountId);
-        return tools.values().stream().filter(t -> owner || !isWorkspace(t)).map(Tool::descriptor).toList();
+        return tools.values().stream().filter(t -> visibleTo(t, accountId)).map(Tool::descriptor).toList();
     }
 
-    /** The tools Ask Deepwater may offer the model: everything except the owner's workspace tools. */
+    /** Whether this account may see and call the tool over MCP. */
+    public boolean visibleTo(Tool tool, String accountId) {
+        ToolProvider provider = providerOf.get(tool.name());
+        return provider == null || provider.visibleTo(accountId);
+    }
+
+    /** The tools Ask Deepwater may offer the model: everything a provider has not kept out (the owner's workspace tools). */
     public List<Tool> forAssistant() {
-        return tools.values().stream().filter(t -> !isWorkspace(t)).toList();
-    }
-
-    private static boolean isWorkspace(Tool tool) {
-        return tool.name().startsWith(WORKSPACE_PREFIX);
-    }
-
-    /**
-     * The owner's AI roles (deepwater-developer agents in Claude Code) read approved tasks, propose new ones, start
-     * their own task and hand in evidence. There is deliberately no tool to approve, reject or accept: those are the
-     * owner's moves in the workspace screen, so no AI role can approve its own work.
-     */
-    private void addWorkspaceTools(WorkspaceService workspace) {
-        var role = prop("string", "Your role id: product-manager, ai-architect, ml-engineer, reliability-engineer or algorithm-developer.");
-        add(new Tool("workspace_tasks", "AI workspace tasks",
-                "The owner's AI workspace tasks, newest first, each with status, role, objective, acceptance criteria and, "
-                        + "for approved work, the hand-off text. Filter by status: PROPOSED, APPROVED, IN_PROGRESS, IN_REVIEW, DONE, REJECTED.",
-                schema(Map.of("status", prop("string", "Only tasks with this status, for example APPROVED.")), List.of()), true,
-                (account, args) -> workspace.tasks(account, optional(args, "status"))));
-        add(new Tool("workspace_propose_task", "Propose a workspace task",
-                "Proposes a new task for the owner to approve. It does nothing until the owner approves it in the workspace.",
-                schema(Map.of("roleId", role,
-                        "title", prop("string", "Short, verb first, under 120 characters."),
-                        "product", Map.of("type", "string", "enum", List.copyOf(new java.util.TreeSet<>(WorkspaceService.PRODUCTS))),
-                        "assignTo", prop("string", "The role that should do the work. Default: yourself."),
-                        "objective", prop("string", "What the task should achieve and why."),
-                        "acceptanceCriteria", Map.of("type", "array", "items", Map.of("type", "string"),
-                                "description", "Testable criteria, Given/When/Then where possible.")),
-                        List.of("roleId", "title", "product", "objective", "acceptanceCriteria")), false,
-                (account, args) -> {
-                    String me = text(args, "roleId");
-                    String assignee = optional(args, "assignTo");
-                    return workspace.propose(account, WorkspaceService.Actor.agent(me), new WorkspaceService.TaskInput(
-                            text(args, "title"), text(args, "product"), assignee == null ? me : assignee,
-                            text(args, "objective"), strings(args, "acceptanceCriteria")));
-                }));
-        add(new Tool("workspace_start_task", "Start a workspace task",
-                "Marks an approved task of your role as in progress. Call it before changing code.",
-                schema(Map.of("roleId", role, "taskId", prop("string", "The task id.")), List.of("roleId", "taskId")), false,
-                (account, args) -> workspace.start(account, WorkspaceService.Actor.agent(text(args, "roleId")), text(args, "taskId"))));
-        add(new Tool("workspace_submit_evidence", "Hand in a workspace task for review",
-                "Sends your in-progress task to the owner for review, with evidence: the pull request link and the real test "
-                        + "result lines. Never claim tests you did not run.",
-                schema(Map.of("roleId", role, "taskId", prop("string", "The task id."),
-                        "evidence", prop("string", "Pull request link and test result lines.")), List.of("roleId", "taskId", "evidence")), false,
-                (account, args) -> workspace.submitEvidence(account, WorkspaceService.Actor.agent(text(args, "roleId")),
-                        text(args, "taskId"), text(args, "evidence"))));
-    }
-
-    private static List<String> strings(Map<String, Object> args, String name) {
-        Object value = args.get(name);
-        if (!(value instanceof List<?> list)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, name + " must be a list of strings.");
-        return list.stream().map(String::valueOf).toList();
+        return tools.values().stream().filter(t -> {
+            ToolProvider provider = providerOf.get(t.name());
+            return provider == null || provider.offeredToAssistant();
+        }).toList();
     }
 
     public Tool find(String name) {
@@ -283,43 +247,5 @@ public class DeepwaterTools {
             return job;
         }).toList());
         return out;
-    }
-
-    private static Map<String, Object> schema(Map<String, Object> properties, List<String> required) {
-        Map<String, Object> schema = new LinkedHashMap<>();
-        schema.put("type", "object");
-        schema.put("properties", properties);
-        if (!required.isEmpty()) schema.put("required", required);
-        schema.put("additionalProperties", false);
-        return schema;
-    }
-
-    private static Map<String, Object> prop(String type, String description) {
-        return Map.of("type", type, "description", description);
-    }
-
-    private static String text(Map<String, Object> args, String name) {
-        Object value = args.get(name);
-        if (!(value instanceof String s) || s.isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "\"" + name + "\" is required.");
-        return s;
-    }
-
-    private static String optional(Map<String, Object> args, String name) {
-        return args.get(name) instanceof String s && !s.isBlank() ? s : null;
-    }
-
-    private static Integer integer(Map<String, Object> args, String name) {
-        Object value = args.get(name);
-        if (value instanceof Number n) return n.intValue();
-        if (value instanceof String text && text.strip().matches("-?\\d{1,9}")) return Integer.valueOf(text.strip());
-        return null; // small local models sometimes send numbers as text
-    }
-
-    private static Boolean bool(Map<String, Object> args, String name) {
-        Object value = args.get(name);
-        if (value instanceof Boolean b) return b;
-        if (value instanceof String text && (text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false"))) return Boolean.valueOf(text);
-        return null;
     }
 }

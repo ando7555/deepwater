@@ -1,13 +1,11 @@
 package com.deepwater.amber;
 
-import com.deepwater.platform.AccountController;
+import com.deepwater.common.web.PrivateImages;
 import com.deepwater.platform.PlatformService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Amber's REST API. Same Deepwater sign-in as Echo and Harbor, but nothing here works until the person
@@ -135,7 +132,7 @@ public class AmberController {
     @GetMapping("/members/{memberId}/photos/{photoId}")
     ResponseEntity<byte[]> photo(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String memberId,
                                  @PathVariable String photoId) {
-        return AccountController.jpeg(amber.photo(platform.requireAccount(auth), memberId, photoId));
+        return PrivateImages.jpeg(amber.photo(platform.requireAccount(auth), memberId, photoId));
     }
 
     @PostMapping("/safety/block")
@@ -148,11 +145,6 @@ public class AmberController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void report(@RequestHeader(value = AUTH, required = false) String auth, @RequestBody ReportRequest body) {
         amber.report(platform.requireAccount(auth), body.memberId(), body.reason(), body.note());
-    }
-
-    @ExceptionHandler(ResponseStatusException.class)
-    ResponseEntity<ProblemDetail> problem(ResponseStatusException ex) {
-        return ResponseEntity.status(ex.getStatusCode()).body(ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason()));
     }
 
     record MemberRequest(String memberId) {}

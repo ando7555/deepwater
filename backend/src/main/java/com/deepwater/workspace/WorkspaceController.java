@@ -6,9 +6,7 @@ import com.deepwater.workspace.WorkspaceService.TaskInput;
 import com.deepwater.workspace.WorkspaceService.TaskView;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -137,10 +135,5 @@ public class WorkspaceController {
         if (version == null) throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
                 "Send the task version you saw, so a stale screen cannot overwrite a newer change.");
         return version;
-    }
-
-    @ExceptionHandler(ResponseStatusException.class)
-    ResponseEntity<ProblemDetail> problem(ResponseStatusException ex) {
-        return ResponseEntity.status(ex.getStatusCode()).body(ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason()));
     }
 }

@@ -1,4 +1,4 @@
-package com.deepwater.platform;
+package com.deepwater.echo;
 
 import java.util.List;
 import org.springframework.boot.ApplicationRunner;
@@ -14,7 +14,7 @@ import tools.jackson.databind.ObjectMapper;
  * All lesson text lives in the JSON files under echo/catalog/; runtime edits are stored in SQL.
  */
 @Configuration
-class DemoData {
+class EchoCatalogImport {
     @Bean
     ApplicationRunner importStarterDraft(JdbcTemplate db, ObjectMapper json, TransactionTemplate transactions) {
         return args -> {
@@ -53,7 +53,7 @@ class DemoData {
                   "feedback_correct,feedback_incorrect) values(?,?,?,?,?,?,?,?)",
                 exerciseId, lessonId, position, exercise.taskType(), exercise.prompt(),
                 exercise.expectedAnswer(), text(exercise.feedbackCorrect()), text(exercise.feedbackIncorrect()));
-        com.deepwater.echo.EchoService.saveAcceptedAnswers(db, exerciseId, exercise.acceptedAnswers());
+        EchoService.saveAcceptedAnswers(db, exerciseId, exercise.acceptedAnswers());
         int optionPosition = 0;
         for (OptionSeed option : exercise.options() == null ? List.<OptionSeed>of() : exercise.options()) {
             db.update("insert into echo_exercise_options(exercise_id,option_key,option_text,sort_order) values(?,?,?,?)",
