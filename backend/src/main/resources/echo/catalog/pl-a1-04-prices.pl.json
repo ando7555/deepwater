@@ -1,0 +1,74 @@
+{
+  "id": "pl-a1-04-prices",
+  "languageCode": "pl",
+  "title": "Ile to kosztuje? złoty, złote, złotych",
+  "level": "A1 · na co dzień",
+  "topic": "Numbers and prices",
+  "objective": "Ask for prices and say them with the right form of złoty.",
+  "explanation": "“Ile to kosztuje?” (How much is it?) The word after a number changes: 1 złoty; 2, 3, 4 (and 22, 23, 24 …) złote; 5–21 and other numbers złotych: 5 złotych, 12 złotych, 25 złotych. The same pattern goes for many nouns: 2 bilety, 5 biletów.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.numeral.prices",
+  "sortOrder": 4,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“4 zł” is read as …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: 2–4 → złote.",
+      "feedbackIncorrect": "After 2, 3, 4: złote.",
+      "options": [
+        {
+          "key": "A",
+          "text": "cztery złote"
+        },
+        {
+          "key": "B",
+          "text": "cztery złotych"
+        },
+        {
+          "key": "C",
+          "text": "cztery złoty"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “To kosztuje pięć ___.”",
+      "expectedAnswer": "złotych",
+      "feedbackCorrect": "Correct: 5 → złotych.",
+      "feedbackIncorrect": "After 5 and more: złotych."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Bilet kosztuje dwadzieścia dwa ___.”",
+      "expectedAnswer": "złote",
+      "feedbackCorrect": "Correct: 22 ends in 2 → złote.",
+      "feedbackIncorrect": "22, 23, 24 behave like 2, 3, 4: złote."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "How do you ask the price?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "“Ile to kosztuje?”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ile to kosztuje?"
+        },
+        {
+          "key": "B",
+          "text": "Ile to jest kosztować?"
+        },
+        {
+          "key": "C",
+          "text": "Jak drogi to?"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short shopping dialogue: ask for two things and their prices."
+    }
+  ]
+}

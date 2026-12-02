@@ -393,3 +393,28 @@ create table if not exists workspace_talk (
   created_at timestamp with time zone not null
 );
 create index if not exists workspace_talk_role on workspace_talk(account_id, role_id, created_at);
+
+-- Handwritten writing practice: the learner hands in photos of a page written by hand; the AI checks it like a
+-- teacher (word count, marked mistakes, missing task points, comment), then the teacher verifies before the learner
+-- sees the result. status: WAITING_FOR_TEACHER (AI checked or AI unavailable) or VERIFIED.
+create table if not exists writing_submissions (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  task_id varchar(60) not null,
+  status varchar(24) not null,
+  ai_check varchar(20000),
+  ai_note varchar(500),
+  final_check varchar(20000),
+  verified_by varchar(36),
+  verified_at timestamp with time zone,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists writing_submissions_account on writing_submissions(account_id, created_at);
+create index if not exists writing_submissions_status on writing_submissions(status, created_at);
+create table if not exists writing_pages (
+  submission_id varchar(36) not null references writing_submissions(id),
+  account_id varchar(36) not null references accounts(id),
+  position integer not null,
+  bytes bytea not null,
+  primary key (submission_id, position)
+);

@@ -1,0 +1,74 @@
+{
+  "id": "pl-b2-04-formal",
+  "languageCode": "pl",
+  "title": "Uprzejmie proszę: formal letters and emails",
+  "level": "B2 · urzędy i praca",
+  "topic": "Formal register",
+  "objective": "Write a formal request to an office or an employer.",
+  "explanation": "Formal phrases: “Zwracam się z prośbą o …” (I am writing to ask for …), “Uprzejmie proszę o …”, “W nawiązaniu do rozmowy telefonicznej …”, “W załączeniu przesyłam …” (attached I send …), “Będę wdzięczny / wdzięczna za szybką odpowiedź.”, “Z poważaniem”. Use Pan / Pani / Państwo with capitals in letters, and full sentences without slang.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.writing.formal-register",
+  "sortOrder": 43,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I am writing to ask for a certificate.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Formal: Zwracam się z prośbą o …",
+      "options": [
+        {
+          "key": "A",
+          "text": "Zwracam się z prośbą o zaświadczenie."
+        },
+        {
+          "key": "B",
+          "text": "Chcę zaświadczenie."
+        },
+        {
+          "key": "C",
+          "text": "Daj mi zaświadczenie."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “W ___ przesyłam moje CV.” (attached)",
+      "expectedAnswer": "załączeniu",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Attached: w załączeniu."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "A woman: “Będę ___ za odpowiedź.” (grateful)",
+      "expectedAnswer": "wdzięczna",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Woman: wdzięczna."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Formal closing:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Z poważaniem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Z poważaniem"
+        },
+        {
+          "key": "B",
+          "text": "Pa pa"
+        },
+        {
+          "key": "C",
+          "text": "Ściskam"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a formal email to your city office asking for a residence certificate (zaświadczenie o zameldowaniu), 80–120 words."
+    }
+  ]
+}

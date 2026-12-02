@@ -1,0 +1,77 @@
+{
+  "id": "pl-b1-09-invitation-advert",
+  "languageCode": "pl",
+  "title": "Zaproszenie i ogłoszenie: short texts for the exam",
+  "level": "B1 · pisanie",
+  "topic": "Invitation and advert",
+  "objective": "Write an invitation and an advert that contain every required piece of information.",
+  "explanation": "Short exam texts are marked on content first: everything the task asks must be there. Invitation: who invites, to what, when (day and time), where, what will happen, and e.g. “Wstęp wolny”. Phrases: “Serdecznie zapraszamy na …”, “Spotkanie odbędzie się w czwartek, 27 listopada, o godzinie 18:00 w sali głównej.” Advert (ogłoszenie): goal, description, price, contact: “Wynajmę pokój …”, “Sprzedam rower …”, “Zginął pies …”, “Kontakt: tel. …”. Count your words: too few or too many costs points.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.writing.short-forms",
+  "sortOrder": 28,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which line is missing in this invitation: “Zapraszamy na koncert w sobotę o 19:00. Wstęp wolny.”?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: kto zaprasza? gdzie?",
+      "feedbackIncorrect": "Always check: who invites, to what, when, where.",
+      "options": [
+        {
+          "key": "A",
+          "text": "who invites and where"
+        },
+        {
+          "key": "B",
+          "text": "the date"
+        },
+        {
+          "key": "C",
+          "text": "nothing"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Spotkanie ___ się w czwartek.” (will take place)",
+      "expectedAnswer": "odbędzie",
+      "feedbackCorrect": "Correct: odbędzie się.",
+      "feedbackIncorrect": "Will take place = odbędzie się."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "An advert to rent out a room starts: “___ pokój.” (I will rent out)",
+      "expectedAnswer": "Wynajmę",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Wynajmę = I will rent out.",
+      "acceptedAnswers": [
+        "wynajmę"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Wstęp wolny” means …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Wstęp wolny = free entry.",
+      "options": [
+        {
+          "key": "A",
+          "text": "free entry"
+        },
+        {
+          "key": "B",
+          "text": "slow entrance"
+        },
+        {
+          "key": "C",
+          "text": "no entry"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write an invitation (about 40 words) to a meeting with a writer at the city library. Then count your words."
+    }
+  ]
+}

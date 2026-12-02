@@ -1,0 +1,74 @@
+{
+  "id": "da-b2-01-conditional",
+  "languageCode": "da",
+  "title": "If I had time, I would: hvis + ville",
+  "level": "B2 · nuancer",
+  "topic": "Conditional",
+  "objective": "Talk about things that are not real now, and what you would do then.",
+  "explanation": "For something unreal or imagined, Danish puts the hvis-clause in the past and uses ville + infinitive in the main clause: “Hvis jeg havde tid, ville jeg læse mere.” (If I had time, I would read more.) For the past, use havde + participle and ville have: “Hvis jeg havde vidst det, ville jeg have ringet.” (If I had known, I would have called.) Because the hvis-clause comes first, the verb comes right after it: “…, ville jeg …”. A softer way to wish: “Jeg ville ønske, at jeg kunne tale flydende.”",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.verb.conditional",
+  "sortOrder": 50,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“If I had more money, I would travel.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: past in the hvis-clause, then ville + verb second.",
+      "feedbackIncorrect": "Use the past after hvis, and put ville before jeg: “…, ville jeg rejse.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hvis jeg havde flere penge, ville jeg rejse."
+        },
+        {
+          "key": "B",
+          "text": "Hvis jeg har flere penge, jeg ville rejse."
+        },
+        {
+          "key": "C",
+          "text": "Hvis jeg havde flere penge, jeg rejser."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hvis jeg havde vidst det, ville jeg have ___ (ringe).”",
+      "expectedAnswer": "ringet",
+      "feedbackCorrect": "Correct: ville have ringet.",
+      "feedbackIncorrect": "After ville have, use the participle: ringet."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence has the right word order?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: the hvis-clause counts as first place, so the verb comes next.",
+      "feedbackIncorrect": "The whole hvis-clause is the first element, so the verb follows: “bliver vi”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hvis det regner, bliver vi hjemme."
+        },
+        {
+          "key": "B",
+          "text": "Hvis det regner, vi bliver hjemme."
+        },
+        {
+          "key": "C",
+          "text": "Hvis regner det, vi bliver hjemme."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg ville ønske, at jeg ___ tale flydende.” (could)",
+      "expectedAnswer": "kunne",
+      "feedbackCorrect": "Correct: kunne.",
+      "feedbackIncorrect": "Could = kunne."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences: what you would do if you won a million kroner, and one thing you would have done differently last year."
+    }
+  ]
+}

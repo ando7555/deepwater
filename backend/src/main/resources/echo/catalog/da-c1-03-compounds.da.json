@@ -1,0 +1,70 @@
+{
+  "id": "da-c1-03-compounds",
+  "languageCode": "da",
+  "title": "Long words: compounds and the linking -s",
+  "level": "C1 · præcision",
+  "topic": "Compound words",
+  "objective": "Understand and build Danish compound nouns, with and without the linking -s or -e.",
+  "explanation": "Danish writes compounds as one word: arbejde + plads → arbejdsplads, by + rådhus → byrådhus. The last part decides the gender and meaning: en arbejdsplads (plads is an en-word). Often a linking -s- is added, especially after words ending in -ing, -hed, -else, -tion, -dom, -skab: regeringsleder, sundhedsvæsen, uddannelsessted, informationsmøde. Sometimes -e- is used: børnehave, hundehus. Writing compounds as two words changes or breaks the meaning: “en rød vinflaske” (a red wine bottle) is different from “en rødvinsflaske” (a bottle for red wine).",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.word-formation.compounds",
+  "sortOrder": 62,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: -hed takes a linking -s-.",
+      "feedbackIncorrect": "After -hed, add -s-: sundhedsvæsen.",
+      "options": [
+        {
+          "key": "A",
+          "text": "sundhedsvæsenet"
+        },
+        {
+          "key": "B",
+          "text": "sundhed væsenet"
+        },
+        {
+          "key": "C",
+          "text": "sundhedvæsenet"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Join: uddannelse + sted (with a linking -s)",
+      "expectedAnswer": "uddannelsessted",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "After -else, add -s: uddannelsessted."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Gender: “___ arbejdsplads”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: the last part (plads) decides: en plads.",
+      "feedbackIncorrect": "The last part decides: en plads → en arbejdsplads.",
+      "options": [
+        {
+          "key": "A",
+          "text": "en"
+        },
+        {
+          "key": "B",
+          "text": "et"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Join: information + møde",
+      "expectedAnswer": "informationsmøde",
+      "feedbackCorrect": "Correct: -tion takes -s-.",
+      "feedbackIncorrect": "After -tion, add -s: informationsmøde."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Find three long compound words in a Danish news article and split each into its parts."
+    }
+  ]
+}

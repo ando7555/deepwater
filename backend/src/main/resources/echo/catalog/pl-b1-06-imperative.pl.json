@@ -1,0 +1,80 @@
+{
+  "id": "pl-b1-06-imperative",
+  "languageCode": "pl",
+  "title": "Tryb rozkazujący: pisz! czytaj! nie zapomnij!",
+  "level": "B1 · gramatyka",
+  "topic": "Imperative",
+  "objective": "Give instructions, advice and polite requests.",
+  "explanation": "Take the 3rd person plural (oni) and drop the ending. Groups I and II: piszą → pisz!, mówią → mów!, robią → rób! (o often becomes ó). Groups III and IV: czytają → czytaj!, wiedzą → wiedz!. Plural: add -cie (piszcie!, czytajcie!), “we”: -my (chodźmy!). Watch the soft consonants: pomóc → pomóż!, iść → idź!, zapomnieć → nie zapomnij!. Polite: “Niech pan/pani usiądzie.” or “Proszę usiąść.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.imperative",
+  "sortOrder": 25,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "To a friend: “Write to me!”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: napiszą → napisz.",
+      "feedbackIncorrect": "From napiszą: napisz!",
+      "options": [
+        {
+          "key": "A",
+          "text": "Napisz do mnie!"
+        },
+        {
+          "key": "B",
+          "text": "Napiszesz do mnie!"
+        },
+        {
+          "key": "C",
+          "text": "Napisać do mnie!"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "To a friend: “___ ten tekst!” (czytać)",
+      "expectedAnswer": "czytaj",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "czytają → czytaj!",
+      "acceptedAnswers": [
+        "Czytaj"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "To a group: “___ tutaj!” (chodzić, come)",
+      "expectedAnswer": "chodźcie",
+      "feedbackCorrect": "Correct: chodź + cie.",
+      "feedbackIncorrect": "Plural: chodźcie!",
+      "acceptedAnswers": [
+        "Chodźcie"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Politely to a man: “Please sit down.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: niech pan + 3rd person.",
+      "feedbackIncorrect": "Polite form: “Niech pan usiądzie.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Niech pan usiądzie."
+        },
+        {
+          "key": "B",
+          "text": "Usiądź, pan."
+        },
+        {
+          "key": "C",
+          "text": "Pan siada!"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write five pieces of advice for someone who is learning Polish, using the imperative."
+    }
+  ]
+}

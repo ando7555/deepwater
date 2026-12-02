@@ -1,0 +1,74 @@
+{
+  "id": "pl-b2-03-participles",
+  "languageCode": "pl",
+  "title": "Idąc do pracy: doing two things at once",
+  "level": "B2 · styl",
+  "topic": "Adverbial participles",
+  "objective": "Join two actions of the same person with -ąc and -wszy.",
+  "explanation": "-ąc (from the oni form: idą → idąc, czytają → czytając) = while doing: “Idąc do pracy, słucham muzyki.” -wszy / -łszy (formal, perfective) = after doing: “Przeczytawszy list, zadzwoniła do mamy.” Both need the SAME subject as the main clause. Wrong: “Idąc ulicą, zaczął padać deszcz.” (the rain was not walking). Right: “Kiedy szedłem ulicą, zaczął padać deszcz.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.adverbial-participle",
+  "sortOrder": 42,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence is correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: the same subject.",
+      "feedbackIncorrect": "Both actions must belong to the same person.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Idąc do pracy, słucham muzyki."
+        },
+        {
+          "key": "B",
+          "text": "Idąc do pracy, padał deszcz."
+        },
+        {
+          "key": "C",
+          "text": "Idąc do pracy, muzyka gra."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Form the -ąc participle of “czytać”",
+      "expectedAnswer": "czytając",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "czytają → czytając."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Form the -ąc participle of “mówić”",
+      "expectedAnswer": "mówiąc",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "mówią → mówiąc."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Having read the letter, she called her mother.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: -wszy = after.",
+      "feedbackIncorrect": "After doing: przeczytawszy.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Przeczytawszy list, zadzwoniła do mamy."
+        },
+        {
+          "key": "B",
+          "text": "Czytając list, zadzwoniła do mamy wcześniej."
+        },
+        {
+          "key": "C",
+          "text": "Przeczytany list, zadzwoniła do mamy."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences with -ąc about things you do at the same time."
+    }
+  ]
+}

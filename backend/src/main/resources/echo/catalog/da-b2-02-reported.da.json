@@ -1,0 +1,77 @@
+{
+  "id": "da-b2-02-reported",
+  "languageCode": "da",
+  "title": "She said that she was tired: reported speech",
+  "level": "B2 · nuancer",
+  "topic": "Reported speech",
+  "objective": "Pass on what someone said or asked.",
+  "explanation": "To report a statement, use at + a subordinate clause: “Hun sagde, at hun var træt.” In reported speech, Danish usually moves the tense one step back: er → var, har → havde, kommer → kom. In the at-clause, ikke and other adverbs go before the verb: “Han sagde, at han ikke kunne komme.” To report a yes/no question, use om: “Hun spurgte, om jeg kom fra Polen.” For a question word, keep it: “Han spurgte, hvor jeg boede.” No inversion inside the reported question.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.syntax.reported-speech",
+  "sortOrder": 51,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "He said: “Jeg kan ikke komme.” Report it.",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: past tense, and ikke before the verb in the at-clause.",
+      "feedbackIncorrect": "In the at-clause ikke goes before the verb: “at han ikke kunne komme”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Han sagde, at han ikke kunne komme."
+        },
+        {
+          "key": "B",
+          "text": "Han sagde, at han kunne ikke komme."
+        },
+        {
+          "key": "C",
+          "text": "Han sagde, han kan ikke kommer."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hun spurgte, ___ jeg havde tid.” (whether)",
+      "expectedAnswer": "om",
+      "feedbackCorrect": "Correct: om for yes/no questions.",
+      "feedbackIncorrect": "A yes/no question is reported with om."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Hvor bor du?” reported:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: question word, then subject before verb.",
+      "feedbackIncorrect": "Inside a reported question, subject comes before the verb: “hvor jeg boede”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Han spurgte, hvor jeg boede."
+        },
+        {
+          "key": "B",
+          "text": "Han spurgte, hvor boede jeg."
+        },
+        {
+          "key": "C",
+          "text": "Han spurgte, om hvor jeg boede."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Chefen sagde, at mødet ___ blevet aflyst.” (har → past)",
+      "expectedAnswer": "var",
+      "feedbackCorrect": "Correct: var blevet aflyst.",
+      "feedbackIncorrect": "Move the tense back: er/har → var/havde. With blevet it is “var blevet”.",
+      "acceptedAnswers": [
+        "havde"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write what a colleague told you yesterday and what they asked you, in reported speech (three sentences)."
+    }
+  ]
+}

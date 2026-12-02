@@ -1,0 +1,77 @@
+{
+  "id": "da-a2-04-doctor",
+  "languageCode": "da",
+  "title": "At the doctor: say what hurts",
+  "level": "A2 · everyday needs",
+  "topic": "Health",
+  "objective": "Book a time with your doctor and say what is wrong.",
+  "explanation": "In Denmark you usually call your own doctor (egen læge) first. Useful phrases: “Jeg vil gerne bestille en tid.” (I would like to book an appointment.) “Jeg har ondt i …” + the body part with “the” on the end: ondt i hovedet (head), ondt i maven (stomach), ondt i ryggen (back), ondt i halsen (throat). “Jeg har feber.” “Jeg har haft det i tre dage.” Bring your health card, sundhedskortet (det gule kort).",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.functional.doctor",
+  "sortOrder": 23,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You have a headache. What do you say?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: “have ondt i” + the body part.",
+      "feedbackIncorrect": "Danish says “Jeg har ondt i hovedet” (I have pain in the head).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg har ondt i hovedet."
+        },
+        {
+          "key": "B",
+          "text": "Jeg er ondt i hovedet."
+        },
+        {
+          "key": "C",
+          "text": "Jeg har ondt hoved."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg vil gerne ___ en tid hos lægen.” (book)",
+      "expectedAnswer": "bestille",
+      "feedbackCorrect": "Correct: bestille en tid.",
+      "feedbackIncorrect": "Booking an appointment is “bestille en tid”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg har ondt i ___.” (my back: ryg, with “the”)",
+      "expectedAnswer": "ryggen",
+      "feedbackCorrect": "Correct: ryg → ryggen.",
+      "feedbackIncorrect": "Put “the” on the end: ryggen.",
+      "acceptedAnswers": [
+        "min ryg"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“I have had it for three days.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: har haft + i tre dage.",
+      "feedbackIncorrect": "Use har haft for something still going on: “Jeg har haft det i tre dage.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg har haft det i tre dage."
+        },
+        {
+          "key": "B",
+          "text": "Jeg havde det i tre dage siden."
+        },
+        {
+          "key": "C",
+          "text": "Jeg har det tre dage."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "You call the clinic. Write what you say: book a time, what hurts, and for how long."
+    }
+  ]
+}

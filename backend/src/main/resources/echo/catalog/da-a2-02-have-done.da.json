@@ -1,0 +1,74 @@
+{
+  "id": "da-a2-02-have-done",
+  "languageCode": "da",
+  "title": "I have lived here for two years: har + past participle",
+  "level": "A2 · what happened",
+  "topic": "Present perfect",
+  "objective": "Say how long you have done something and what you have already done.",
+  "explanation": "To say something has happened up to now, Danish uses har + the past participle: “Jeg har boet i Danmark i to år.” Regular participles end in -et or -t: boet, arbejdet, købt, spist. Some common ones are irregular: været, haft, set, gået, kommet. Verbs of moving somewhere often take er instead of har when you focus on arriving: “Han er kommet”, “Hun er rejst til Spanien.” “I to år” means “for two years” (and still now).",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.verb.perfect",
+  "sortOrder": 21,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I have lived in Denmark for two years.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: har + boet.",
+      "feedbackIncorrect": "Use har + the participle: “har boet”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg har boet i Danmark i to år."
+        },
+        {
+          "key": "B",
+          "text": "Jeg bor boet i Danmark i to år."
+        },
+        {
+          "key": "C",
+          "text": "Jeg har bo i Danmark i to år."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Har du ___ (se) den nye film?”",
+      "expectedAnswer": "set",
+      "feedbackCorrect": "Correct: se → set.",
+      "feedbackIncorrect": "The participle of se is “set”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Toget ___ kommet.” (The train has arrived.)",
+      "expectedAnswer": "er",
+      "feedbackCorrect": "Correct: arriving takes er: “Toget er kommet.”",
+      "feedbackIncorrect": "For arriving, Danish uses er: “Toget er kommet.”"
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which one means “I have worked here since May”?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: har arbejdet, because it is still true now.",
+      "feedbackIncorrect": "When it is still going on, use har + arbejdet.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg har arbejdet her siden maj."
+        },
+        {
+          "key": "B",
+          "text": "Jeg arbejdede her siden maj."
+        },
+        {
+          "key": "C",
+          "text": "Jeg har arbejde her siden maj."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write two sentences: how long you have lived where you live now, and something you have never tried (“Jeg har aldrig …”)."
+    }
+  ]
+}

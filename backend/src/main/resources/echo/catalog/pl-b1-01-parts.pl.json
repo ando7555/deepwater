@@ -1,0 +1,77 @@
+{
+  "id": "pl-b1-01-parts",
+  "languageCode": "pl",
+  "title": "Części mowy: which question does the word answer?",
+  "level": "B1 · gramatyka",
+  "topic": "Parts of speech",
+  "objective": "Name the part of speech by the question it answers.",
+  "explanation": "Inflected parts: rzeczownik (kto? co? – kobieta, dom), przymiotnik (jaki? jaka? jakie? – zły, piękna), liczebnik (ile? który? – pięć, pierwszy), zaimek (stands for another word – on, taki, twój), czasownik (co robi? co się z nim dzieje? – jechać, śledzić). Uninflected: przysłówek (jak? gdzie? kiedy? – szybko, tutaj), przyimek (w, na, do, pod), spójnik (i, ale, albo, oraz), wykrzyknik (och!, hej!), partykuła (nie, czy, tylko, chyba).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.grammar.parts-of-speech",
+  "sortOrder": 20,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“szybko” is …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: it answers jak?",
+      "feedbackIncorrect": "Szybko answers jak? (how?): przysłówek.",
+      "options": [
+        {
+          "key": "A",
+          "text": "przysłówek"
+        },
+        {
+          "key": "B",
+          "text": "przymiotnik"
+        },
+        {
+          "key": "C",
+          "text": "rzeczownik"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“ale” is …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: it joins clauses.",
+      "feedbackIncorrect": "Ale joins two parts: spójnik.",
+      "options": [
+        {
+          "key": "A",
+          "text": "spójnik"
+        },
+        {
+          "key": "B",
+          "text": "przyimek"
+        },
+        {
+          "key": "C",
+          "text": "partykuła"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Which question does a przymiotnik answer? (one word, masculine)",
+      "expectedAnswer": "jaki",
+      "feedbackCorrect": "Correct: jaki? jaka? jakie?",
+      "feedbackIncorrect": "Przymiotnik answers jaki? jaka? jakie?",
+      "acceptedAnswers": [
+        "jaki?"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“pierwszy” is a … (liczebnik / zaimek / czasownik)",
+      "expectedAnswer": "liczebnik",
+      "feedbackCorrect": "Correct: który? → liczebnik.",
+      "feedbackIncorrect": "Pierwszy answers który?: liczebnik."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write one sentence and name the part of speech of every word in it."
+    }
+  ]
+}

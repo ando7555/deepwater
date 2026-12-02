@@ -1,0 +1,74 @@
+{
+  "id": "pl-b1-08-cases-adjectives",
+  "languageCode": "pl",
+  "title": "W dużym mieście, z moją siostrą: adjectives follow the noun",
+  "level": "B1 · gramatyka",
+  "topic": "Adjectives and pronouns in cases",
+  "objective": "Put adjectives and pronouns in the same case as the noun.",
+  "explanation": "An adjective or pronoun takes the case of its noun. Locative: w dużym mieście, w nowej pracy. Genitive: nie mam nowego telefonu, nie mam dobrej pracy. Instrumental: z moim bratem, z moją siostrą. Dative: daję prezent mojemu bratu, mojej mamie. Accusative: widzę nowy dom, nową szkołę (and for a man: nowego kolegę).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.case.adjective-agreement",
+  "sortOrder": 27,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I live in a big city.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: locative.",
+      "feedbackIncorrect": "After w (where): locative, dużym mieście.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mieszkam w dużym mieście."
+        },
+        {
+          "key": "B",
+          "text": "Mieszkam w duże miasto."
+        },
+        {
+          "key": "C",
+          "text": "Mieszkam w dużego miasta."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Rozmawiam z ___ siostrą.” (moja)",
+      "expectedAnswer": "moją",
+      "feedbackCorrect": "Correct: instrumental.",
+      "feedbackIncorrect": "z + instrumental: moją siostrą."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Nie mam ___ telefonu.” (nowy)",
+      "expectedAnswer": "nowego",
+      "feedbackCorrect": "Correct: genitive.",
+      "feedbackIncorrect": "Genitive after nie mam: nowego."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“I give a present to my brother.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: dative.",
+      "feedbackIncorrect": "To someone: dative, mojemu bratu.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Daję prezent mojemu bratu."
+        },
+        {
+          "key": "B",
+          "text": "Daję prezent mój brat."
+        },
+        {
+          "key": "C",
+          "text": "Daję prezent moim bratem."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four sentences about your family using four different cases."
+    }
+  ]
+}

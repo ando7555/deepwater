@@ -1,0 +1,91 @@
+{
+  "id": "da-pd3-02-reading",
+  "languageCode": "da",
+  "title": "Reading: find the answer fast",
+  "level": "PD3 · exam readiness",
+  "topic": "Reading strategy",
+  "objective": "Use skimming, scanning and synonyms to answer reading questions in time.",
+  "explanation": "Read the questions first, then the text. Skim (skim-læs) the whole text once for the main idea: the title, the first line of each paragraph and the ending. Then scan for the key word of each question. The text often uses a synonym, not the word in the question: “arbejdsløs” in the question may be “ledig” or “uden job” in the text. Watch small words that flip the meaning: ikke, aldrig, kun, næsten. Do not spend too long on one question; mark it and come back.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.exam.reading-strategy",
+  "sortOrder": 41,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "What do you read first?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: then you know what to look for.",
+      "feedbackIncorrect": "Read the questions first so you know what to look for.",
+      "options": [
+        {
+          "key": "A",
+          "text": "The questions"
+        },
+        {
+          "key": "B",
+          "text": "Every word of the text, slowly"
+        },
+        {
+          "key": "C",
+          "text": "Only the title"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "The question says “arbejdsløs”. Which word in the text may mean the same?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: ledig = without a job.",
+      "feedbackIncorrect": "Ledig is a synonym for arbejdsløs.",
+      "options": [
+        {
+          "key": "A",
+          "text": "ledig"
+        },
+        {
+          "key": "B",
+          "text": "travl"
+        },
+        {
+          "key": "C",
+          "text": "ansat"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Text: “Biblioteket har kun åbent om lørdagen fra 10 til 14.” How many hours is it open on Saturdays? (a number)",
+      "expectedAnswer": "4",
+      "feedbackCorrect": "Correct: 10 to 14 is four hours.",
+      "feedbackIncorrect": "From 10 to 14 is 4 hours.",
+      "acceptedAnswers": [
+        "fire"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Text: “Næsten alle deltagere var tilfredse.” This means …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: næsten = almost.",
+      "feedbackIncorrect": "Næsten (almost) means not all.",
+      "options": [
+        {
+          "key": "A",
+          "text": "most participants were satisfied, but not all"
+        },
+        {
+          "key": "B",
+          "text": "all participants were satisfied"
+        },
+        {
+          "key": "C",
+          "text": "few participants were satisfied"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Find a short Danish news article. Write its main idea in one sentence and list three key words with a synonym for each."
+    }
+  ]
+}

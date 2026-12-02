@@ -1,0 +1,74 @@
+{
+  "id": "pl-a1-01-hello",
+  "languageCode": "pl",
+  "title": "Say who you are: nazywam się, jestem z, mieszkam w",
+  "level": "A1 · pierwsze słowa",
+  "topic": "Introductions",
+  "objective": "Give your name, where you are from and where you live.",
+  "explanation": "“Nazywam się Ali.” (My name is Ali.) “Jestem z Hiszpanii.” (I am from Spain: z + the country in the genitive: Polska → z Polski, Niemcy → z Niemiec.) “Mieszkam w Krakowie.” (I live in Kraków: w + the city in the locative: Warszawa → w Warszawie, Gdańsk → w Gdańsku.) Asking back: “Jak się nazywasz?” “Skąd jesteś?” “Gdzie mieszkasz?”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.functional.introductions",
+  "sortOrder": 1,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“My name is Ali.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: nazywam się.",
+      "feedbackIncorrect": "You need “się”: “Nazywam się Ali.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nazywam się Ali."
+        },
+        {
+          "key": "B",
+          "text": "Nazywam Ali."
+        },
+        {
+          "key": "C",
+          "text": "Jestem nazywam Ali."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jestem ___ Ukrainy.” (from)",
+      "expectedAnswer": "z",
+      "feedbackCorrect": "Correct: z Ukrainy.",
+      "feedbackIncorrect": "From = z (+ genitive): z Ukrainy."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Mieszkam ___ Warszawie.” (in)",
+      "expectedAnswer": "w",
+      "feedbackCorrect": "Correct: w Warszawie.",
+      "feedbackIncorrect": "In a city = w: w Warszawie."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "How do you ask “Where are you from?”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "“Skąd jesteś?” = where are you from.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Skąd jesteś?"
+        },
+        {
+          "key": "B",
+          "text": "Gdzie jesteś z?"
+        },
+        {
+          "key": "C",
+          "text": "Kto jesteś?"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about yourself: your name, where you are from and where you live."
+    }
+  ]
+}

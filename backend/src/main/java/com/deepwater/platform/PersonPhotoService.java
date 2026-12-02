@@ -89,7 +89,10 @@ public class PersonPhotoService {
     }
 
     /** Decodes a JPEG, PNG, GIF or BMP and writes a fresh, metadata-free JPEG of at most MAX_SIDE px. */
-    static byte[] reencode(byte[] upload) {
+    static byte[] reencode(byte[] upload) { return reencode(upload, MAX_SIDE); }
+
+    /** Same as {@link #reencode(byte[])} with a chosen longest side, e.g. larger for photos of handwriting. */
+    public static byte[] reencode(byte[] upload, int maxSide) {
         if (upload == null || upload.length == 0) throw bad("Choose a photo to upload.");
         BufferedImage source;
         try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(upload))) {
@@ -107,7 +110,7 @@ public class PersonPhotoService {
             throw bad("That file could not be read as a photo. Use a JPEG or PNG photo.");
         }
         if (Math.min(source.getWidth(), source.getHeight()) < MIN_SIDE) throw bad("Use a photo at least " + MIN_SIDE + " px wide and high.");
-        double scale = Math.min(1.0, (double) MAX_SIDE / Math.max(source.getWidth(), source.getHeight()));
+        double scale = Math.min(1.0, (double) maxSide / Math.max(source.getWidth(), source.getHeight()));
         int width = Math.max(1, (int) Math.round(source.getWidth() * scale));
         int height = Math.max(1, (int) Math.round(source.getHeight() * scale));
         BufferedImage target = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);

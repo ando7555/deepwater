@@ -1,0 +1,74 @@
+{
+  "id": "pl-b1-03-prepositions",
+  "languageCode": "pl",
+  "title": "Na stole, pod stołem, obok okna: prepositions and cases",
+  "level": "B1 · gramatyka",
+  "topic": "Prepositions of place",
+  "objective": "Say where things are with the right case after each preposition.",
+  "explanation": "Each preposition takes a case. Locative: w, na, przy (w szafie, na stole, przy oknie). Instrumental: pod, nad, przed, za, między (pod stołem, nad łóżkiem, przed domem, za szafą, między szafą a oknem). Genitive: obok, koło, naprzeciwko, wokół, do, z, od (obok okna, koło drzwi, naprzeciwko szkoły). With movement, w/na/pod/nad/za/przed take the accusative: “Kładę książkę na stół.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.preposition.place",
+  "sortOrder": 22,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“The cat is under the table.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: pod + instrumental.",
+      "feedbackIncorrect": "Pod (where) takes the instrumental: pod stołem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kot jest pod stołem."
+        },
+        {
+          "key": "B",
+          "text": "Kot jest pod stół."
+        },
+        {
+          "key": "C",
+          "text": "Kot jest pod stołu."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Lampa stoi obok ___.” (okno)",
+      "expectedAnswer": "okna",
+      "feedbackCorrect": "Correct: obok + genitive.",
+      "feedbackIncorrect": "Obok takes the genitive: okna."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Książka leży na ___.” (półka)",
+      "expectedAnswer": "półce",
+      "feedbackCorrect": "Correct: na + locative.",
+      "feedbackIncorrect": "Na (where) + locative: na półce."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“between the wardrobe and the bed”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: między + instrumental, with a.",
+      "feedbackIncorrect": "Między takes the instrumental: między szafą a łóżkiem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "między szafą a łóżkiem"
+        },
+        {
+          "key": "B",
+          "text": "między szafa i łóżko"
+        },
+        {
+          "key": "C",
+          "text": "między szafy a łóżka"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe your room in five sentences with five different prepositions."
+    }
+  ]
+}

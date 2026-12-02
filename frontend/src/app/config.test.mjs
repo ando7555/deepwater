@@ -8,7 +8,7 @@ test('languages come from one list', () => {
   assert.equal(languageName('de'), 'German');
   assert.equal(languageName('pl'), 'Polish');
   assert.equal(languageName('xx'), 'xx');
-  assert.deepEqual(COURSE_LANGUAGES.map(language => language.code), ['da', 'de']);
+  assert.deepEqual(COURSE_LANGUAGES.map(language => language.code), ['da', 'de', 'pl']);
   assert.equal(languageExample('de'), 'die Katze');
 });
 
@@ -51,10 +51,10 @@ test('storage round-trips values and rejects unknown choices', () => {
   } finally { delete globalThis.localStorage; }
 });
 
-test('Danish and German have a course and exam practice; Polish has B1 exam practice only', () => {
+test('Danish, German and Polish each have a course and exam practice', () => {
   assert.deepEqual(EXAM_IDS, ['danish-pd3', 'german-b1', 'polish-b1']);
   assert.equal(languageOfExam('german-b1').code, 'de');
   assert.equal(languageOfExam('danish-pd3').code, 'da');
-  assert.equal(languageOfExam('polish-b1').course, false);
+  assert.equal(languageOfExam('polish-b1').course, true);
   assert.equal(languageOfExam(null), undefined);
 });

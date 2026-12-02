@@ -72,6 +72,8 @@ public class HarborController {
                            @RequestPart("file") MultipartFile file) throws IOException {
         String accountId = platform.requireAccount(auth);
         if (file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The file is empty.");
+        if (file.getSize() > 5L * 1024 * 1024)
+            throw new org.springframework.web.multipart.MaxUploadSizeExceededException(5L * 1024 * 1024);
         String name = file.getOriginalFilename() == null ? "cv" : file.getOriginalFilename();
         if (name.length() > 255) name = name.substring(name.length() - 255);
         return profiles.importCv(accountId, name, read(name, file.getBytes()));

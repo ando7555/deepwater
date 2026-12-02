@@ -1,0 +1,74 @@
+{
+  "id": "da-b1-04-passive",
+  "languageCode": "da",
+  "title": "It is opened, it was built: the passive",
+  "level": "B1 · society",
+  "topic": "Passive",
+  "objective": "Understand and use the passive in signs, news and rules.",
+  "explanation": "Danish has two passives. The s-passive adds -s to the verb, common in rules and general statements: “Butikken åbnes klokken ni.” “Der må ikke ryges.” The blive-passive uses blive + participle, common for one event, especially in the past: “Huset blev bygget i 1920.” “Han blev ansat i maj.” Who did it can be added with af: “Bogen er skrevet af en dansker.”",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.verb.passive",
+  "sortOrder": 33,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "A sign: “No smoking.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: the s-passive is typical for rules.",
+      "feedbackIncorrect": "Rules use the s-passive: “Der må ikke ryges.”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Der må ikke ryges."
+        },
+        {
+          "key": "B",
+          "text": "Der må ikke ryger."
+        },
+        {
+          "key": "C",
+          "text": "Det må ikke ryge."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Huset ___ bygget i 1920.” (blive, past)",
+      "expectedAnswer": "blev",
+      "feedbackCorrect": "Correct: “Huset blev bygget”.",
+      "feedbackIncorrect": "Past of blive is blev: “blev bygget”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Butikken ___ klokken ni.” (åbne, s-passive)",
+      "expectedAnswer": "åbnes",
+      "feedbackCorrect": "Correct: åbne → åbnes.",
+      "feedbackIncorrect": "Add -s: “åbnes”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“He was hired in May.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: blev + participle for one event.",
+      "feedbackIncorrect": "One event in the past: blev ansat.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Han blev ansat i maj."
+        },
+        {
+          "key": "B",
+          "text": "Han var ansætte i maj."
+        },
+        {
+          "key": "C",
+          "text": "Han ansattes af maj."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write two rules from your workplace or building using the passive (for example “Døren skal låses om aftenen.”)."
+    }
+  ]
+}

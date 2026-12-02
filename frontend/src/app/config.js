@@ -25,12 +25,12 @@ export function productName(id) {
 
 /**
  * Echo's languages. `course` languages have lessons and cards; `exam` is exam practice with an examiner
- * (Danish and German have both; Polish is B1 exam practice only). `example` is the placeholder shown when a learner adds a card.
+ * (Danish, German and Polish have both). `example` is the placeholder shown when a learner adds a card.
  */
 export const ECHO_LANGUAGES = [
   { code: 'da', name: 'Danish', course: true, example: 'en kat', exam: { id: 'danish-pd3', label: 'PD3 exam practice' } },
   { code: 'de', name: 'German', course: true, example: 'die Katze', exam: { id: 'german-b1', label: 'B1 exam practice' } },
-  { code: 'pl', name: 'Polish', hint: 'B1 exam', course: false, exam: { id: 'polish-b1', label: 'B1 exam practice' } },
+  { code: 'pl', name: 'Polish', course: true, example: 'ten kot', exam: { id: 'polish-b1', label: 'B1 exam practice' } },
 ];
 export const EXAM_IDS = ECHO_LANGUAGES.filter(language => language.exam).map(language => language.exam.id);
 

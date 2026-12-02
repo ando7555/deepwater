@@ -129,8 +129,8 @@ public class EchoService {
 
     @Transactional
     public EchoHome start(String accountId, String goal, String languageCode, String selfReportedLevel) {
-        if (!"da".equals(languageCode) && !"de".equals(languageCode))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose Danish or German.");
+        if (!COURSE_LANGUAGES.contains(languageCode))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose Danish, German or Polish.");
         if (goal == null || goal.isBlank() || goal.length() > 300)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Describe your language learning goal in 1–300 characters.");
         if (selfReportedLevel == null || !List.of("new", "some", LEVEL_COMFORTABLE).contains(selfReportedLevel))
@@ -154,15 +154,24 @@ public class EchoService {
 
     @Transactional
     public EchoHome chooseLanguage(String accountId, String languageCode) {
-        if (!"da".equals(languageCode) && !"de".equals(languageCode))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose Danish or German.");
+        if (!COURSE_LANGUAGES.contains(languageCode))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose Danish, German or Polish.");
         int updated = db.update("update echo_learner_profiles set language_code=?,updated_at=current_timestamp where account_id=?",
                 languageCode, accountId);
         if (updated != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "Set up your Echo profile before changing language.");
         return home(accountId);
     }
 
-    private String languageName(String code) { return "de".equals(code) ? "German" : "Danish"; }
+    /** Languages with a course: Danish, German and Polish. */
+    public static final List<String> COURSE_LANGUAGES = List.of("da", "de", "pl");
+
+    private String languageName(String code) {
+        return switch (code) {
+            case "de" -> "German";
+            case "pl" -> "Polish";
+            default -> "Danish";
+        };
+    }
 
     @Transactional
     public List<TeacherLesson> teacherLessons(String teacherId) {
@@ -310,7 +319,7 @@ public class EchoService {
     private record PublishSource(String parentId, LessonStatus status) {}
 
     private void validateDraft(LessonDraft draft) {
-        if (draft == null || (!"da".equals(draft.languageCode()) && !"de".equals(draft.languageCode())) || blank(draft.title(), 240)
+        if (draft == null || !COURSE_LANGUAGES.contains(draft.languageCode()) || blank(draft.title(), 240)
                 || blank(draft.level(), 32) || blank(draft.topic(), 120) || blank(draft.objective(), 500)
                 || blank(draft.explanation(), 3000) || blank(draft.sourceReference(), 500)
                 || blank(draft.skillKey(), 120) || draft.exercises() == null || draft.exercises().isEmpty() || draft.exercises().size() > 20)

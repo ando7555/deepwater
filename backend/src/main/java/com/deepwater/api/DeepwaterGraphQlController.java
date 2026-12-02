@@ -2,6 +2,7 @@ package com.deepwater.api;
 
 import com.deepwater.echo.EchoCardService;
 import com.deepwater.echo.EchoCardService.EchoCard;
+import com.deepwater.echo.EchoCourseService;
 import com.deepwater.echo.EchoService;
 import com.deepwater.echo.EchoService.EchoHome;
 import com.deepwater.echo.EchoService.AudioPracticeResult;
@@ -28,10 +29,11 @@ public class DeepwaterGraphQlController {
     private final EchoCardService cards;
     private final PlatformService platform;
     private final PersonProfileService profiles;
+    private final EchoCourseService course;
 
     public DeepwaterGraphQlController(EchoService echo, EchoCardService cards, PlatformService platform,
-                                      PersonProfileService profiles) {
-        this.echo = echo; this.cards = cards; this.platform = platform; this.profiles = profiles;
+                                      PersonProfileService profiles, EchoCourseService course) {
+        this.echo = echo; this.cards = cards; this.platform = platform; this.profiles = profiles; this.course = course;
     }
 
     @QueryMapping
@@ -92,6 +94,21 @@ public class DeepwaterGraphQlController {
     @MutationMapping
     TeacherLesson unpublishEchoLesson(@Argument String lessonId, GraphQLContext context) {
         return echo.unpublish(platform.requireTeacher(token(context)), lessonId);
+    }
+
+    @QueryMapping
+    boolean echoCourseOwner(GraphQLContext context) {
+        return "TEACHER".equals(platform.role(platform.accountIfAuthenticated(token(context))));
+    }
+
+    @MutationMapping
+    EchoCourseService.LevelPublished publishEchoLevel(@Argument String languageCode, @Argument String band, GraphQLContext context) {
+        return course.publishLevel(platform.requireTeacher(token(context)), languageCode, band);
+    }
+
+    @MutationMapping
+    EchoCourseService.LessonImport importEchoLessonFile(@Argument String content, GraphQLContext context) {
+        return course.importLessonFile(platform.requireTeacher(token(context)), content);
     }
 
     @QueryMapping
