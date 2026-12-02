@@ -57,10 +57,25 @@ Verified state before this change (main at 98acf1b):
 - Touching a Java file reformats it; review the logic commit separately from the `style:` commit.
 - The frontend already reads `detail` from error bodies, so the unified format needs no frontend change.
 
-## Next steps (separate PRs)
+## Follow-up decisions (same branch, separate commits)
 
-- Resilience and usage metrics for AI calls (bounded retry with backoff on 429/5xx, timeouts on every outbound call,
-  token counters in Micrometer).
-- Spring Security with the existing opaque session tokens: roles as authorities, `@PreAuthorize` on endpoints and
-  AI tools, the security context carried into tool calls, `accountId` in the MDC.
-- Typed response DTOs instead of `Map<String, Object>`.
+- **AI calls** (`common.ai.AiCalls`): Spring Framework 7's built-in `RetryTemplate` instead of Resilience4j (no new
+  dependency). Two retries with backoff and jitter for 429, 502/503/504 and refused connections; never for other 4xx
+  or read timeouts. Micrometer `deepwater.ai.calls` (timer, outcome) and `deepwater.ai.tokens` (input/output),
+  tagged by feature, provider and model. Google sign-in calls got timeouts.
+- **Security** (`platform.security`): Spring Security with Deepwater's existing opaque session tokens, not JWT. There
+  is no outside identity provider, and a token looked up in `user_sessions` can be revoked at once ("sign out
+  everywhere"); a JWT could not without a deny list. Roles LEARNER/TEACHER/OWNER become authorities. `/api/**` needs
+  a sign-in in one filter chain; public paths are listed in `SecurityConfiguration`. Role checks use `@PreAuthorize`;
+  row-level checks stay in the services, always scoped to `SignedInAccount.id()`. The assistant's streaming thread
+  carries the caller's security context, and a tool refuses to act for another account than the signed-in one.
+  `accountId` is in the MDC next to `requestId`.
+- **Typed responses**: records instead of `Map<String, Object>` for every endpoint (same JSON), enforced by an
+  ArchUnit rule. The MCP controller keeps maps because JSON-RPC payloads are the protocol itself; the account export
+  keeps a map because it is a data dump.
+
+## Later, when justified
+
+- OpenTelemetry tracing once there is a second service or a trace backend.
+- A coverage threshold once the baseline is agreed (88% instructions measured on 2026-12-02).
+- AI evaluation in CI with a recorded dataset and an LLM judge (today: `AssistantEvalTest`, run by hand with a key).

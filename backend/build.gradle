@@ -41,6 +41,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     finalizedBy 'jacocoTestReport'
+    // Show skipped and failed tests in the build output, so a test that silently skips (no Docker) is visible in CI.
+    testLogging { events 'skipped', 'failed'; exceptionFormat 'full' }
 }
 // Coverage report (build/reports/jacoco/test/html). A report only for now: no minimum is enforced until we know the baseline.
 jacoco { toolVersion = '0.8.14' }
