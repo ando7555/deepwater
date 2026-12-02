@@ -1,6 +1,7 @@
 package com.deepwater.platform;
 
 import com.deepwater.common.web.PrivateImages;
+import com.deepwater.platform.security.SignedInAccount;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
@@ -11,12 +12,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -32,53 +33,50 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/v1/account")
 public class AccountController {
     private static final String AUTH = "Authorization";
-    private final PlatformService platform;
     private final PersonPhotoService photos;
     private final AccountService accounts;
 
-    public AccountController(PlatformService platform, PersonPhotoService photos, AccountService accounts) {
-        this.platform = platform;
+    public AccountController(PersonPhotoService photos, AccountService accounts) {
         this.photos = photos;
         this.accounts = accounts;
     }
 
     @GetMapping("/photos")
-    List<PersonPhotoService.Photo> photos(@RequestHeader(value = AUTH, required = false) String auth) {
-        return photos.list(platform.requireAccount(auth));
+    List<PersonPhotoService.Photo> photos(@AuthenticationPrincipal SignedInAccount me) {
+        return photos.list(me.id());
     }
 
     /** Upload one photo as multipart field "photo". It is re-encoded, so its metadata is dropped. */
     @PostMapping("/photos")
     PersonPhotoService.Photo upload(
-            @RequestHeader(value = AUTH, required = false) String auth, @RequestPart("photo") MultipartFile file)
-            throws IOException {
-        String accountId = platform.requireAccount(auth);
+            @AuthenticationPrincipal SignedInAccount me, @RequestPart("photo") MultipartFile file) throws IOException {
+        String accountId = me.id();
         if (file.getSize() > 5L * 1024 * 1024) throw new MaxUploadSizeExceededException(5L * 1024 * 1024);
         return photos.add(accountId, file.getBytes());
     }
 
     @DeleteMapping("/photos/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void remove(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
-        photos.remove(platform.requireAccount(auth), id);
+    void remove(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        photos.remove(me.id(), id);
     }
 
     @PostMapping("/photos/{id}/first")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void makeFirst(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
-        photos.makeFirst(platform.requireAccount(auth), id);
+    void makeFirst(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        photos.makeFirst(me.id(), id);
     }
 
     /** The person's own photo, for their profile page. */
     @GetMapping("/photos/{id}")
-    ResponseEntity<byte[]> photo(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
-        return PrivateImages.jpeg(photos.bytes(platform.requireAccount(auth), id));
+    ResponseEntity<byte[]> photo(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return PrivateImages.jpeg(photos.bytes(me.id(), id));
     }
 
     /** Everything Deepwater keeps about this account, as a JSON file. */
     @GetMapping("/export")
-    ResponseEntity<Map<String, Object>> export(@RequestHeader(value = AUTH, required = false) String auth) {
-        Map<String, Object> data = accounts.export(platform.requireAccount(auth));
+    ResponseEntity<Map<String, Object>> export(@AuthenticationPrincipal SignedInAccount me) {
+        Map<String, Object> data = accounts.export(me.id());
         return ResponseEntity.ok()
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
@@ -90,8 +88,8 @@ public class AccountController {
 
     /** Signs this account out on every device, including this one. */
     @PostMapping("/sign-out-everywhere")
-    Map<String, Integer> signOutEverywhere(@RequestHeader(value = AUTH, required = false) String auth) {
-        return Map.of("sessionsEnded", accounts.signOutEverywhere(platform.requireAccount(auth)));
+    Map<String, Integer> signOutEverywhere(@AuthenticationPrincipal SignedInAccount me) {
+        return Map.of("sessionsEnded", accounts.signOutEverywhere(me.id()));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

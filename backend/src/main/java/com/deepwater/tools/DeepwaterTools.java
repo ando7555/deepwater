@@ -14,6 +14,7 @@ import com.deepwater.exam.ExamContent;
 import com.deepwater.exam.ExamService;
 import com.deepwater.harbor.ApplicationService;
 import com.deepwater.harbor.JobSearchService;
+import com.deepwater.platform.security.SignedInAccount;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,9 @@ import java.util.function.BiFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
@@ -257,15 +261,33 @@ public class DeepwaterTools {
     /** Runs a given tool (for example one bound to a workspace role) with the same error handling. */
     public Outcome call(String accountId, Tool tool, Map<String, Object> args) {
         String name = tool.name();
+        if (!callerIs(accountId)) {
+            log.warn("Tool {} refused: called for another account than the signed-in one", name);
+            return new Outcome("This tool can only be used for your own account.", true);
+        }
         try {
             return new Outcome(
                     json.writeValueAsString(tool.handler().apply(accountId, args == null ? Map.of() : args)), false);
+        } catch (AccessDeniedException ex) {
+            return new Outcome("Your account does not have access to this tool.", true);
         } catch (ResponseStatusException ex) {
             return new Outcome(ex.getReason() == null ? ex.getStatusCode().toString() : ex.getReason(), true);
         } catch (RuntimeException ex) {
             log.warn("Tool {} failed", name, ex);
             return new Outcome("The tool failed on the Deepwater side. Try again later.", true);
         }
+    }
+
+    /**
+     * A tool runs with the caller's security context (the assistant hands it to its worker thread). When a signed-in
+     * person is known, the account a tool acts for must be theirs, so no code path can run a tool for someone else.
+     * Without a context (scheduled jobs, tests) the account id passed in is the only source.
+     */
+    private static boolean callerIs(String accountId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication == null
+                || !(authentication.getPrincipal() instanceof SignedInAccount me)
+                || me.id().equals(accountId);
     }
 
     private void add(Tool tool) {

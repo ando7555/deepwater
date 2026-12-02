@@ -1,12 +1,13 @@
 package com.deepwater.harbor;
 
-import com.deepwater.platform.PlatformService;
+import com.deepwater.platform.security.SignedInAccount;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -31,7 +31,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/v1/harbor")
 public class HarborController {
-    private final PlatformService platform;
     private final TalentProfileService profiles;
     private final JobSearchService search;
     private final ApplicationService applications;
@@ -42,7 +41,6 @@ public class HarborController {
     private final CompanyLogoService logos;
 
     public HarborController(
-            PlatformService platform,
             TalentProfileService profiles,
             JobSearchService search,
             ApplicationService applications,
@@ -54,7 +52,6 @@ public class HarborController {
         this.companies = companies;
         this.companyJobs = companyJobs;
         this.logos = logos;
-        this.platform = platform;
         this.profiles = profiles;
         this.search = search;
         this.applications = applications;
@@ -63,24 +60,21 @@ public class HarborController {
     }
 
     @GetMapping("/profile")
-    TalentProfile profile(@RequestHeader(value = "Authorization", required = false) String auth) {
-        return profiles.profile(platform.requireAccount(auth));
+    TalentProfile profile(@AuthenticationPrincipal SignedInAccount me) {
+        return profiles.profile(me.id());
     }
 
     @PutMapping("/profile")
     TalentProfile updateProfile(
-            @RequestHeader(value = "Authorization", required = false) String auth,
-            @RequestBody TalentProfileService.ProfileInput body) {
-        return profiles.update(platform.requireAccount(auth), body);
+            @AuthenticationPrincipal SignedInAccount me, @RequestBody TalentProfileService.ProfileInput body) {
+        return profiles.update(me.id(), body);
     }
 
     /** Upload a PDF or text CV as multipart field "file". */
     @PostMapping("/cv")
-    TalentProfile uploadCv(
-            @RequestHeader(value = "Authorization", required = false) String auth,
-            @RequestPart("file") MultipartFile file)
+    TalentProfile uploadCv(@AuthenticationPrincipal SignedInAccount me, @RequestPart("file") MultipartFile file)
             throws IOException {
-        String accountId = platform.requireAccount(auth);
+        String accountId = me.id();
         if (file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The file is empty.");
         if (file.getSize() > 5L * 1024 * 1024)
             throw new org.springframework.web.multipart.MaxUploadSizeExceededException(5L * 1024 * 1024);
@@ -91,9 +85,8 @@ public class HarborController {
 
     /** For people who would rather paste their CV than upload a file. */
     @PostMapping("/cv/text")
-    TalentProfile pasteCv(
-            @RequestHeader(value = "Authorization", required = false) String auth, @RequestBody PastedCv body) {
-        String accountId = platform.requireAccount(auth);
+    TalentProfile pasteCv(@AuthenticationPrincipal SignedInAccount me, @RequestBody PastedCv body) {
+        String accountId = me.id();
         if (body.text() == null || body.text().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paste the text of your CV.");
         return profiles.importCv(
@@ -103,13 +96,13 @@ public class HarborController {
     }
 
     @DeleteMapping("/cv")
-    TalentProfile deleteCv(@RequestHeader(value = "Authorization", required = false) String auth) {
-        return profiles.deleteCv(platform.requireAccount(auth));
+    TalentProfile deleteCv(@AuthenticationPrincipal SignedInAccount me) {
+        return profiles.deleteCv(me.id());
     }
 
     @GetMapping("/jobs")
     JobSearchService.SearchResult jobs(
-            @RequestHeader(value = "Authorization", required = false) String auth,
+            @AuthenticationPrincipal SignedInAccount me,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String country,
             @RequestParam(required = false) String remote,
@@ -122,7 +115,7 @@ public class HarborController {
             @RequestParam(required = false) String company,
             @RequestParam(required = false, defaultValue = "0") int offset) {
         return search.search(
-                platform.requireAccount(auth),
+                me.id(),
                 new JobSearchService.Filters(
                         q, country, remote, visa, minScore, source, max, category, language, company),
                 offset);
@@ -130,8 +123,8 @@ public class HarborController {
 
     /** Where the postings come from, and the work-permit guide for the Nordic countries and Switzerland. */
     @GetMapping("/sources")
-    Map<String, Object> sources(@RequestHeader(value = "Authorization", required = false) String auth) {
-        platform.requireAccount(auth);
+    Map<String, Object> sources(@AuthenticationPrincipal SignedInAccount me) {
+        me.id();
         Map<String, Object> result = new java.util.LinkedHashMap<>();
         result.put("sampleJobs", catalog.count("SAMPLE"));
         result.put("liveJobs", catalog.count(ArbeitnowJobSource.SOURCE));
@@ -148,8 +141,8 @@ public class HarborController {
 
     /** Refreshes Arbeitnow now (when it is on) and starts a background refresh of the company job boards. */
     @PostMapping("/jobs/refresh")
-    ArbeitnowJobSource.Refresh refresh(@RequestHeader(value = "Authorization", required = false) String auth) {
-        platform.requireAccount(auth);
+    ArbeitnowJobSource.Refresh refresh(@AuthenticationPrincipal SignedInAccount me) {
+        me.id();
         if (!companyJobs.enabled()) return arbeitnow.refresh();
         String companyNote = companyJobs.requestRefresh();
         if (!arbeitnow.enabled())
@@ -161,8 +154,8 @@ public class HarborController {
 
     /** The employers Harbor follows, with how many of their postings it holds and whether their board is connected. */
     @GetMapping("/companies")
-    List<CompanyView> companies(@RequestHeader(value = "Authorization", required = false) String auth) {
-        platform.requireAccount(auth);
+    List<CompanyView> companies(@AuthenticationPrincipal SignedInAccount me) {
+        me.id();
         Map<String, Integer> counts = catalog.countsByCompany();
         return companies.all().stream()
                 .map(c -> {
@@ -198,23 +191,20 @@ public class HarborController {
     }
 
     @GetMapping("/applications")
-    List<ApplicationService.Application> applications(
-            @RequestHeader(value = "Authorization", required = false) String auth) {
-        return applications.list(platform.requireAccount(auth));
+    List<ApplicationService.Application> applications(@AuthenticationPrincipal SignedInAccount me) {
+        return applications.list(me.id());
     }
 
     @PutMapping("/applications/{jobId}")
     ApplicationService.Application track(
-            @RequestHeader(value = "Authorization", required = false) String auth,
-            @PathVariable String jobId,
-            @RequestBody TrackRequest body) {
-        return applications.track(platform.requireAccount(auth), jobId, body.status(), body.note());
+            @AuthenticationPrincipal SignedInAccount me, @PathVariable String jobId, @RequestBody TrackRequest body) {
+        return applications.track(me.id(), jobId, body.status(), body.note());
     }
 
     @DeleteMapping("/applications/{jobId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void untrack(@RequestHeader(value = "Authorization", required = false) String auth, @PathVariable String jobId) {
-        applications.remove(platform.requireAccount(auth), jobId);
+    void untrack(@AuthenticationPrincipal SignedInAccount me, @PathVariable String jobId) {
+        applications.remove(me.id(), jobId);
     }
 
     private static CvExtractor.CvDocument read(String name, byte[] bytes) {

@@ -12,7 +12,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-    implementation 'org.springframework.security:spring-security-crypto'
+    // Sign-in check and roles for every request (session tokens issued by platform; see platform/security).
+    implementation 'org.springframework.boot:spring-boot-starter-security'
     // SMTP client for MAIL_PROVIDER=smtp (Proton Mail SMTP submission or any other SMTP server).
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     // Added as ports for the next vertical slices; no broker or database is required to run this MVP demo.
@@ -28,6 +29,7 @@ dependencies {
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
     // Architecture rules (module boundaries, no cycles) as ordinary unit tests.
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
     // Integration tests against a real PostgreSQL in Docker (skipped where Docker is not running).
