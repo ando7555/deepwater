@@ -1,5 +1,6 @@
 package com.deepwater.writing;
 
+import com.deepwater.common.ai.AiCalls;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -49,26 +50,66 @@ public final class VisionWritingChecker implements WritingChecker {
     private final String model;
     private final String company;
     private final ObjectMapper json;
+    private final AiCalls calls;
+    private final AiCalls.Call call;
 
-    public VisionWritingChecker(String baseUrl, String apiKey, String model, String company, Duration timeout, ObjectMapper json) {
+    public VisionWritingChecker(
+            String baseUrl, String apiKey, String model, String company, Duration timeout, ObjectMapper json) {
+        this(baseUrl, apiKey, model, company, timeout, json, AiCalls.standalone());
+    }
+
+    public VisionWritingChecker(
+            String baseUrl,
+            String apiKey,
+            String model,
+            String company,
+            Duration timeout,
+            ObjectMapper json,
+            AiCalls calls) {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        this.http = RestClient.builder().baseUrl(base).requestFactory(factory).defaultHeader("Authorization", "Bearer " + apiKey).build();
+        this.http = RestClient.builder()
+                .baseUrl(base)
+                .requestFactory(factory)
+                .defaultHeader("Authorization", "Bearer " + apiKey)
+                .build();
         this.model = model;
         this.company = company;
         this.json = json;
+        this.calls = calls;
+        this.call = new AiCalls.Call("writing-check", company, model);
     }
 
-    @Override public boolean available() { return true; }
+    @Override
+    public boolean available() {
+        return true;
+    }
 
-    @Override public String sharesWith() { return company; }
+    @Override
+    public String sharesWith() {
+        return company;
+    }
 
     @Override
     public WritingCheck check(WritingTasks.Task task, List<byte[]> pages) {
-        JsonNode reply = http.post().uri("/chat/completions").contentType(MediaType.APPLICATION_JSON)
-                .body(request(task, pages)).retrieve().body(JsonNode.class);
-        String text = reply == null ? "" : reply.path("choices").path(0).path("message").path(CONTENT).asString("");
+        var body = request(task, pages);
+        JsonNode reply = calls.call(
+                call,
+                () -> http.post()
+                        .uri("/chat/completions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(JsonNode.class));
+        if (reply != null)
+            calls.tokens(
+                    call,
+                    reply.at("/usage/prompt_tokens").asLong(0),
+                    reply.at("/usage/completion_tokens").asLong(0));
+        String text = reply == null
+                ? ""
+                : reply.path("choices").path(0).path("message").path(CONTENT).asString("");
         return fromModel(parse(text), task);
     }
 
@@ -76,24 +117,40 @@ public final class VisionWritingChecker implements WritingChecker {
         List<Object> parts = new ArrayList<>();
         parts.add(Map.of(TYPE, "text", "text", taskText(task)));
         for (byte[] page : pages)
-            parts.add(Map.of(TYPE, "image_url", "image_url", Map.of("url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(page))));
+            parts.add(Map.of(
+                    TYPE,
+                    "image_url",
+                    "image_url",
+                    Map.of(
+                            "url",
+                            "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(page))));
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
-        body.put("messages", List.of(
-                Map.of("role", "system", CONTENT, SYSTEM.formatted(languageName(task.language()), task.level())),
-                Map.of("role", "user", CONTENT, parts)));
+        body.put(
+                "messages",
+                List.of(
+                        Map.of(
+                                "role",
+                                "system",
+                                CONTENT,
+                                SYSTEM.formatted(languageName(task.language()), task.level())),
+                        Map.of("role", "user", CONTENT, parts)));
         body.put("response_format", Map.of(TYPE, "json_object"));
         return body;
     }
 
     static String taskText(WritingTasks.Task task) {
-        return "Task (" + task.genre() + "): " + task.prompt() + "\nTarget length: " + task.minWords() + "-" + task.maxWords()
-                + " words.\nRequired points:\n- " + String.join("\n- ", task.points()) + "\nThe photos of the handwritten text follow.";
+        return "Task (" + task.genre() + "): " + task.prompt() + "\nTarget length: " + task.minWords() + "-"
+                + task.maxWords() + " words.\nRequired points:\n- " + String.join("\n- ", task.points())
+                + "\nThe photos of the handwritten text follow.";
     }
 
     JsonNode parse(String text) {
         String clean = text == null ? "" : text.strip();
-        if (clean.startsWith("```")) clean = clean.replaceFirst("^```(?:json)?", "").replaceFirst("```\\s*$", "").strip();
+        if (clean.startsWith("```"))
+            clean = clean.replaceFirst("^```(?:json)?", "")
+                    .replaceFirst("```\\s*$", "")
+                    .strip();
         int start = clean.indexOf('{');
         int end = clean.lastIndexOf('}');
         if (start < 0 || end <= start) throw new IllegalStateException(company + " returned no marking.");
@@ -110,7 +167,10 @@ public final class VisionWritingChecker implements WritingChecker {
             String original = WritingRules.cut(mark.path("original").asString(""), 200);
             String corrected = WritingRules.cut(mark.path("corrected").asString(""), 200);
             if (original != null && corrected != null && !original.equals(corrected))
-                marks.add(new WritingCheck.Mark(original, corrected, WritingRules.markType(mark.path("type").asString("")),
+                marks.add(new WritingCheck.Mark(
+                        original,
+                        corrected,
+                        WritingRules.markType(mark.path("type").asString("")),
                         WritingRules.cut(mark.path("explanation").asString(""), 200)));
         }
         List<String> missing = new ArrayList<>();
@@ -118,15 +178,31 @@ public final class VisionWritingChecker implements WritingChecker {
             String text = point.asString("");
             if (task.points().contains(text.strip()) && !missing.contains(text.strip())) missing.add(text.strip());
         }
-        WritingCheck.Criteria criteria = WritingRules.clamp(new WritingCheck.Criteria(node.path("task").asInt(0),
-                node.path("coherence").asInt(0), node.path("vocabulary").asInt(0), node.path("grammar").asInt(0)));
+        WritingCheck.Criteria criteria = WritingRules.clamp(new WritingCheck.Criteria(
+                node.path("task").asInt(0),
+                node.path("coherence").asInt(0),
+                node.path("vocabulary").asInt(0),
+                node.path("grammar").asInt(0)));
         int words = WritingRules.countWords(transcript);
         int penalty = WritingRules.penalty(words, task.minWords(), task.maxWords());
         String level = node.path("level").asString("");
-        return new WritingCheck(transcript, words, task.minWords(), task.maxWords(), penalty, marks, missing, criteria,
-                WritingRules.score(criteria, penalty), WritingRules.LEVELS.contains(level) ? level : null,
-                WritingRules.cut(node.path("comment").asString(""), 500), WritingRules.cut(node.path("commentEnglish").asString(""), 500),
-                node.path("legibility").isNull() ? null : WritingRules.cut(node.path("legibility").asString(""), 300), "AI");
+        return new WritingCheck(
+                transcript,
+                words,
+                task.minWords(),
+                task.maxWords(),
+                penalty,
+                marks,
+                missing,
+                criteria,
+                WritingRules.score(criteria, penalty),
+                WritingRules.LEVELS.contains(level) ? level : null,
+                WritingRules.cut(node.path("comment").asString(""), 500),
+                WritingRules.cut(node.path("commentEnglish").asString(""), 500),
+                node.path("legibility").isNull()
+                        ? null
+                        : WritingRules.cut(node.path("legibility").asString(""), 300),
+                "AI");
     }
 
     static String languageName(String code) {
