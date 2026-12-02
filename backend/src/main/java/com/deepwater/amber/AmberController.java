@@ -30,11 +30,13 @@ public class AmberController {
     private final PlatformService platform;
     private final AmberService amber;
     private final AmberConnections connections;
+    private final AmberMeetings meetings;
 
-    public AmberController(PlatformService platform, AmberService amber, AmberConnections connections) {
+    public AmberController(PlatformService platform, AmberService amber, AmberConnections connections, AmberMeetings meetings) {
         this.platform = platform;
         this.amber = amber;
         this.connections = connections;
+        this.meetings = meetings;
     }
 
     @GetMapping("/profile")
@@ -131,6 +133,55 @@ public class AmberController {
         return connections.closed(platform.requireAccount(auth));
     }
 
+    // ---------------------------------------------------------------- safe meeting
+
+    /** The meeting plan of this conversation that is still ahead, or {"meeting": null}. */
+    @GetMapping("/connections/{id}/meeting")
+    AmberMeetings.Current meeting(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
+        return meetings.current(platform.requireAccount(auth), id);
+    }
+
+    /** Proposes a public place and a time (ISO instant). Replaces any earlier plan in this conversation. */
+    @PostMapping("/connections/{id}/meeting")
+    AmberMeetings.MeetingView proposeMeeting(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id,
+                                             @RequestBody MeetingRequest body) {
+        return meetings.propose(platform.requireAccount(auth), id, body.place(), body.startsAt());
+    }
+
+    @PostMapping("/meetings/{id}/accept")
+    AmberMeetings.MeetingView acceptMeeting(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
+        return meetings.respond(platform.requireAccount(auth), id, true);
+    }
+
+    @PostMapping("/meetings/{id}/decline")
+    AmberMeetings.MeetingView declineMeeting(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
+        return meetings.respond(platform.requireAccount(auth), id, false);
+    }
+
+    @PostMapping("/meetings/{id}/cancel")
+    AmberMeetings.MeetingView cancelMeeting(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
+        return meetings.cancel(platform.requireAccount(auth), id);
+    }
+
+    /** Makes or updates this person's private link for one trusted contact. Optional body {"checkInBy": ISO instant}. */
+    @PostMapping("/meetings/{id}/safety-link")
+    AmberMeetings.MeetingView safetyLink(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id,
+                                         @RequestBody(required = false) SafetyLinkRequest body) {
+        return meetings.safetyLink(platform.requireAccount(auth), id, body == null ? null : body.checkInBy());
+    }
+
+    /** "I'm home safe." */
+    @PostMapping("/meetings/{id}/check-in")
+    AmberMeetings.MeetingView checkIn(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String id) {
+        return meetings.checkIn(platform.requireAccount(auth), id);
+    }
+
+    /** For the trusted contact: no sign-in, the unguessable token is the key. Expires 48 hours after the meeting starts. */
+    @GetMapping("/safety-links/{token}")
+    AmberMeetings.TrustedView trusted(@PathVariable String token) {
+        return meetings.trusted(token);
+    }
+
     /** Another member's photo, when this viewer may see it (see AmberService.photo). */
     @GetMapping("/members/{memberId}/photos/{photoId}")
     ResponseEntity<byte[]> photo(@RequestHeader(value = AUTH, required = false) String auth, @PathVariable String memberId,
@@ -159,4 +210,6 @@ public class AmberController {
     record MessageRequest(String body) {}
     record ReportRequest(String memberId, String reason, String note) {}
     record LeaveRequest(String note) {}
+    record MeetingRequest(String place, String startsAt) {}
+    record SafetyLinkRequest(String checkInBy) {}
 }

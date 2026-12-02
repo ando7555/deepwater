@@ -418,3 +418,29 @@ create table if not exists writing_pages (
   bytes bytea not null,
   primary key (submission_id, position)
 );
+-- Amber "New in town": the city a person is moving to (or just moved to) and the month, both optional.
+alter table amber_profiles add column if not exists moving_to varchar(80);
+alter table amber_profiles add column if not exists moving_month varchar(7);
+-- Amber safe meeting: a plan to meet in a public place, proposed in a conversation and accepted by the other person.
+-- Status: PROPOSED, ACCEPTED, DECLINED, CANCELLED. Removed with the conversation's people (leave Amber, delete account).
+create table if not exists amber_meetings (
+  id varchar(36) primary key,
+  invitation_id varchar(36) not null references amber_invitations(id),
+  proposed_by varchar(36) not null,
+  place varchar(120) not null,
+  starts_at timestamp with time zone not null,
+  status varchar(12) not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists amber_meetings_invitation on amber_meetings(invitation_id, created_at);
+-- A private link a person gives one trusted contact: it shows the plan and whether they checked in safe.
+-- The token is the only key; it stops working 48 hours after the meeting starts.
+create table if not exists amber_safety_links (
+  token varchar(64) primary key,
+  meeting_id varchar(36) not null references amber_meetings(id),
+  account_id varchar(36) not null,
+  check_in_by timestamp with time zone not null,
+  checked_in_at timestamp with time zone,
+  created_at timestamp with time zone not null default current_timestamp,
+  unique(meeting_id, account_id)
+);

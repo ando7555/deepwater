@@ -54,3 +54,26 @@ marked as unverified. Nothing here proves that Amber's answers work: that needs 
   is smaller, but a nudity or fake-photo check is needed before a public launch. Options: a paid image-moderation
   API (cost per photo) or a human queue. Not added: it would add cost, so it needs your decision.
 - Business model: confirm "never sell visibility".
+
+## 2026: what the big apps added, and Amber's next step (owner ask 2026-12-02)
+
+Owner ask (Polish): "take a deep look at Tinder, Hinge and Bumble and jump one step further". Desk research again,
+not user research.
+
+| App | Recent additions (sourced) |
+|---|---|
+| Tinder | "Chemistry" AI matching that learns from questions and, with permission, the camera roll; Modes (Double Date, College, Music, events); Face Check verification ([Axios, 2026-03](https://www.axios.com/2026/03/12/tinder-ai-features-hinge-bumble), [PetaPixel](https://petapixel.com/2025/11/10/tinder-wants-to-see-your-photos-to-find-better-matches/)) |
+| Hinge | Your Turn Limits (caps unanswered conversations; Hinge reports +20% responsiveness), Match Note, AI Prompt Feedback, Convo Starters, Friend's Take ([Hinge](https://hinge.co/press/your-turn-limits), [TechCrunch](https://techcrunch.com/2025/12/08/hinges-new-ai-feature-helps-daters-start-better-convos-moving-beyond-boring-small-talk)) |
+| Bumble | ID verification with a badge and filter, Share Date to trusted contacts, Opening Moves, an AI-rebuilt app in 2026 ([TechCrunch](https://techcrunch.com/2025/03/17/bumble-heightens-safety-measures-with-new-id-verification-feature/), [Bumble](https://bumble.com/the-buzz/bumble-dating-features?amp=1)) |
+
+All three push AI deeper into matching and profiles. Amber's step further uses what only Deepwater has (a person's
+move, from Harbor's story, and their languages, from Echo) and keeps Amber data away from AI.
+
+| New in Amber | What it does | Why it is a step further (hypothesis, untested) |
+|---|---|---|
+| **New in town** + **Language partner** intent | A person can say "Moving to Copenhagen in March 2027". Amber then suggests people who live there ("Lives in Copenhagen, where you are moving") and others moving there ("You are both moving to Copenhagen"). Ranked like the same area. A third intent, Language partner, sits beside Dating and New friends. | The big apps match people where they are now. Newcomers (Deepwater's Harbor and Echo users) need a network before they arrive. |
+| **Safe meeting** | Either person proposes a public place and time; the other accepts. Each person can then make a private link for one trusted friend, who sees where, when, who (first name, age, city) and the check-in state, with no account. "I'm home safe" afterwards; if not by the chosen time, the page says so. The other person is told the plan was shared (never with whom). | Share Date sends a plan; Amber adds the check-in loop and openness: nobody is watched in secret, and sharing is a quiet deterrent. |
+| **Scam guard** | No links, phone numbers or emails until both wrote 3 messages. Messages about money, crypto/investing or moving to another app get a calm warning, shown only to the receiver. English, Polish, Danish, German; plain rules, no AI. | Pulling people off-app and asking for money is the usual romance-scam path (FTC figures above). Rules are explainable and keep messages inside Deepwater. |
+
+Limits: word lists miss things and sometimes warn about innocent messages (they only inform). Amber sends no SMS or
+email for safety links: the person shares the link. Open owner decisions above are unchanged.

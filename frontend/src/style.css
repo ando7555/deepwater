@@ -1104,3 +1104,25 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   body:has(.ask-header) .ask-launcher{display:none}
   .path-levels{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 }
+/* Amber: new in town, safe meeting, scam guard, and the trusted friend's page. Deepwater colours only. */
+.amber-move{border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px;display:grid;gap:10px;margin:0;min-width:0}
+.amber-move legend{padding:0 6px}
+.amber-move-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.amber-meet{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2);margin:12px 0}
+.amber-meet small{color:var(--text-2);line-height:1.45}
+.amber-meet-form{display:grid;gap:10px}
+.amber-tips{margin:0;padding-left:18px;color:var(--text-2);font-size:var(--fs-sm);line-height:1.5}
+.amber-safety-link{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:var(--deep)}
+.amber-safety-link .amber-row{flex-wrap:nowrap}
+.amber-safety-link input{flex:1;min-width:0;font-size:var(--fs-sm)}
+.amber-warning{justify-self:start;max-width:min(520px,92%);margin:-2px 0 6px;padding:9px 12px;border:1px solid var(--warn-line);border-radius:var(--radius-sm);background:var(--warn-bg);color:var(--warn);font-size:var(--fs-sm);line-height:1.45}
+.amber-warning b{margin-right:4px}
+.safety-check{max-width:640px;margin:0 auto;padding:40px 16px;display:grid;gap:14px}
+.safety-check h1{font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.25;margin:0 0 14px}
+.safety-state{padding:22px;display:grid;gap:12px}
+.safety-state.late{border-color:var(--warn-line);background:var(--warn-bg)}
+.safety-state.checked_in{border-color:var(--accent)}
+@media (max-width:600px){
+  .amber-move-row{grid-template-columns:1fr}
+  .amber-meet .amber-row.spread{flex-direction:column;align-items:stretch}
+}

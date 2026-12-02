@@ -73,4 +73,21 @@ class AmberRulesTest {
         // A language exchange ranks above nothing else in common.
         assertThat(AmberRules.ORDER.compare(AmberRules.match(me, danishSpeaker), AmberRules.match(me, shyPolishLearner))).isNegative();
     }
+
+    @Test
+    void newInTownLinksPeopleWhoWillLiveInTheSameCity() {
+        var mover = new Facts(Set.of(Intent.FRIENDS, Intent.LANGUAGE), "Warsaw", List.of(), Set.of(), false, Set.of(), "Copenhagen");
+        var local = new Facts(Set.of(Intent.LANGUAGE), " copenhagen", List.of(), Set.of(), false, Set.of(), null);
+        var otherMover = new Facts(Set.of(Intent.FRIENDS), "Kraków", List.of(), Set.of(), false, Set.of(), "COPENHAGEN");
+        var elsewhere = new Facts(Set.of(Intent.FRIENDS), "Oslo", List.of("Jazz"), Set.of(), false, Set.of(), null);
+
+        var withLocal = AmberRules.match(mover, local);
+        assertThat(withLocal.reasons()).containsExactly("You are both looking for a language partner", "Lives in Copenhagen, where you are moving");
+        assertThat(AmberRules.match(local, mover).reasons()).contains("Is moving to copenhagen, where you live");
+        assertThat(AmberRules.match(mover, otherMover).reasons()).contains("You are both moving to Copenhagen");
+        // A move counts like living in the same area, so it ranks before a shared interest elsewhere.
+        assertThat(AmberRules.ORDER.compare(AmberRules.match(mover, otherMover), AmberRules.match(mover, elsewhere))).isNegative();
+        // Moving is a reason, never a filter: without a shared intent there is still no suggestion.
+        assertThat(AmberRules.match(new Facts(Set.of(Intent.DATING), "Warsaw", List.of(), Set.of(), false, Set.of(), "Copenhagen"), local).eligible()).isFalse();
+    }
 }
