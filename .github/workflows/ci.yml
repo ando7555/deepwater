@@ -6,11 +6,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # Spotless compares changed files with origin/main
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.1.0' }
-      - run: gradle :backend:test :backend:bootJar
+      # Tests include the PostgreSQL integration test (Testcontainers; Docker is available on GitHub runners).
+      - run: gradle :backend:spotlessCheck :backend:test :backend:bootJar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: backend-coverage, path: backend/build/reports/jacoco/test/html, retention-days: 7 }
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }
@@ -21,3 +26,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+  pr-title:
+    # Pull request titles follow Conventional Commits (feat:, fix:, refactor:, docs:, test:, chore:, ...),
+    # because the squash-merge commit takes the PR title. See CONTRIBUTING.md.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - env: { TITLE: "${{ github.event.pull_request.title }}" }
+        run: |
+          if ! printf '%s' "$TITLE" | grep -Eq '^(feat|fix|refactor|perf|docs|test|build|ci|chore|style|revert)(\([a-z0-9-]+\))?!?: .{3,}'; then
+            echo "PR title must look like 'feat(echo): add listening drill'. Got: $TITLE"; exit 1
+          fi
