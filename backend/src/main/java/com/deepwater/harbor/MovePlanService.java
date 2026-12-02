@@ -23,7 +23,11 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class MovePlanService {
-    static final Set<String> STATUSES = Set.of("TODO", "DOING", "DONE", "SKIPPED");
+    private static final String TODO = "TODO";
+    private static final String DONE = "DONE";
+    private static final String SKIPPED = "SKIPPED";
+    private static final String READY = "READY";
+    static final Set<String> STATUSES = Set.of(TODO, "DOING", DONE, SKIPPED);
     private static final int NOTE_LIMIT = 500;
 
     private final JdbcTemplate db;
@@ -42,40 +46,41 @@ public class MovePlanService {
         Settings settings = settings(accountId);
         String citizenship = profiles.profile(accountId).citizenship();
         String track = settings.track() != null ? settings.track() : trackFor(citizenship);
-        Map<String, Saved> saved = savedSteps(accountId);
-        boolean offer = applications.statusesByJob(accountId).containsValue("OFFER");
-
-        List<StepView> steps = new ArrayList<>();
-        StepView next = null;
-        if (track != null) {
-            List<MoveGuide.Step> trackSteps = guide.steps(track);
-            Set<String> inTrack = new java.util.HashSet<>();
-            trackSteps.forEach(s -> inTrack.add(s.id()));
-            for (MoveGuide.Step step : trackSteps) {
-                Saved own = saved.get(step.id());
-                String status = own == null ? "TODO" : own.status();
-                List<String> waitingOn = step.after().stream().filter(inTrack::contains)
-                        .filter(id -> !closed(saved.get(id))).map(id -> guide.step(id).title()).toList();
-                String state = switch (status) {
-                    case "DONE", "SKIPPED" -> status;
-                    default -> waitingOn.isEmpty() ? "READY" : "WAITING";
-                };
-                String hint = "job".equals(step.id()) && offer && !"DONE".equals(status)
-                        ? "You marked a job as Offer in your tracker. Tick this step when you have accepted it." : null;
-                StepView view = new StepView(step.id(), step.phase(), step.title(), step.why(), step.how(), step.source(), step.app(),
-                        status, state, own == null ? null : own.note(), waitingOn, hint);
-                if (next == null && "READY".equals(state)) next = view;
-                steps.add(view);
-            }
-        }
-        long done = steps.stream().filter(s -> s.state().equals("DONE") || s.state().equals("SKIPPED")).count();
+        List<StepView> steps = track == null ? List.of() : steps(accountId, track);
+        StepView next = steps.stream().filter(s -> READY.equals(s.state())).findFirst().orElse(null);
+        long done = steps.stream().filter(s -> isClosed(s.state())).count();
         Long daysToMove = settings.moveDate() == null ? null : ChronoUnit.DAYS.between(today, settings.moveDate());
-        long openBeforeMove = steps.stream().filter(s -> s.phase().equals("before"))
-                .filter(s -> !s.state().equals("DONE") && !s.state().equals("SKIPPED")).count();
+        long openBeforeMove = steps.stream().filter(s -> s.phase().equals("before")).filter(s -> !isClosed(s.state())).count();
         MoveGuide.Guide g = guide.guide();
         return new Plan(g.country(), g.countryName(), g.checkedOn(), g.disclaimer(), g.phases(), citizenship, track,
                 settings.track() != null, settings.moveDate(), daysToMove, openBeforeMove, steps.size(), (int) done,
                 next == null ? null : next.id(), steps);
+    }
+
+    private List<StepView> steps(String accountId, String track) {
+        Map<String, Saved> saved = savedSteps(accountId);
+        boolean offer = applications.statusesByJob(accountId).containsValue("OFFER");
+        List<MoveGuide.Step> trackSteps = guide.steps(track);
+        Set<String> inTrack = new java.util.HashSet<>();
+        trackSteps.forEach(s -> inTrack.add(s.id()));
+        List<StepView> steps = new ArrayList<>();
+        for (MoveGuide.Step step : trackSteps) {
+            List<String> waitingOn = step.after().stream().filter(inTrack::contains)
+                    .filter(id -> saved.get(id) == null || !isClosed(saved.get(id).status())).map(id -> guide.step(id).title()).toList();
+            steps.add(view(step, saved.get(step.id()), waitingOn, offer));
+        }
+        return steps;
+    }
+
+    private static StepView view(MoveGuide.Step step, Saved own, List<String> waitingOn, boolean offer) {
+        String status = own == null ? TODO : own.status();
+        String state;
+        if (isClosed(status)) state = status;
+        else state = waitingOn.isEmpty() ? READY : "WAITING";
+        String hint = "job".equals(step.id()) && offer && !DONE.equals(status)
+                ? "You marked a job as Offer in your tracker. Tick this step when you have accepted it." : null;
+        return new StepView(step.id(), step.phase(), step.title(), step.why(), step.how(), step.source(), step.app(),
+                status, state, own == null ? null : own.note(), waitingOn, hint);
     }
 
     @Transactional
@@ -86,7 +91,7 @@ public class MovePlanService {
         LocalDate moveDate = null;
         if (input.moveDate() != null && !input.moveDate().isBlank()) {
             try { moveDate = LocalDate.parse(input.moveDate()); }
-            catch (java.time.format.DateTimeParseException ex) { throw bad("Give the move date as YYYY-MM-DD."); }
+            catch (java.time.format.DateTimeParseException _) { throw bad("Give the move date as YYYY-MM-DD."); }
             if (moveDate.isBefore(today.minusYears(1)) || moveDate.isAfter(today.plusYears(5)))
                 throw bad("Pick a move date within the next five years.");
         }
@@ -102,7 +107,7 @@ public class MovePlanService {
     @Transactional
     public Plan updateStep(String accountId, String stepId, StepInput input, LocalDate today) {
         if (stepId == null || guide.step(stepId) == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no such step.");
-        String status = input.status() == null ? "TODO" : input.status();
+        String status = input.status() == null ? TODO : input.status();
         if (!STATUSES.contains(status)) throw bad("Unknown step status.");
         String note = input.note() == null || input.note().isBlank() ? null : input.note().strip();
         if (note != null && note.length() > NOTE_LIMIT) throw bad("Keep the note under " + NOTE_LIMIT + " characters.");
@@ -125,8 +130,8 @@ public class MovePlanService {
         };
     }
 
-    private static boolean closed(Saved saved) {
-        return saved != null && ("DONE".equals(saved.status()) || "SKIPPED".equals(saved.status()));
+    private static boolean isClosed(String status) {
+        return DONE.equals(status) || SKIPPED.equals(status);
     }
 
     private Settings settings(String accountId) {
