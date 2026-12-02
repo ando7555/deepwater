@@ -30,18 +30,22 @@ public class WritingConfiguration {
                                   @Value("${deepwater.writing.model:}") String writingModel,
                                   ObjectMapper json) {
         String choice = provider == null ? "" : provider.strip().toLowerCase();
-        if (key == null || key.isBlank() || !(choice.equals("gemini") || choice.equals("openai-compatible"))) {
+        if (blank(key) || !(choice.equals("gemini") || choice.equals("openai-compatible"))) {
             log.info("Handwriting AI check: off (needs ASSISTANT_PROVIDER=gemini or openai-compatible with OPENAI_COMPAT_API_KEY). Teachers check by hand.");
             return WritingChecker.OFF;
         }
         boolean gemini = choice.equals("gemini");
-        String base = blank(url) ? (gemini ? GEMINI_URL : null) : url;
-        String chosen = !blank(writingModel) ? writingModel : !blank(model) ? model : gemini ? GEMINI_MODEL : null;
+        String base = firstSet(url, gemini ? GEMINI_URL : null);
+        String chosen = firstSet(writingModel, firstSet(model, gemini ? GEMINI_MODEL : null));
         if (base == null || chosen == null) return WritingChecker.OFF;
         log.info("Handwriting AI check: {}", chosen);
-        return new VisionWritingChecker(base, key, chosen, blank(company) ? (gemini ? "Google" : "the AI provider") : company,
+        String sharesWith = firstSet(company, gemini ? "Google" : "the AI provider");
+        return new VisionWritingChecker(base, key, chosen, sharesWith,
                 Duration.ofSeconds(120), json);
     }
 
     private static boolean blank(String value) { return value == null || value.isBlank(); }
+
+    /** The configured value, or the fallback when it is not set. */
+    private static String firstSet(String value, String fallback) { return blank(value) ? fallback : value; }
 }

@@ -6,7 +6,8 @@ import java.util.Set;
 
 /** The fixed rules of a check: counting words, the length deduction and the final percent. No AI here. */
 public final class WritingRules {
-    static final Set<String> MARK_TYPES = Set.of("SPELLING", "CAPITALS", "GRAMMAR", "WORD", "PUNCTUATION", "OTHER");
+    private static final String OTHER = "OTHER";
+    static final Set<String> MARK_TYPES = Set.of("SPELLING", "CAPITALS", "GRAMMAR", "WORD", "PUNCTUATION", OTHER);
     static final Set<String> LEVELS = Set.of("A1", "A2", "B1", "B2", "C1");
     static final int MAX_PENALTY = 30;
 
@@ -42,8 +43,8 @@ public final class WritingRules {
     }
 
     static String markType(String type) {
-        String upper = type == null ? "OTHER" : type.strip().toUpperCase(Locale.ROOT);
-        return MARK_TYPES.contains(upper) ? upper : "OTHER";
+        String upper = type == null ? OTHER : type.strip().toUpperCase(Locale.ROOT);
+        return MARK_TYPES.contains(upper) ? upper : OTHER;
     }
 
     static String cut(String text, int max) {

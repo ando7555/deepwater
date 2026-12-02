@@ -212,7 +212,7 @@ public class EchoCourseService {
     private static String slug(String topic) {
         if (topic == null) return "lesson";
         String slug = java.text.Normalizer.normalize(topic, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(?:^-)|(?:-$)", "");
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-", "").replaceAll("-$", "");
         if (slug.isEmpty()) return "lesson";
         return slug.length() > 80 ? slug.substring(0, 80) : slug;
     }

@@ -106,12 +106,12 @@ public final class VisionWritingChecker implements WritingChecker {
         if (transcript == null) transcript = "";
         List<WritingCheck.Mark> marks = new ArrayList<>();
         for (JsonNode mark : node.path("marks")) {
+            if (marks.size() == 25) break;
             String original = WritingRules.cut(mark.path("original").asString(""), 200);
             String corrected = WritingRules.cut(mark.path("corrected").asString(""), 200);
-            if (original == null || corrected == null || original.equals(corrected)) continue;
-            marks.add(new WritingCheck.Mark(original, corrected, WritingRules.markType(mark.path("type").asString("")),
-                    WritingRules.cut(mark.path("explanation").asString(""), 200)));
-            if (marks.size() == 25) break;
+            if (original != null && corrected != null && !original.equals(corrected))
+                marks.add(new WritingCheck.Mark(original, corrected, WritingRules.markType(mark.path("type").asString("")),
+                        WritingRules.cut(mark.path("explanation").asString(""), 200)));
         }
         List<String> missing = new ArrayList<>();
         for (JsonNode point : node.path("missingPoints")) {
