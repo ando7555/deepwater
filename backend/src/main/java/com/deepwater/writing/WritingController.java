@@ -4,7 +4,6 @@ import com.deepwater.platform.security.SignedInAccount;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -39,13 +38,10 @@ public class WritingController {
     }
 
     @GetMapping("/tasks")
-    Map<String, Object> tasks(@AuthenticationPrincipal SignedInAccount me, @RequestParam String language) {
-        return Map.of(
-                "tasks",
+    TaskList tasks(@RequestParam String language) {
+        return new TaskList(
                 tasks.forLanguage(language),
-                "aiCheck",
                 writing.aiCheck(),
-                "aiSharesWith",
                 writing.aiSharesWith() == null ? "" : writing.aiSharesWith());
     }
 
@@ -100,4 +96,7 @@ public class WritingController {
                         HttpStatus.PAYLOAD_TOO_LARGE,
                         "The photos are too big together. Use smaller photos (at most 16 MB in total)."));
     }
+
+    /** The writing tasks for one language and whether (and with whom) the AI first check runs. */
+    record TaskList(List<WritingTasks.Task> tasks, boolean aiCheck, String aiSharesWith) {}
 }

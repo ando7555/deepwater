@@ -5,7 +5,6 @@ import com.deepwater.workspace.WorkspaceService.Actor;
 import com.deepwater.workspace.WorkspaceService.TaskInput;
 import com.deepwater.workspace.WorkspaceService.TaskView;
 import java.util.List;
-import java.util.Map;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -53,8 +52,8 @@ public class WorkspaceController {
     /** The saved conversation with one role, so it can be continued later. */
     @GetMapping("/roles/{roleId}/talk")
     @PreAuthorize("hasRole('OWNER')")
-    Map<String, Object> conversation(@AuthenticationPrincipal SignedInAccount me, @PathVariable String roleId) {
-        return Map.of("turns", voice.conversation(me.id(), roleId));
+    Conversation conversation(@AuthenticationPrincipal SignedInAccount me, @PathVariable String roleId) {
+        return new Conversation(voice.conversation(me.id(), roleId));
     }
 
     /** Starts a new conversation with one role. */
@@ -67,8 +66,8 @@ public class WorkspaceController {
 
     /** Whether the signed-in account may open the workspace; the app shows the entry point only when true. */
     @GetMapping("/access")
-    Map<String, Object> access(@AuthenticationPrincipal SignedInAccount me) {
-        return Map.of("owner", workspace.isOwner(me.id()));
+    Access access(@AuthenticationPrincipal SignedInAccount me) {
+        return new Access(me.has(SignedInAccount.Role.OWNER));
     }
 
     @GetMapping("/roles")
@@ -154,4 +153,8 @@ public class WorkspaceController {
                     "Send the task version you saw, so a stale screen cannot overwrite a newer change.");
         return version;
     }
+
+    record Conversation(List<WorkspaceVoice.Turn> turns) {}
+
+    record Access(boolean owner) {}
 }

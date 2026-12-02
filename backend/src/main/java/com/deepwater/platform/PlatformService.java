@@ -2,7 +2,6 @@ package com.deepwater.platform;
 
 import com.deepwater.platform.security.SignedInAccount;
 import java.time.Instant;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -36,7 +35,7 @@ public class PlatformService {
     }
 
     @Transactional
-    public Map<String, String> register(String name, String email, String password) {
+    public Session register(String name, String email, String password) {
         if (name == null
                 || name.isBlank()
                 || name.length() > 160
@@ -65,7 +64,7 @@ public class PlatformService {
     }
 
     @Transactional
-    public Map<String, String> login(String email, String password) {
+    public Session login(String email, String password) {
         if (email == null || password == null) throw unauthorized();
         String normalizedEmail = email.strip().toLowerCase();
         if (throttle.isBlocked(normalizedEmail))
@@ -133,7 +132,7 @@ public class PlatformService {
     }
 
     @Transactional
-    public Map<String, String> redeemLoginCode(String code) {
+    public Session redeemLoginCode(String code) {
         if (code == null) throw unauthorized();
         var accounts = db.queryForList(
                 "select account_id from oauth_login_codes where code=? and expires_at>?",
@@ -260,7 +259,7 @@ public class PlatformService {
                 .orElse(null);
     }
 
-    private Map<String, String> session(String id, String name, String email) {
+    private Session session(String id, String name, String email) {
         String token = UUID.randomUUID().toString();
         db.update(
                 "insert into user_sessions(token,account_id,expires_at) values(?,?,?)",
@@ -268,19 +267,7 @@ public class PlatformService {
                 id,
                 java.sql.Timestamp.from(Instant.now().plusSeconds(60L * 60 * 24 * 7)));
         Boolean verified = db.queryForObject("select email_verified from accounts where id=?", Boolean.class, id);
-        return Map.of(
-                "token",
-                token,
-                "name",
-                name,
-                EMAIL,
-                email,
-                "accountId",
-                id,
-                "role",
-                role(id),
-                "emailVerified",
-                String.valueOf(Boolean.TRUE.equals(verified)));
+        return new Session(token, name, email, id, role(id), String.valueOf(Boolean.TRUE.equals(verified)));
     }
 
     private ResponseStatusException unauthorized() {

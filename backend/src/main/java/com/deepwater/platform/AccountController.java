@@ -88,8 +88,8 @@ public class AccountController {
 
     /** Signs this account out on every device, including this one. */
     @PostMapping("/sign-out-everywhere")
-    Map<String, Integer> signOutEverywhere(@AuthenticationPrincipal SignedInAccount me) {
-        return Map.of("sessionsEnded", accounts.signOutEverywhere(me.id()));
+    SignedOut signOutEverywhere(@AuthenticationPrincipal SignedInAccount me) {
+        return new SignedOut(accounts.signOutEverywhere(me.id()));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
@@ -98,4 +98,6 @@ public class AccountController {
                 .body(ProblemDetail.forStatusAndDetail(
                         HttpStatus.CONTENT_TOO_LARGE, "The photo must be 5 MB or smaller."));
     }
+
+    record SignedOut(int sessionsEnded) {}
 }

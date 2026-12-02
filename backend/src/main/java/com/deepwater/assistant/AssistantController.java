@@ -3,7 +3,6 @@ package com.deepwater.assistant;
 import com.deepwater.platform.security.SignedInAccount;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,22 +34,26 @@ class AssistantController {
     }
 
     @GetMapping
-    Map<String, Object> status(@AuthenticationPrincipal SignedInAccount me) {
-        String account = me.id();
-        Map<String, Object> out = new java.util.LinkedHashMap<>(assistant.status());
+    StatusView status(@AuthenticationPrincipal SignedInAccount me) {
+        AssistantService.Status status = assistant.status();
         String sharedWith = assistant.sharesDataWith();
-        out.put("sharesDataWith", sharedWith);
-        out.put("consentGiven", consent.given(account, sharedWith));
-        return out;
+        return new StatusView(
+                status.enabled(),
+                status.model(),
+                status.tools(),
+                status.suggestions(),
+                status.maxMessageChars(),
+                sharedWith,
+                consent.given(me.id(), sharedWith));
     }
 
     /** The person ticks "send my questions and my Deepwater data to ..." once; stored per account. */
     @PutMapping("/consent")
-    Map<String, Object> giveConsent(@AuthenticationPrincipal SignedInAccount me) {
+    Consent giveConsent(@AuthenticationPrincipal SignedInAccount me) {
         String account = me.id();
         String sharedWith = assistant.sharesDataWith();
         if (sharedWith != null) consent.grant(account, sharedWith);
-        return Map.of("consentGiven", true);
+        return new Consent(true);
     }
 
     @DeleteMapping("/consent")
@@ -111,4 +114,16 @@ class AssistantController {
         };
         return new org.springframework.security.concurrent.DelegatingSecurityContextRunnable(withLogIds);
     }
+
+    /** What the chat panel needs: on/off, model, tools, starter questions, and the person's consent to share data. */
+    record StatusView(
+            boolean enabled,
+            String model,
+            List<AssistantService.ToolTitle> tools,
+            List<String> suggestions,
+            int maxMessageChars,
+            String sharesDataWith,
+            boolean consentGiven) {}
+
+    record Consent(boolean consentGiven) {}
 }

@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,19 +53,19 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    Map<String, String> register(@RequestBody Credentials body) {
+    Session register(@RequestBody Credentials body) {
         String phone = profiles.normalizePhone(body.phone());
         var session = platform.register(body.name(), body.email(), body.password());
-        profiles.savePhone(session.get("accountId"), phone);
-        verification.sendVerification(session.get("accountId"));
+        profiles.savePhone(session.accountId(), phone);
+        verification.sendVerification(session.accountId());
         return session;
     }
 
     /** Confirms the email address from the link in the verification email. */
     @PostMapping("/verify-email")
-    Map<String, Boolean> verifyEmail(@RequestBody VerifyRequest body) {
+    EmailVerified verifyEmail(@RequestBody VerifyRequest body) {
         verification.verify(body.token());
-        return Map.of("emailVerified", true);
+        return new EmailVerified(true);
     }
 
     @PostMapping("/verify-email/resend")
@@ -76,7 +75,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    Map<String, String> login(@RequestBody Credentials body) {
+    Session login(@RequestBody Credentials body) {
         return platform.login(body.email(), body.password());
     }
 
@@ -126,7 +125,7 @@ public class AuthController {
 
     /** Exchanges the one-time code from the Google redirect for a normal session. */
     @PostMapping("/google/exchange")
-    Map<String, String> googleExchange(@RequestBody LoginCode body) {
+    Session googleExchange(@RequestBody LoginCode body) {
         return platform.redeemLoginCode(body.code());
     }
 
@@ -164,4 +163,6 @@ public class AuthController {
     record DeleteRequest(String confirmEmail) {}
 
     record VerifyRequest(String token) {}
+
+    record EmailVerified(boolean emailVerified) {}
 }

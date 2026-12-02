@@ -123,26 +123,23 @@ public class HarborController {
 
     /** Where the postings come from, and the work-permit guide for the Nordic countries and Switzerland. */
     @GetMapping("/sources")
-    Map<String, Object> sources(@AuthenticationPrincipal SignedInAccount me) {
-        me.id();
-        Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("sampleJobs", catalog.count("SAMPLE"));
-        result.put("liveJobs", catalog.count(ArbeitnowJobSource.SOURCE));
-        result.put("liveEnabled", arbeitnow.enabled());
-        result.put("lastRefreshedAt", arbeitnow.lastRefresh());
-        result.put("companyJobs", catalog.count(CompanyJobSource.SOURCE));
-        result.put("companyBoardsEnabled", companyJobs.enabled());
-        result.put("companyBoardsRefreshing", companyJobs.running());
-        result.put("companyBoardsRefreshedAt", companyJobs.lastRefresh());
-        result.put("countries", Countries.NAMES);
-        result.put("permitGuides", List.copyOf(WorkPermitRules.guides().values()));
-        return result;
+    Sources sources() {
+        return new Sources(
+                catalog.count("SAMPLE"),
+                catalog.count(ArbeitnowJobSource.SOURCE),
+                arbeitnow.enabled(),
+                arbeitnow.lastRefresh(),
+                catalog.count(CompanyJobSource.SOURCE),
+                companyJobs.enabled(),
+                companyJobs.running(),
+                companyJobs.lastRefresh(),
+                Countries.NAMES,
+                List.copyOf(WorkPermitRules.guides().values()));
     }
 
     /** Refreshes Arbeitnow now (when it is on) and starts a background refresh of the company job boards. */
     @PostMapping("/jobs/refresh")
-    ArbeitnowJobSource.Refresh refresh(@AuthenticationPrincipal SignedInAccount me) {
-        me.id();
+    ArbeitnowJobSource.Refresh refresh() {
         if (!companyJobs.enabled()) return arbeitnow.refresh();
         String companyNote = companyJobs.requestRefresh();
         if (!arbeitnow.enabled())
@@ -154,8 +151,7 @@ public class HarborController {
 
     /** The employers Harbor follows, with how many of their postings it holds and whether their board is connected. */
     @GetMapping("/companies")
-    List<CompanyView> companies(@AuthenticationPrincipal SignedInAccount me) {
-        me.id();
+    List<CompanyView> companies() {
         Map<String, Integer> counts = catalog.countsByCompany();
         return companies.all().stream()
                 .map(c -> {
@@ -236,4 +232,17 @@ public class HarborController {
             String problem) {}
 
     record TrackRequest(String status, String note) {}
+
+    /** Where the postings come from and the work-permit guides. */
+    record Sources(
+            int sampleJobs,
+            int liveJobs,
+            boolean liveEnabled,
+            java.time.Instant lastRefreshedAt,
+            int companyJobs,
+            boolean companyBoardsEnabled,
+            boolean companyBoardsRefreshing,
+            java.time.Instant companyBoardsRefreshedAt,
+            Map<String, String> countries,
+            List<WorkPermitRules.CountryGuide> permitGuides) {}
 }

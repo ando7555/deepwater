@@ -1,6 +1,7 @@
 package com.deepwater.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
@@ -8,6 +9,7 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -86,6 +88,23 @@ class ModuleBoundariesTest {
             .onlyHaveDependentClassesThat()
             .haveNameMatching(".*Controller.*")
             .because("shared code belongs in a service or in common, not in another module's controller");
+
+    @ArchTest
+    static final ArchRule endpointsReturnTypedResponses = methods()
+            .that()
+            .areDeclaredInClassesThat()
+            .areAnnotatedWith(RestController.class)
+            .and()
+            .arePublic()
+            .or()
+            .areDeclaredInClassesThat()
+            .areAnnotatedWith(RestController.class)
+            .and()
+            .arePackagePrivate()
+            .should()
+            .notHaveRawReturnType(Map.class)
+            .because(
+                    "a record documents the API contract and the compiler checks it; Map<String, Object> does neither");
 
     private static String[] concat(String[] a, String[] b, String... more) {
         String[] out = new String[a.length + b.length + more.length];

@@ -28,15 +28,8 @@ public class ExamController {
     }
 
     @GetMapping
-    Map<String, Object> exam(@AuthenticationPrincipal SignedInAccount me, @PathVariable String examId) {
-        me.id();
-        return Map.of(
-                "exam",
-                content.publicExam(examId),
-                "passPercent",
-                exams.passPercent(),
-                "aiExaminer",
-                exams.aiExaminer());
+    ExamView exam(@PathVariable String examId) {
+        return new ExamView(content.publicExam(examId), exams.passPercent(), exams.aiExaminer());
     }
 
     @PostMapping("/attempts")
@@ -58,4 +51,7 @@ public class ExamController {
 
     /** answers maps an item id to the chosen option index (as text) or to the written or spoken answer. */
     record Submission(Map<String, String> answers) {}
+
+    /** One practice exam without its answers, the pass mark, and whether an AI examiner marks writing and speaking. */
+    record ExamView(ExamContent.PublicExam exam, int passPercent, boolean aiExaminer) {}
 }
