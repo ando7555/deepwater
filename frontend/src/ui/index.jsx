@@ -63,7 +63,32 @@ export function Segmented({ options, value, onChange, label }) {
 
 /** Section tabs. items: [{ id, label, badge }]; a badge is shown after the label. */
 export function Tabs({ items, value, onChange, label, className = '' }) {
-  return <nav className={join('learn-tabs', className)} aria-label={label}>
+  const ref = useRef(null);
+  const [more, setMore] = useState({ start: false, end: false });
+  // On a narrow screen the row scrolls sideways: fade the edge that hides more tabs, and keep the open tab in view.
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return undefined;
+    const measure = () => {
+      const start = nav.scrollLeft > 2;
+      const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2;
+      setMore(prev => (prev.start === start && prev.end === end ? prev : { start, end }));
+    };
+    measure();
+    nav.addEventListener('scroll', measure, { passive: true });
+    globalThis.addEventListener?.('resize', measure);
+    return () => { nav.removeEventListener('scroll', measure); globalThis.removeEventListener?.('resize', measure); };
+  }, [items.length]);
+  useEffect(() => {
+    const nav = ref.current;
+    const active = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
+    const left = active.offsetLeft; // .learn-tabs is position:relative, so this is relative to the row
+    if (left < nav.scrollLeft || left + active.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollTo({ left: Math.max(0, left - (nav.clientWidth - active.offsetWidth) / 2) });
+    }
+  }, [value]);
+  return <nav ref={ref} className={join('learn-tabs', more.start && 'more-start', more.end && 'more-end', className)} aria-label={label}>
     {items.map(item => <button type="button" key={item.id} className={value === item.id ? 'active' : ''}
       aria-current={value === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.label}{item.badge ? ` · ${item.badge}` : ''}</button>)}
   </nav>;

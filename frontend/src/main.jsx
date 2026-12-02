@@ -334,8 +334,8 @@ function App() {
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
       accountExtras={<>
-        {isOwner && <button type="button" className="ask-header" aria-pressed={workspaceOpen} onClick={() => setWorkspaceOpen(true)}><span aria-hidden="true">◆</span> AI workspace</button>}
-        <button type="button" className="ask-header" onClick={openAskDeepwater}><span aria-hidden="true">✦</span> Ask AI</button></>}
+        {isOwner && <button type="button" className="ask-header ask-header-workspace" aria-pressed={workspaceOpen} onClick={() => setWorkspaceOpen(true)}><span aria-hidden="true">◆</span> AI workspace</button>}
+        <button type="button" className="ask-header" aria-label="Ask AI" onClick={openAskDeepwater}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
       onWorkspace={isOwner ? () => { setCourseOpen(false); setWorkspaceOpen(true); } : null} workspaceOpen={workspaceOpen}
       onCourse={courseOwner ? openCourse : null} courseOpen={courseOpen} />
 
