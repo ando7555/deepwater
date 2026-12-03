@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
     /** Tables keyed by account_id whose rows belong to the person and are exported whole (minus secrets). */
     private static final List<String> OWN_TABLES = List.of("person_profiles", "person_languages", "echo_learner_profiles", "echo_cards",
-            "echo_skill_states", "echo_attempts", "echo_audio_attempts", "exam_attempts", "harbor_profiles", "harbor_applications",
+            "echo_skill_states", "echo_attempts", "echo_audio_attempts", "exam_attempts", "harbor_profiles", "harbor_applications", "harbor_move_plans", "harbor_move_steps",
             "amber_profiles", "assistant_consents");
 
     private final JdbcTemplate db;
