@@ -23,14 +23,20 @@ public class MoveGuide {
 
     public MoveGuide(ObjectMapper json) {
         try {
-            guide = json.readValue(new ClassPathResource("harbor/move-denmark.json").getInputStream().readAllBytes(), Guide.class);
+            guide = json.readValue(
+                    new ClassPathResource("harbor/move-denmark.json")
+                            .getInputStream()
+                            .readAllBytes(),
+                    Guide.class);
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
         validate(guide);
     }
 
-    public Guide guide() { return guide; }
+    public Guide guide() {
+        return guide;
+    }
 
     /** The steps for one track, in order. */
     public List<Step> steps(String track) {
@@ -52,17 +58,32 @@ public class MoveGuide {
             if (step.tracks().isEmpty() || !Set.of(EU, NON_EU).containsAll(step.tracks()))
                 throw new IllegalStateException("Bad tracks for " + step.id());
             for (String before : step.after())
-                if (!seen.contains(before)) throw new IllegalStateException(step.id() + " depends on a later or unknown step " + before);
+                if (!seen.contains(before))
+                    throw new IllegalStateException(step.id() + " depends on a later or unknown step " + before);
         }
     }
 
-    public record Guide(String country, String countryName, String checkedOn, String disclaimer, List<Phase> phases, List<Step> steps) {}
+    public record Guide(
+            String country,
+            String countryName,
+            String checkedOn,
+            String disclaimer,
+            List<Phase> phases,
+            List<Step> steps) {}
 
     public record Phase(String id, String title) {}
 
     /** app: "jobs" or "echo" when a part of Deepwater helps with this step. */
-    public record Step(String id, String phase, List<String> tracks, List<String> after, String title, String why,
-                       List<String> how, Source source, String app) {
+    public record Step(
+            String id,
+            String phase,
+            List<String> tracks,
+            List<String> after,
+            String title,
+            String why,
+            List<String> how,
+            Source source,
+            String app) {
         public Step {
             tracks = tracks == null ? List.of() : List.copyOf(tracks);
             after = after == null ? List.of() : List.copyOf(after);

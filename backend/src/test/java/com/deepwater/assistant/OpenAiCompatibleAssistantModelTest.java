@@ -47,14 +47,22 @@ class OpenAiCompatibleAssistantModelTest {
     }
 
     @AfterEach
-    void stop() { server.stop(0); }
-
-    private OpenAiCompatibleAssistantModel model() {
-        return new OpenAiCompatibleAssistantModel("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/", "key-1",
-                "gemini-3.5-flash-lite", "Google", Duration.ofSeconds(5));
+    void stop() {
+        server.stop(0);
     }
 
-    private static final List<ToolSpec> TOOLS = List.of(new ToolSpec("echo_cards", "The person's phrase cards",
+    private OpenAiCompatibleAssistantModel model() {
+        return new OpenAiCompatibleAssistantModel(
+                "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/",
+                "key-1",
+                "gemini-3.5-flash-lite",
+                "Google",
+                Duration.ofSeconds(5));
+    }
+
+    private static final List<ToolSpec> TOOLS = List.of(new ToolSpec(
+            "echo_cards",
+            "The person's phrase cards",
             Map.of("type", "object", "properties", Map.of("dueOnly", Map.of("type", "boolean")))));
 
     @Test
@@ -68,7 +76,9 @@ class OpenAiCompatibleAssistantModelTest {
         assertThat(step.stop()).isEqualTo(Stop.TOOLS);
         assertThat(step.toolCalls().getFirst().id()).isEqualTo("call_1");
         assertThat(step.toolCalls().getFirst().input()).containsEntry("dueOnly", true);
-        assertThat(step.toolCalls().getFirst().input().get("tags")).as("arrays stay lists").isEqualTo(List.of("a", "b"));
+        assertThat(step.toolCalls().getFirst().input().get("tags"))
+                .as("arrays stay lists")
+                .isEqualTo(List.of("a", "b"));
         assertThat(auth.getFirst()).isEqualTo("Bearer key-1");
         JsonNode sent = requests.getFirst();
         assertThat(sent.get("model").asString()).isEqualTo("gemini-3.5-flash-lite");
@@ -82,14 +92,20 @@ class OpenAiCompatibleAssistantModelTest {
                 {"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"You have 2 cards due."}}]}""");
         var call = new ToolCall("call_1", "echo_cards", Map.of("dueOnly", true));
         var previous = new AssistantModel.Step("", List.of(call), Stop.TOOLS, null);
-        var step = model().next(new Conversation("s", TOOLS, List.of(new UserText("q"), new ModelStep(previous),
-                new ToolResults(List.of(new ToolResult("call_1", "echo_cards", "{\"count\":2}", false))))));
+        var step = model().next(new Conversation(
+                "s",
+                TOOLS,
+                List.of(
+                        new UserText("q"),
+                        new ModelStep(previous),
+                        new ToolResults(List.of(new ToolResult("call_1", "echo_cards", "{\"count\":2}", false))))));
 
         assertThat(step.stop()).isEqualTo(Stop.DONE);
         assertThat(step.text()).isEqualTo("You have 2 cards due.");
         JsonNode messages = requests.getFirst().get("messages");
         assertThat(messages.get(2).at("/tool_calls/0/id").asString()).isEqualTo("call_1");
-        assertThat(messages.get(2).at("/tool_calls/0/function/arguments").asString()).isEqualTo("{\"dueOnly\":true}");
+        assertThat(messages.get(2).at("/tool_calls/0/function/arguments").asString())
+                .isEqualTo("{\"dueOnly\":true}");
         assertThat(messages.get(3).get("role").asString()).isEqualTo("tool");
         assertThat(messages.get(3).get("tool_call_id").asString()).isEqualTo("call_1");
     }
@@ -104,11 +120,18 @@ class OpenAiCompatibleAssistantModelTest {
                 {"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"None due."}}]}""");
         var model = model();
         var first = model.next(new Conversation("s", TOOLS, List.of(new UserText("q"))));
-        model.next(new Conversation("s", TOOLS, List.of(new UserText("q"), new ModelStep(first),
-                new ToolResults(List.of(new ToolResult("call_9", "echo_cards", "[]", false))))));
+        model.next(new Conversation(
+                "s",
+                TOOLS,
+                List.of(
+                        new UserText("q"),
+                        new ModelStep(first),
+                        new ToolResults(List.of(new ToolResult("call_9", "echo_cards", "[]", false))))));
 
         JsonNode sent = requests.get(1).get("messages").get(2);
-        assertThat(sent.at("/tool_calls/0/extra_content/google/thought_signature").asString()).isEqualTo("sig-123");
+        assertThat(sent.at("/tool_calls/0/extra_content/google/thought_signature")
+                        .asString())
+                .isEqualTo("sig-123");
         assertThat(sent.at("/tool_calls/0/id").asString()).isEqualTo("call_9");
     }
 
@@ -117,18 +140,60 @@ class OpenAiCompatibleAssistantModelTest {
         replies.add("""
                 {"choices":[{"finish_reason":"length","message":{"role":"assistant","content":"You"}}]}""");
         var model = model();
-        assertThat(model.next(new Conversation("s", TOOLS, List.of(new UserText("q")))).stop()).isEqualTo(Stop.CUT_OFF);
+        assertThat(model.next(new Conversation("s", TOOLS, List.of(new UserText("q"))))
+                        .stop())
+                .isEqualTo(Stop.CUT_OFF);
         assertThat(model.sharesDataWith()).isEqualTo("Google");
     }
 
     @Test
     void geminiAndGroqNeedOnlyAKey() {
         var config = new AssistantConfiguration();
-        assertThat(config.assistantModel("gemini", "", "m", "medium", "http://x", "h", 5, "", "k", "", "").description())
+        assertThat(config.assistantModel(
+                                "gemini",
+                                "",
+                                "m",
+                                "medium",
+                                "http://x",
+                                "h",
+                                5,
+                                "",
+                                "k",
+                                "",
+                                "",
+                                com.deepwater.common.ai.AiCalls.standalone())
+                        .description())
                 .isEqualTo("google gemini-3.5-flash-lite");
-        assertThat(config.assistantModel("groq", "", "m", "medium", "http://x", "h", 5, "", "k", "", "").sharesDataWith())
+        assertThat(config.assistantModel(
+                                "groq",
+                                "",
+                                "m",
+                                "medium",
+                                "http://x",
+                                "h",
+                                5,
+                                "",
+                                "k",
+                                "",
+                                "",
+                                com.deepwater.common.ai.AiCalls.standalone())
+                        .sharesDataWith())
                 .isEqualTo("Groq");
-        assertThat(config.assistantModel("gemini", "", "m", "medium", "http://x", "h", 5, "", "", "", "").enabled())
-                .as("no key: off, not a crash").isFalse();
+        assertThat(config.assistantModel(
+                                "gemini",
+                                "",
+                                "m",
+                                "medium",
+                                "http://x",
+                                "h",
+                                5,
+                                "",
+                                "",
+                                "",
+                                "",
+                                com.deepwater.common.ai.AiCalls.standalone())
+                        .enabled())
+                .as("no key: off, not a crash")
+                .isFalse();
     }
 }

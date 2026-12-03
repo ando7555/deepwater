@@ -1,4 +1,9 @@
-plugins { id 'java'; id 'org.springframework.boot' version '4.1.1' }
+plugins {
+    id 'java'
+    id 'jacoco'
+    id 'org.springframework.boot' version '4.1.1'
+    id 'com.diffplug.spotless' version '8.12.0'
+}
 group='com.deepwater'; version='0.1.0-SNAPSHOT'
 java { toolchain { languageVersion=JavaLanguageVersion.of(25) } }
 repositories { mavenCentral() }
@@ -7,7 +12,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-    implementation 'org.springframework.security:spring-security-crypto'
+    // Sign-in check and roles for every request (session tokens issued by platform; see platform/security).
+    implementation 'org.springframework.boot:spring-boot-starter-security'
     // SMTP client for MAIL_PROVIDER=smtp (Proton Mail SMTP submission or any other SMTP server).
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     // Added as ports for the next vertical slices; no broker or database is required to run this MVP demo.
@@ -23,8 +29,36 @@ dependencies {
     runtimeOnly 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    // Architecture rules (module boundaries, no cycles) as ordinary unit tests.
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+    // Integration tests against a real PostgreSQL in Docker (skipped where Docker is not running).
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testRuntimeOnly 'org.postgresql:postgresql'
 }
-tasks.named('test'){useJUnitPlatform()}
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+    // Show skipped and failed tests in the build output, so a test that silently skips (no Docker) is visible in CI.
+    testLogging { events 'skipped', 'failed'; exceptionFormat 'full' }
+}
+// Coverage report (build/reports/jacoco/test/html). A report only for now: no minimum is enforced until we know the baseline.
+jacoco { toolVersion = '0.8.14' }
+tasks.named('jacocoTestReport') { reports { xml.required = true; html.required = true } }
+// One code format (Palantir Java Format). "Ratchet" means only files changed since main are checked and reformatted,
+// so adopting it does not rewrite the whole code base at once. Fix a failing check with: gradle :backend:spotlessApply
+spotless {
+    ratchetFrom 'origin/main'
+    enforceCheck false
+    java {
+        palantirJavaFormat('2.103.0')
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 // The AI workspace's role contracts live in ai-workspace/roles.json (one place with the deepwater-developer plugin);
 // the backend reads them from the classpath at workspace/roles.json.
 tasks.named('processResources') { from('../ai-workspace/roles.json') { into 'workspace' } }

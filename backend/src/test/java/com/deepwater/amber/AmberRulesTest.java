@@ -11,15 +11,20 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class AmberRulesTest {
-    private static final Facts ANNA = new Facts(Set.of(Intent.DATING), "Copenhagen", List.of("Hiking", "Jazz", "Cooking"), null);
+    private static final Facts ANNA =
+            new Facts(Set.of(Intent.DATING), "Copenhagen", List.of("Hiking", "Jazz", "Cooking"), null);
 
     @Test
     void theSuggestionListsEveryReasonInPlainWords() {
-        var mia = new Facts(Set.of(Intent.DATING, Intent.FRIENDS), " copenhagen ", List.of("jazz", "Photography", "hiking"), null);
+        var mia = new Facts(
+                Set.of(Intent.DATING, Intent.FRIENDS), " copenhagen ", List.of("jazz", "Photography", "hiking"), null);
         var match = AmberRules.match(ANNA, mia);
         assertThat(match.eligible()).isTrue();
-        assertThat(match.reasons()).containsExactly("You are both looking for dating", "You both chose Copenhagen",
-                "2 shared interests: hiking, jazz");
+        assertThat(match.reasons())
+                .containsExactly(
+                        "You are both looking for dating",
+                        "You both chose Copenhagen",
+                        "2 shared interests: hiking, jazz");
     }
 
     @Test
@@ -40,8 +45,10 @@ class AmberRulesTest {
 
     @Test
     void moreOverlapsComeFirstAreaBeforeInterests() {
-        var sameAreaOneInterest = AmberRules.match(ANNA, new Facts(Set.of(Intent.DATING), "Copenhagen", List.of("Jazz"), null));
-        var elsewhereThreeInterests = AmberRules.match(ANNA, new Facts(Set.of(Intent.DATING), "Malmö", List.of("Jazz", "Hiking", "Cooking"), null));
+        var sameAreaOneInterest =
+                AmberRules.match(ANNA, new Facts(Set.of(Intent.DATING), "Copenhagen", List.of("Jazz"), null));
+        var elsewhereThreeInterests = AmberRules.match(
+                ANNA, new Facts(Set.of(Intent.DATING), "Malmö", List.of("Jazz", "Hiking", "Cooking"), null));
         var nothingElse = AmberRules.match(ANNA, new Facts(Set.of(Intent.DATING), "Oslo", List.of(), null));
         var list = new ArrayList<>(List.of(nothingElse, elsewhereThreeInterests, sameAreaOneInterest));
         list.sort(AmberRules.ORDER);
@@ -50,9 +57,12 @@ class AmberRulesTest {
 
     @Test
     void interestsAreTrimmedDeduplicatedAndLimited() {
-        assertThat(AmberRules.cleanInterests(List.of(" Board  games ", "board games", "", "Jazz"))).containsExactly("Board games", "Jazz");
+        assertThat(AmberRules.cleanInterests(List.of(" Board  games ", "board games", "", "Jazz")))
+                .containsExactly("Board games", "Jazz");
         assertThatThrownBy(() -> AmberRules.cleanInterests(List.of("a,b"))).hasMessageContaining("without commas");
-        assertThatThrownBy(() -> AmberRules.cleanInterests(java.util.stream.IntStream.range(0, 13).mapToObj(i -> "i" + i).toList()))
+        assertThatThrownBy(() -> AmberRules.cleanInterests(java.util.stream.IntStream.range(0, 13)
+                        .mapToObj(i -> "i" + i)
+                        .toList()))
                 .hasMessageContaining("up to 12");
     }
 
@@ -71,23 +81,41 @@ class AmberRulesTest {
         var alsoDanish = new Facts(Set.of(Intent.FRIENDS), "Oslo", List.of(), Set.of("Danish"), true, Set.of());
         assertThat(AmberRules.match(me, alsoDanish).reasons()).noneMatch(r -> r.startsWith("You are both learning"));
         // A language exchange ranks above nothing else in common.
-        assertThat(AmberRules.ORDER.compare(AmberRules.match(me, danishSpeaker), AmberRules.match(me, shyPolishLearner))).isNegative();
+        assertThat(AmberRules.ORDER.compare(
+                        AmberRules.match(me, danishSpeaker), AmberRules.match(me, shyPolishLearner)))
+                .isNegative();
     }
 
     @Test
     void newInTownLinksPeopleWhoWillLiveInTheSameCity() {
-        var mover = new Facts(Set.of(Intent.FRIENDS, Intent.LANGUAGE), "Warsaw", List.of(), Set.of(), false, Set.of(), "Copenhagen");
+        var mover = new Facts(
+                Set.of(Intent.FRIENDS, Intent.LANGUAGE), "Warsaw", List.of(), Set.of(), false, Set.of(), "Copenhagen");
         var local = new Facts(Set.of(Intent.LANGUAGE), " copenhagen", List.of(), Set.of(), false, Set.of(), null);
-        var otherMover = new Facts(Set.of(Intent.FRIENDS), "Kraków", List.of(), Set.of(), false, Set.of(), "COPENHAGEN");
+        var otherMover =
+                new Facts(Set.of(Intent.FRIENDS), "Kraków", List.of(), Set.of(), false, Set.of(), "COPENHAGEN");
         var elsewhere = new Facts(Set.of(Intent.FRIENDS), "Oslo", List.of("Jazz"), Set.of(), false, Set.of(), null);
 
         var withLocal = AmberRules.match(mover, local);
-        assertThat(withLocal.reasons()).containsExactly("You are both looking for a language partner", "Lives in Copenhagen, where you are moving");
+        assertThat(withLocal.reasons())
+                .containsExactly(
+                        "You are both looking for a language partner", "Lives in Copenhagen, where you are moving");
         assertThat(AmberRules.match(local, mover).reasons()).contains("Is moving to copenhagen, where you live");
         assertThat(AmberRules.match(mover, otherMover).reasons()).contains("You are both moving to Copenhagen");
         // A move counts like living in the same area, so it ranks before a shared interest elsewhere.
-        assertThat(AmberRules.ORDER.compare(AmberRules.match(mover, otherMover), AmberRules.match(mover, elsewhere))).isNegative();
+        assertThat(AmberRules.ORDER.compare(AmberRules.match(mover, otherMover), AmberRules.match(mover, elsewhere)))
+                .isNegative();
         // Moving is a reason, never a filter: without a shared intent there is still no suggestion.
-        assertThat(AmberRules.match(new Facts(Set.of(Intent.DATING), "Warsaw", List.of(), Set.of(), false, Set.of(), "Copenhagen"), local).eligible()).isFalse();
+        assertThat(AmberRules.match(
+                                new Facts(
+                                        Set.of(Intent.DATING),
+                                        "Warsaw",
+                                        List.of(),
+                                        Set.of(),
+                                        false,
+                                        Set.of(),
+                                        "Copenhagen"),
+                                local)
+                        .eligible())
+                .isFalse();
     }
 }

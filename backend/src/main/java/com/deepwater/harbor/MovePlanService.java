@@ -35,7 +35,8 @@ public class MovePlanService {
     private final TalentProfileService profiles;
     private final ApplicationService applications;
 
-    public MovePlanService(JdbcTemplate db, MoveGuide guide, TalentProfileService profiles, ApplicationService applications) {
+    public MovePlanService(
+            JdbcTemplate db, MoveGuide guide, TalentProfileService profiles, ApplicationService applications) {
         this.db = db;
         this.guide = guide;
         this.profiles = profiles;
@@ -47,14 +48,31 @@ public class MovePlanService {
         String citizenship = profiles.profile(accountId).citizenship();
         String track = settings.track() != null ? settings.track() : trackFor(citizenship);
         List<StepView> steps = track == null ? List.of() : steps(accountId, track);
-        StepView next = steps.stream().filter(s -> READY.equals(s.state())).findFirst().orElse(null);
+        StepView next =
+                steps.stream().filter(s -> READY.equals(s.state())).findFirst().orElse(null);
         long done = steps.stream().filter(s -> isClosed(s.state())).count();
         Long daysToMove = settings.moveDate() == null ? null : ChronoUnit.DAYS.between(today, settings.moveDate());
-        long openBeforeMove = steps.stream().filter(s -> s.phase().equals("before")).filter(s -> !isClosed(s.state())).count();
+        long openBeforeMove = steps.stream()
+                .filter(s -> s.phase().equals("before"))
+                .filter(s -> !isClosed(s.state()))
+                .count();
         MoveGuide.Guide g = guide.guide();
-        return new Plan(g.country(), g.countryName(), g.checkedOn(), g.disclaimer(), g.phases(), citizenship, track,
-                settings.track() != null, settings.moveDate(), daysToMove, openBeforeMove, steps.size(), (int) done,
-                next == null ? null : next.id(), steps);
+        return new Plan(
+                g.country(),
+                g.countryName(),
+                g.checkedOn(),
+                g.disclaimer(),
+                g.phases(),
+                citizenship,
+                track,
+                settings.track() != null,
+                settings.moveDate(),
+                daysToMove,
+                openBeforeMove,
+                steps.size(),
+                (int) done,
+                next == null ? null : next.id(),
+                steps);
     }
 
     private List<StepView> steps(String accountId, String track) {
@@ -65,8 +83,12 @@ public class MovePlanService {
         trackSteps.forEach(s -> inTrack.add(s.id()));
         List<StepView> steps = new ArrayList<>();
         for (MoveGuide.Step step : trackSteps) {
-            List<String> waitingOn = step.after().stream().filter(inTrack::contains)
-                    .filter(id -> saved.get(id) == null || !isClosed(saved.get(id).status())).map(id -> guide.step(id).title()).toList();
+            List<String> waitingOn = step.after().stream()
+                    .filter(inTrack::contains)
+                    .filter(id ->
+                            saved.get(id) == null || !isClosed(saved.get(id).status()))
+                    .map(id -> guide.step(id).title())
+                    .toList();
             steps.add(view(step, saved.get(step.id()), waitingOn, offer));
         }
         return steps;
@@ -78,9 +100,21 @@ public class MovePlanService {
         if (isClosed(status)) state = status;
         else state = waitingOn.isEmpty() ? READY : "WAITING";
         String hint = "job".equals(step.id()) && offer && !DONE.equals(status)
-                ? "You marked a job as Offer in your tracker. Tick this step when you have accepted it." : null;
-        return new StepView(step.id(), step.phase(), step.title(), step.why(), step.how(), step.source(), step.app(),
-                status, state, own == null ? null : own.note(), waitingOn, hint);
+                ? "You marked a job as Offer in your tracker. Tick this step when you have accepted it."
+                : null;
+        return new StepView(
+                step.id(),
+                step.phase(),
+                step.title(),
+                step.why(),
+                step.how(),
+                step.source(),
+                step.app(),
+                status,
+                state,
+                own == null ? null : own.note(),
+                waitingOn,
+                hint);
     }
 
     @Transactional
@@ -90,34 +124,60 @@ public class MovePlanService {
             throw bad("Choose the EU/EEA/Swiss track or the work-permit track.");
         LocalDate moveDate = null;
         if (input.moveDate() != null && !input.moveDate().isBlank()) {
-            try { moveDate = LocalDate.parse(input.moveDate()); }
-            catch (java.time.format.DateTimeParseException _) { throw bad("Give the move date as YYYY-MM-DD."); }
+            try {
+                moveDate = LocalDate.parse(input.moveDate());
+            } catch (java.time.format.DateTimeParseException _) {
+                throw bad("Give the move date as YYYY-MM-DD.");
+            }
             if (moveDate.isBefore(today.minusYears(1)) || moveDate.isAfter(today.plusYears(5)))
                 throw bad("Pick a move date within the next five years.");
         }
         java.sql.Date sqlDate = moveDate == null ? null : java.sql.Date.valueOf(moveDate);
-        int updated = db.update("update harbor_move_plans set track=?, move_date=?, updated_at=current_timestamp where account_id=?",
-                track, sqlDate, accountId);
+        int updated = db.update(
+                "update harbor_move_plans set track=?, move_date=?, updated_at=current_timestamp where account_id=?",
+                track,
+                sqlDate,
+                accountId);
         if (updated == 0)
-            db.update("insert into harbor_move_plans(account_id,country,track,move_date) values(?,?,?,?)",
-                    accountId, guide.guide().country(), track, sqlDate);
+            db.update(
+                    "insert into harbor_move_plans(account_id,country,track,move_date) values(?,?,?,?)",
+                    accountId,
+                    guide.guide().country(),
+                    track,
+                    sqlDate);
         return plan(accountId, today);
     }
 
     @Transactional
     public Plan updateStep(String accountId, String stepId, StepInput input, LocalDate today) {
-        if (stepId == null || guide.step(stepId) == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no such step.");
+        if (stepId == null || guide.step(stepId) == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no such step.");
         String status = input.status() == null ? TODO : input.status();
         if (!STATUSES.contains(status)) throw bad("Unknown step status.");
-        String note = input.note() == null || input.note().isBlank() ? null : input.note().strip();
+        String note = input.note() == null || input.note().isBlank()
+                ? null
+                : input.note().strip();
         if (note != null && note.length() > NOTE_LIMIT) throw bad("Keep the note under " + NOTE_LIMIT + " characters.");
         // A missing note keeps the one already saved; an empty note clears it.
         int updated = input.note() == null
-                ? db.update("update harbor_move_steps set status=?, updated_at=current_timestamp where account_id=? and step_id=?", status, accountId, stepId)
-                : db.update("update harbor_move_steps set status=?, note=?, updated_at=current_timestamp where account_id=? and step_id=?",
-                        status, note, accountId, stepId);
+                ? db.update(
+                        "update harbor_move_steps set status=?, updated_at=current_timestamp where account_id=? and step_id=?",
+                        status,
+                        accountId,
+                        stepId)
+                : db.update(
+                        "update harbor_move_steps set status=?, note=?, updated_at=current_timestamp where account_id=? and step_id=?",
+                        status,
+                        note,
+                        accountId,
+                        stepId);
         if (updated == 0)
-            db.update("insert into harbor_move_steps(account_id,step_id,status,note) values(?,?,?,?)", accountId, stepId, status, note);
+            db.update(
+                    "insert into harbor_move_steps(account_id,step_id,status,note) values(?,?,?,?)",
+                    accountId,
+                    stepId,
+                    status,
+                    note);
         return plan(accountId, today);
     }
 
@@ -135,20 +195,31 @@ public class MovePlanService {
     }
 
     private Settings settings(String accountId) {
-        List<Settings> rows = db.query("select track, move_date from harbor_move_plans where account_id=?",
-                (rs, row) -> new Settings(rs.getString("track"),
-                        rs.getDate("move_date") == null ? null : rs.getDate("move_date").toLocalDate()), accountId);
+        List<Settings> rows = db.query(
+                "select track, move_date from harbor_move_plans where account_id=?",
+                (rs, row) -> new Settings(
+                        rs.getString("track"),
+                        rs.getDate("move_date") == null
+                                ? null
+                                : rs.getDate("move_date").toLocalDate()),
+                accountId);
         return rows.isEmpty() ? new Settings(null, null) : rows.get(0);
     }
 
     private Map<String, Saved> savedSteps(String accountId) {
         Map<String, Saved> result = new HashMap<>();
-        db.query("select step_id, status, note from harbor_move_steps where account_id=?",
-                rs -> { result.put(rs.getString(1), new Saved(rs.getString(2), rs.getString(3))); }, accountId);
+        db.query(
+                "select step_id, status, note from harbor_move_steps where account_id=?",
+                rs -> {
+                    result.put(rs.getString(1), new Saved(rs.getString(2), rs.getString(3)));
+                },
+                accountId);
         return result;
     }
 
-    private static ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
+    private static ResponseStatusException bad(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    }
 
     private record Settings(String track, LocalDate moveDate) {}
 
@@ -162,11 +233,35 @@ public class MovePlanService {
      * state: READY, WAITING, DONE or SKIPPED. waitingOn names the open steps this one depends on. hint is a nudge from
      * the person's own tracker, never an automatic tick.
      */
-    public record StepView(String id, String phase, String title, String why, List<String> how, MoveGuide.Source source, String app,
-                           String status, String state, String note, List<String> waitingOn, String hint) {}
+    public record StepView(
+            String id,
+            String phase,
+            String title,
+            String why,
+            List<String> how,
+            MoveGuide.Source source,
+            String app,
+            String status,
+            String state,
+            String note,
+            List<String> waitingOn,
+            String hint) {}
 
     /** track is null until the person picks one or sets a citizenship group on their talent profile. */
-    public record Plan(String country, String countryName, String checkedOn, String disclaimer, List<MoveGuide.Phase> phases,
-                       String citizenship, String track, boolean trackChosen, LocalDate moveDate, Long daysToMove,
-                       long openBeforeMove, int total, int done, String nextStepId, List<StepView> steps) {}
+    public record Plan(
+            String country,
+            String countryName,
+            String checkedOn,
+            String disclaimer,
+            List<MoveGuide.Phase> phases,
+            String citizenship,
+            String track,
+            boolean trackChosen,
+            LocalDate moveDate,
+            Long daysToMove,
+            long openBeforeMove,
+            int total,
+            int done,
+            String nextStepId,
+            List<StepView> steps) {}
 }

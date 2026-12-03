@@ -23,10 +23,15 @@ public final class AmberRules {
     private AmberRules() {}
 
     public enum Intent {
-        DATING("dating"), FRIENDS("new friends"), LANGUAGE("a language partner");
+        DATING("dating"),
+        FRIENDS("new friends"),
+        LANGUAGE("a language partner");
 
         final String words;
-        Intent(String words) { this.words = words; }
+
+        Intent(String words) {
+            this.words = words;
+        }
     }
 
     static final int MAX_INTERESTS = 12;
@@ -43,10 +48,21 @@ public final class AmberRules {
      *                        for anyone else unless they chose to show their languages
      * @param movingTo        the city this person is moving to ("New in town"), or null
      */
-    public record Facts(Set<Intent> intents, String area, List<String> interests, Set<String> learning, boolean learningShared,
-                        Set<String> speaks, String movingTo) {
-        public Facts(Set<Intent> intents, String area, List<String> interests, Set<String> learning, boolean learningShared,
-                     Set<String> speaks) {
+    public record Facts(
+            Set<Intent> intents,
+            String area,
+            List<String> interests,
+            Set<String> learning,
+            boolean learningShared,
+            Set<String> speaks,
+            String movingTo) {
+        public Facts(
+                Set<Intent> intents,
+                String area,
+                List<String> interests,
+                Set<String> learning,
+                boolean learningShared,
+                Set<String> speaks) {
             this(intents, area, interests, learning, learningShared, speaks, null);
         }
 
@@ -61,9 +77,17 @@ public final class AmberRules {
      * {@code exchange} lists the language-exchange reasons: one of them speaks what the other is learning.
      * {@code newInTown} lists the moving reasons: one lives where the other is moving, or both move to the same city.
      */
-    public record Match(Set<Intent> sharedIntents, boolean sameArea, List<String> sharedInterests, boolean sameLearning,
-                        List<String> exchange, List<String> reasons, List<String> newInTown) {
-        public boolean eligible() { return !sharedIntents.isEmpty(); }
+    public record Match(
+            Set<Intent> sharedIntents,
+            boolean sameArea,
+            List<String> sharedInterests,
+            boolean sameLearning,
+            List<String> exchange,
+            List<String> reasons,
+            List<String> newInTown) {
+        public boolean eligible() {
+            return !sharedIntents.isEmpty();
+        }
     }
 
     public static Match match(Facts me, Facts them) {
@@ -73,15 +97,25 @@ public final class AmberRules {
         boolean sameArea = !key(me.area()).isEmpty() && key(me.area()).equals(key(them.area()));
         List<String> shared = sharedInterests(me.interests(), them.interests());
         // "Both learning" needs both people to have switched it on; the viewer's private learning is not enough.
-        List<String> bothLearning = me.learningShared() && them.learningShared() ? overlap(me.learning(), them.learning()) : List.of();
+        List<String> bothLearning =
+                me.learningShared() && them.learningShared() ? overlap(me.learning(), them.learning()) : List.of();
         List<String> exchange = new ArrayList<>();
-        for (String language : overlap(me.learning(), them.speaks())) exchange.add("Speaks " + language + ", which you are learning");
+        for (String language : overlap(me.learning(), them.speaks()))
+            exchange.add("Speaks " + language + ", which you are learning");
         if (them.learningShared())
-            for (String language : overlap(them.learning(), me.speaks())) exchange.add("Is learning " + language + ", which you speak");
+            for (String language : overlap(them.learning(), me.speaks()))
+                exchange.add("Is learning " + language + ", which you speak");
         List<String> moving = newInTown(me, them);
         String area = sameArea ? me.area().strip() : null;
-        List<String> reasons = intents.isEmpty() ? List.of() : reasons(intents, area, moving, shared, bothLearning, exchange);
-        return new Match(intents, sameArea, List.copyOf(shared), !bothLearning.isEmpty(), List.copyOf(exchange), List.copyOf(reasons),
+        List<String> reasons =
+                intents.isEmpty() ? List.of() : reasons(intents, area, moving, shared, bothLearning, exchange);
+        return new Match(
+                intents,
+                sameArea,
+                List.copyOf(shared),
+                !bothLearning.isEmpty(),
+                List.copyOf(exchange),
+                List.copyOf(reasons),
                 List.copyOf(moving));
     }
 
@@ -93,9 +127,12 @@ public final class AmberRules {
         List<String> moving = new ArrayList<>();
         String myMove = key(me.movingTo());
         String theirMove = key(them.movingTo());
-        if (!myMove.isEmpty() && myMove.equals(key(them.area()))) moving.add("Lives in " + me.movingTo().strip() + ", where you are moving");
-        if (!theirMove.isEmpty() && theirMove.equals(key(me.area()))) moving.add("Is moving to " + me.area().strip() + ", where you live");
-        if (!myMove.isEmpty() && myMove.equals(theirMove)) moving.add("You are both moving to " + me.movingTo().strip());
+        if (!myMove.isEmpty() && myMove.equals(key(them.area())))
+            moving.add("Lives in " + me.movingTo().strip() + ", where you are moving");
+        if (!theirMove.isEmpty() && theirMove.equals(key(me.area())))
+            moving.add("Is moving to " + me.area().strip() + ", where you live");
+        if (!myMove.isEmpty() && myMove.equals(theirMove))
+            moving.add("You are both moving to " + me.movingTo().strip());
         return moving;
     }
 
@@ -117,13 +154,20 @@ public final class AmberRules {
         return shared;
     }
 
-    private static List<String> reasons(Set<Intent> intents, String area, List<String> moving, List<String> shared,
-                                        List<String> learning, List<String> exchange) {
+    private static List<String> reasons(
+            Set<Intent> intents,
+            String area,
+            List<String> moving,
+            List<String> shared,
+            List<String> learning,
+            List<String> exchange) {
         List<String> reasons = new ArrayList<>();
-        reasons.add("You are both looking for " + String.join(" and ", intents.stream().map(i -> i.words).toList()));
+        reasons.add("You are both looking for "
+                + String.join(" and ", intents.stream().map(i -> i.words).toList()));
         if (area != null) reasons.add("You both chose " + area);
         reasons.addAll(moving);
-        List<String> lower = shared.stream().map(s -> s.toLowerCase(Locale.ROOT)).toList();
+        List<String> lower =
+                shared.stream().map(s -> s.toLowerCase(Locale.ROOT)).toList();
         if (lower.size() == 1) reasons.add("1 shared interest: " + lower.getFirst());
         else if (!lower.isEmpty()) reasons.add(lower.size() + " shared interests: " + String.join(", ", lower));
         for (String language : learning) reasons.add("You are both learning " + language);
@@ -135,8 +179,8 @@ public final class AmberRules {
      * More overlaps first: same area or a "new in town" link (you will live in the same city), then number of shared interests, then a language exchange (one speaks what
      * the other learns), then the same language being learned.
      */
-    public static final Comparator<Match> ORDER = Comparator
-            .comparing((Match m) -> m.sameArea() || !m.newInTown().isEmpty() ? 0 : 1)
+    public static final Comparator<Match> ORDER = Comparator.comparing(
+                    (Match m) -> m.sameArea() || !m.newInTown().isEmpty() ? 0 : 1)
             .thenComparing(m -> -m.sharedInterests().size())
             .thenComparing(m -> -m.exchange().size())
             .thenComparing(m -> m.sameLearning() ? 0 : 1);
@@ -144,15 +188,19 @@ public final class AmberRules {
     /** Trims, drops blanks and case-insensitive duplicates, and rejects lists that are too long. */
     public static List<String> cleanInterests(List<String> raw) {
         Map<String, String> unique = new LinkedHashMap<>();
-        if (raw != null) for (String value : raw) {
-            if (value == null || value.isBlank()) continue;
-            String clean = value.strip().replaceAll("\\s+", " ");
-            if (clean.length() > MAX_INTEREST_LENGTH)
-                throw new IllegalArgumentException("Keep each interest under " + MAX_INTEREST_LENGTH + " characters.");
-            if (clean.contains(",")) throw new IllegalArgumentException("Add interests one at a time, without commas.");
-            unique.putIfAbsent(key(clean), clean);
-        }
-        if (unique.size() > MAX_INTERESTS) throw new IllegalArgumentException("Choose up to " + MAX_INTERESTS + " interests.");
+        if (raw != null)
+            for (String value : raw) {
+                if (value == null || value.isBlank()) continue;
+                String clean = value.strip().replaceAll("\\s+", " ");
+                if (clean.length() > MAX_INTEREST_LENGTH)
+                    throw new IllegalArgumentException(
+                            "Keep each interest under " + MAX_INTEREST_LENGTH + " characters.");
+                if (clean.contains(","))
+                    throw new IllegalArgumentException("Add interests one at a time, without commas.");
+                unique.putIfAbsent(key(clean), clean);
+            }
+        if (unique.size() > MAX_INTERESTS)
+            throw new IllegalArgumentException("Choose up to " + MAX_INTERESTS + " interests.");
         return List.copyOf(unique.values());
     }
 

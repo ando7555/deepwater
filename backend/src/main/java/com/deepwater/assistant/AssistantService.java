@@ -56,8 +56,8 @@ public class AssistantService {
     private final String systemPrompt;
     private final Map<String, Deque<Instant>> recentRuns = new ConcurrentHashMap<>();
 
-    public AssistantService(AssistantModel model, DeepwaterTools tools, ObjectMapper json, Clock clock,
-                            AssistantSettings settings) {
+    public AssistantService(
+            AssistantModel model, DeepwaterTools tools, ObjectMapper json, Clock clock, AssistantSettings settings) {
         this.model = model;
         this.tools = tools;
         this.json = json;
@@ -66,23 +66,34 @@ public class AssistantService {
         this.systemPrompt = read(this.settings.systemPrompt());
     }
 
-    public boolean enabled() { return model.enabled(); }
+    public boolean enabled() {
+        return model.enabled();
+    }
 
     /** The outside AI company that would receive the person's data, or null; see {@link AssistantModel#sharesDataWith()}. */
-    public String sharesDataWith() { return model.enabled() ? model.sharesDataWith() : null; }
+    public String sharesDataWith() {
+        return model.enabled() ? model.sharesDataWith() : null;
+    }
 
-    public AssistantSettings settings() { return settings; }
+    public AssistantSettings settings() {
+        return settings;
+    }
 
     /** What the chat panel needs to draw itself: on/off, which model, the tools' titles and the starter questions. */
-    public Map<String, Object> status() {
-        Map<String, Object> out = new java.util.LinkedHashMap<>();
-        out.put("enabled", model.enabled());
-        out.put("model", model.description());
-        out.put("tools", tools == null ? List.of() : tools.forAssistant().stream().map(t -> Map.of("name", t.name(), "title", t.title())).toList());
-        out.put("suggestions", settings.suggestions());
-        out.put("maxMessageChars", settings.maxMessageChars());
-        return out;
+    public Status status() {
+        List<ToolTitle> offered = tools == null
+                ? List.of()
+                : tools.forAssistant().stream()
+                        .map(t -> new ToolTitle(t.name(), t.title()))
+                        .toList();
+        return new Status(
+                model.enabled(), model.description(), offered, settings.suggestions(), settings.maxMessageChars());
     }
+
+    public record Status(
+            boolean enabled, String model, List<ToolTitle> tools, List<String> suggestions, int maxMessageChars) {}
+
+    public record ToolTitle(String name, String title) {}
 
     /** One chat message from the screen. role is "user" or "assistant". */
     public record ChatMessage(String role, String content) {}
@@ -94,13 +105,18 @@ public class AssistantService {
         if (messages == null || messages.isEmpty() || messages.size() > maxHistory)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Send 1–" + maxHistory + " messages.");
         for (ChatMessage m : messages) {
-            if (m == null || !("user".equals(m.role()) || "assistant".equals(m.role())) || m.content() == null
-                    || m.content().isBlank() || m.content().length() > maxChars)
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            if (m == null
+                    || !("user".equals(m.role()) || "assistant".equals(m.role()))
+                    || m.content() == null
+                    || m.content().isBlank()
+                    || m.content().length() > maxChars)
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
                         "Each message needs role user or assistant and 1–" + maxChars + " characters.");
         }
         if (!"user".equals(messages.getLast().role()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The last message must be the person's question.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "The last message must be the person's question.");
         if (model.enabled()) takeRunSlot(accountId);
     }
 
@@ -123,7 +139,12 @@ public class AssistantService {
     public static final String LIMIT_REACHED = "LIMIT_REACHED";
 
     /** The same orchestration with another system prompt and tool set. */
-    public void run(String accountId, String threadId, List<ChatMessage> messages, Profile profile, Consumer<Map<String, Object>> emit) {
+    public void run(
+            String accountId,
+            String threadId,
+            List<ChatMessage> messages,
+            Profile profile,
+            Consumer<Map<String, Object>> emit) {
         String runId = UUID.randomUUID().toString();
         emit.accept(event("RUN_STARTED", "threadId", threadId, "runId", runId));
         try {
@@ -135,7 +156,11 @@ public class AssistantService {
             emit.accept(event("RUN_FINISHED", "threadId", threadId, "runId", runId));
         } catch (org.springframework.web.client.HttpClientErrorException.TooManyRequests ex) {
             log.warn("Assistant run stopped: the AI provider's limit is reached ({})", ex.getStatusText());
-            emit.accept(event("RUN_ERROR", "code", LIMIT_REACHED, "message",
+            emit.accept(event(
+                    "RUN_ERROR",
+                    "code",
+                    LIMIT_REACHED,
+                    "message",
                     "The AI model's free limit is used up for now. Please try again later."));
         } catch (RuntimeException ex) {
             log.warn("Assistant run failed", ex);
@@ -143,11 +168,14 @@ public class AssistantService {
         }
     }
 
-    private void loop(String accountId, List<ChatMessage> messages, Profile profile, Consumer<Map<String, Object>> emit) {
+    private void loop(
+            String accountId, List<ChatMessage> messages, Profile profile, Consumer<Map<String, Object>> emit) {
         List<ToolSpec> specs = profile.tools().stream()
-                .map(t -> new ToolSpec(t.name(), t.description(), t.inputSchema())).toList();
+                .map(t -> new ToolSpec(t.name(), t.description(), t.inputSchema()))
+                .toList();
         List<Entry> transcript = new ArrayList<>(messages.stream()
-                .map(m -> "user".equals(m.role()) ? (Entry) new UserText(m.content()) : new AssistantText(m.content())).toList());
+                .map(m -> "user".equals(m.role()) ? (Entry) new UserText(m.content()) : new AssistantText(m.content()))
+                .toList());
         for (int stepNo = 1; stepNo <= settings.maxSteps(); stepNo++) {
             Step step = model.next(new Conversation(profile.systemPrompt(), specs, List.copyOf(transcript)));
             transcript.add(new ModelStep(step));
@@ -156,13 +184,18 @@ public class AssistantService {
             for (ToolCall call : step.toolCalls()) results.add(runTool(accountId, call, profile, emit));
             transcript.add(new ToolResults(results));
         }
-        say(emit, "I stopped after " + settings.maxSteps() + " steps without a final answer. Try asking a narrower question.");
+        say(
+                emit,
+                "I stopped after " + settings.maxSteps()
+                        + " steps without a final answer. Try asking a narrower question.");
     }
 
     /** Shows the step's text and says whether the run ends here (an answer, a refusal or a cut-off reply). */
     private static boolean finished(Step step, Consumer<Map<String, Object>> emit) {
         if (step.stop() == AssistantModel.Stop.REFUSED) {
-            say(emit, "I can't help with that one. Ask me about your Echo learning, Harbor jobs or your own Amber profile.");
+            say(
+                    emit,
+                    "I can't help with that one. Ask me about your Echo learning, Harbor jobs or your own Amber profile.");
             return true;
         }
         if (step.text() != null && !step.text().isBlank()) say(emit, step.text());
@@ -177,13 +210,28 @@ public class AssistantService {
         emit.accept(event("TOOL_CALL_END", TOOL_CALL_ID, call.id()));
         // The account comes from the session, never from the model's arguments.
         // Only the tools this run offered can run; anything else the model names is an error it can read.
-        DeepwaterTools.Tool tool = profile.tools().stream().filter(t -> t.name().equals(call.name())).findFirst().orElse(null);
-        DeepwaterTools.Outcome outcome = tool == null ? new DeepwaterTools.Outcome("Unknown tool: " + call.name(), true)
+        DeepwaterTools.Tool tool = profile.tools().stream()
+                .filter(t -> t.name().equals(call.name()))
+                .findFirst()
+                .orElse(null);
+        DeepwaterTools.Outcome outcome = tool == null
+                ? new DeepwaterTools.Outcome("Unknown tool: " + call.name(), true)
                 : tools.call(accountId, tool, call.input());
-        if (outcome.error() && log.isInfoEnabled()) log.info("Assistant tool: {} error: {}", call.name(), abbreviate(outcome.text()));
+        if (outcome.error() && log.isInfoEnabled())
+            log.info("Assistant tool: {} error: {}", call.name(), abbreviate(outcome.text()));
         else log.info("Assistant tool: {} ok", call.name());
-        emit.accept(event("TOOL_CALL_RESULT", MESSAGE_ID, UUID.randomUUID().toString(), TOOL_CALL_ID, call.id(),
-                "role", "tool", "content", outcome.text(), "isError", outcome.error()));
+        emit.accept(event(
+                "TOOL_CALL_RESULT",
+                MESSAGE_ID,
+                UUID.randomUUID().toString(),
+                TOOL_CALL_ID,
+                call.id(),
+                "role",
+                "tool",
+                "content",
+                outcome.text(),
+                "isError",
+                outcome.error()));
         return new ToolResult(call.id(), call.name(), outcome.text(), outcome.error());
     }
 
@@ -205,7 +253,8 @@ public class AssistantService {
         synchronized (runs) {
             while (!runs.isEmpty() && runs.peekFirst().isBefore(now.minusSeconds(3600))) runs.pollFirst();
             if (runs.size() >= settings.runsPerHour())
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "You have asked a lot this hour. Try again later.");
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS, "You have asked a lot this hour. Try again later.");
             runs.addLast(now);
         }
     }
