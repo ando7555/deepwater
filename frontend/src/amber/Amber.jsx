@@ -4,7 +4,7 @@ import { usePhoto } from '../app/photos.js';
 import PhotoManager from '../profile/PhotoManager.jsx';
 import { ageFrom, languagesText } from '../profile/profileTools.js';
 import { Button, Choice, EmptyState, ErrorState, Field, Loading, FormGrid, Notice, Panel, Pill, ProblemList, SectionHeading, Tabs } from '../ui/index.jsx';
-import { CLOSING_NOTES, INTENTS, REPORT_REASONS, addInterest, coverFor, initial, intentWords, isShared, profileProblems, railPosition, turnText } from './amberTools.js';
+import { CLOSING_NOTES, INTENTS, REPORT_REASONS, addInterest, coverFor, initial, intentWords, isShared, localToIso, movingText, profileProblems, railPosition, safetyLinkUrl, turnText, whenText } from './amberTools.js';
 
 // Amber: connection by choice. Suggestions explain themselves, and a conversation opens only when both say yes.
 
@@ -58,6 +58,9 @@ function AmberIntro() {
       <li><b>Nothing hidden</b><span>Every suggestion shows the shared choices behind it. No scores, no hidden ranking, no paying to be seen.</span></li>
       <li><b>Both say yes</b><span>No messages until both people accept the same invitation. Photos open then too, unless you choose otherwise.</span></li>
       <li><b>Learn together</b><span>Amber can suggest people who speak the language you are learning, or who learn yours.</span></li>
+      <li><b>New in town</b><span>Moving to a new city? Meet people who already live there, or who are moving too, before you arrive.</span></li>
+      <li><b>Meet safely</b><span>Plan a first meeting in a public place, give a private link to a friend, and tap “I’m home safe” afterwards.</span></li>
+      <li><b>Scam guard</b><span>No links or phone numbers in the first messages, and a calm warning when someone asks for money or another app.</span></li>
       <li><b>No ghosting</b><span>End a conversation with one kind sentence instead of silence. Pass, hide, block or report in one step.</span></li>
       <li><b>You choose what shows</b><span>Echo levels and Harbor stay private until you switch them on, one by one.</span></li>
     </ul>
@@ -73,6 +76,7 @@ function ProfileForm({ profile, onSaved, onLeft, onOpenProfile }) {
     intents: profile.intents ?? [], interests: profile.interests ?? [], about: profile.about ?? '',
     visible: profile.visible ?? true, shareLearning: profile.shareLearning ?? false, shareLanguages: profile.shareLanguages ?? true,
     shareHarbor: profile.shareHarbor ?? false, photosVisibility: profile.photosVisibility ?? 'CONNECTED',
+    movingTo: profile.movingTo ?? '', movingMonth: profile.movingMonth ?? '',
   });
   const [photos, setPhotos] = useState(profile.photos ?? []);
   const [typed, setTyped] = useState('');
@@ -133,6 +137,14 @@ function ProfileForm({ profile, onSaved, onLeft, onOpenProfile }) {
         </div>
         {problem && <small className="amber-problem">{problem}</small>}
       </div>
+      <fieldset className="ui-field wide amber-move">
+        <legend className="ui-label">New in town <small className="optional"> · optional</small></legend>
+        <p className="amber-note">Moving to a new city, or just arrived? Amber then suggests people who live there or move there too. City only, never an address.</p>
+        <div className="amber-move-row">
+          <Field label="Moving to" placeholder="Copenhagen" maxLength={80} value={form.movingTo} onChange={e => set('movingTo', e.target.value)} />
+          <Field label="Month" type="month" value={form.movingMonth} disabled={!form.movingTo.trim()} onChange={e => set('movingMonth', e.target.value)} />
+        </div>
+      </fieldset>
       <Field label="Bio" optional as="textarea" wide rows={3} maxLength={500} value={form.about} onChange={e => set('about', e.target.value)}
         hint={`${form.about.length}/500`} />
     </FormGrid>
@@ -335,8 +347,10 @@ function Cover({ person }) {
 function PersonFacts({ person }) {
   const languages = person.languages ?? [];
   const learning = person.learningDetails ?? [];
-  if (!languages.length && !learning.length && !person.usesHarbor && !person.emailConfirmed) return null;
+  const moving = movingText(person);
+  if (!moving && !languages.length && !learning.length && !person.usesHarbor && !person.emailConfirmed) return null;
   return <dl className="amber-facts">
+    {moving && <><dt>New in town</dt><dd>{moving}</dd></>}
     {languages.length > 0 && <><dt>Speaks</dt><dd>{languagesText(languages)}</dd></>}
     {learning.length > 0 && <><dt>Learning</dt><dd>{learning.map(line => `${line.language}: ${line.level}`).join(' · ')}</dd></>}
     {(person.usesHarbor || person.emailConfirmed) && <><dt>Also</dt><dd>{[person.usesHarbor && 'Uses Harbor', person.emailConfirmed && 'Email confirmed'].filter(Boolean).join(' · ')}</dd></>}
@@ -503,9 +517,13 @@ function Chat({ connection, onBack }) {
       <div className="amber-row"><Button variant="danger" onClick={leave}>Leave conversation</Button><Button variant="quiet" onClick={() => setLeaving(false)}>Stay</Button></div>
     </div>}
     {safety && <SafetySheet person={connection.person} onClose={done => { setSafety(false); if (done) setClosed(true); }} />}
+    {!closed && <MeetingPlan connection={connection} />}
     <div className="amber-messages" aria-live="polite">
       <p className="amber-note center">You both said yes. Either of you can leave or block at any time.</p>
-      {messages.map(message => <p key={message.id} className={`amber-bubble ${message.mine ? 'me' : 'them'}`}>{message.body}</p>)}
+      {messages.map(message => <React.Fragment key={message.id}>
+        <p className={`amber-bubble ${message.mine ? 'me' : 'them'}`}>{message.body}</p>
+        {message.warningText && <p className="amber-warning" role="note"><b>Scam guard</b> {message.warningText} <button type="button" className="link" onClick={() => setSafety(true)}>Block or report</button></p>}
+      </React.Fragment>)}
       <span ref={end} />
     </div>
     {closed
@@ -516,6 +534,93 @@ function Chat({ connection, onBack }) {
       </form>}
     {error && <Notice tone="error">{error}</Notice>}
   </Panel>;
+}
+
+// ------------------------------------------------------------------ safe meeting
+
+/**
+ * Plan a first meeting in a public place. Once both said yes, each person can make a private link for one trusted
+ * friend and tap "I'm home safe" afterwards. Amber sends nothing on its own: the person shares the link.
+ */
+function MeetingPlan({ connection }) {
+  const name = connection.person.displayName;
+  const [meeting, setMeeting] = useState(undefined);
+  const [planning, setPlanning] = useState(false);
+  const [place, setPlace] = useState('');
+  const [when, setWhen] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+  const load = useCallback(() => {
+    amber(`/connections/${connection.id}/meeting`).then(data => setMeeting(data.meeting)).catch(() => setMeeting(null));
+  }, [connection.id]);
+  useEffect(load, [load]);
+
+  const call = async (path, body) => {
+    setError('');
+    try { const next = await amber(path, { method: 'POST', body }); setMeeting(next.status === 'CANCELLED' || next.status === 'DECLINED' ? null : next); return true; }
+    catch (e) { setError(e.message); return false; }
+  };
+  const propose = async event => {
+    event.preventDefault();
+    if (await call(`/connections/${connection.id}/meeting`, { place, startsAt: localToIso(when) })) { setPlanning(false); setPlace(''); setWhen(''); }
+  };
+  const copy = async url => {
+    try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }
+  };
+
+  if (meeting === undefined) return null;
+
+  if (!meeting) return <div className="amber-meet">
+    {!planning && <div className="amber-row spread">
+      <span><b>Ready to meet?</b> <small>Plan a first meeting in a public place, with a safety link for a friend.</small></span>
+      <Button variant="quiet" onClick={() => setPlanning(true)}>Plan a safe meeting</Button>
+    </div>}
+    {planning && <form className="amber-meet-form" onSubmit={propose}>
+      <b>Plan a first meeting with {name}</b>
+      <ul className="amber-tips">
+        <li>Choose a busy public place: a café, a museum, a park in daylight.</li>
+        <li>Get there and back on your own. Do not share your home address yet.</li>
+      </ul>
+      <div className="amber-move-row">
+        <Field label="Public place" placeholder="Café Norden, Østergade" maxLength={120} value={place} onChange={e => setPlace(e.target.value)} />
+        <Field label="Day and time" type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} />
+      </div>
+      <div className="amber-row"><Button type="submit" disabled={place.trim().length < 3 || !when}>Propose to {name}</Button><Button variant="link" onClick={() => setPlanning(false)}>Cancel</Button></div>
+    </form>}
+    {error && <Notice tone="error">{error}</Notice>}
+  </div>;
+
+  const url = meeting.mySafetyLink ? safetyLinkUrl(meeting.mySafetyLink.token, window.location.origin) : '';
+  return <div className="amber-meet">
+    <div className="amber-row spread">
+      <span><b>{meeting.place}</b> · {whenText(meeting.startsAt)}</span>
+      <Pill tone={meeting.status === 'ACCEPTED' ? 'accent' : 'soft'}>{meeting.status === 'ACCEPTED' ? 'You both said yes' : meeting.proposedByMe ? `Waiting for ${name}` : `${name} proposed this`}</Pill>
+    </div>
+    {meeting.status === 'PROPOSED' && !meeting.proposedByMe && <div className="amber-row">
+      <Button onClick={() => call(`/meetings/${meeting.id}/accept`)}>Accept</Button>
+      <Button variant="quiet" onClick={() => call(`/meetings/${meeting.id}/decline`)}>Not this one</Button>
+    </div>}
+    {meeting.status === 'ACCEPTED' && !meeting.mySafetyLink && <div className="amber-row spread">
+      <small>Give a trusted friend a private link: where, when, who you meet, and whether you got home safe.</small>
+      <Button variant="quiet" onClick={() => call(`/meetings/${meeting.id}/safety-link`)}>Make a safety link</Button>
+    </div>}
+    {meeting.mySafetyLink && <div className="amber-safety-link">
+      <small>Send this to one person you trust. It works until 48 hours after the meeting.</small>
+      <div className="amber-row">
+        <input readOnly aria-label="Safety link" value={url} onFocus={e => e.target.select()} />
+        <Button variant="quiet" onClick={() => copy(url)}>{copied ? 'Copied' : 'Copy'}</Button>
+      </div>
+      {meeting.mySafetyLink.checkedInAt
+        ? <Notice tone="good">You checked in safe. Your friend can see it.</Notice>
+        : <div className="amber-row spread">
+          <small>Check in by {whenText(meeting.mySafetyLink.checkInBy)}. If you don’t, the link tells your friend to call you.</small>
+          <Button onClick={() => call(`/meetings/${meeting.id}/check-in`)}>I’m home safe</Button>
+        </div>}
+    </div>}
+    {meeting.otherSharedPlan && <small className="amber-note">{name} shared this plan with a trusted friend, as Amber suggests.</small>}
+    <div className="amber-row"><Button variant="link" onClick={() => call(`/meetings/${meeting.id}/cancel`)}>Cancel this plan</Button></div>
+    {error && <Notice tone="error">{error}</Notice>}
+  </div>;
 }
 
 // ------------------------------------------------------------------ safety

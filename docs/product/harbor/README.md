@@ -105,3 +105,26 @@ NAV (Norway, public token), EURES (no open API found yet). Scraping LinkedIn/Ind
 * Should Harbor have its own sign-in page and landing, or stay inside the shared app?
 * AI-drafted cover letters / CV tailoring: wanted, and with which provider?
 * Business model (job seekers, employers, or relocation partners).
+
+## Move to Denmark: the move planner (owner ask 2026-12-02)
+
+The owner plans his own move to Denmark and said Harbor exists for exactly that. Harbor now opens on a **Move to Denmark**
+tab: a personal, step-by-step checklist next to the job search.
+
+| Part | What it does | Where |
+| --- | --- | --- |
+| Guide | 13 steps in 3 phases (before you move, first weeks, settle in), each with why, how and the official page it came from. Data, not code. | `backend/src/main/resources/harbor/move-denmark.json`, `MoveGuide` |
+| Route | EU (EU/EEA and Swiss citizens) or NON_EU (needs a work permit). Taken from the citizenship group on the talent profile, or picked on the tab. Unknown → the tab asks. | `MovePlanService.trackFor` |
+| Order | Each step lists the steps it needs first (`after`). A step is READY, WAITING (named blockers), DONE or SKIPPED; the first READY step is shown as "Do this next". | `MovePlanService.plan` |
+| Personal | Status (to do, working on it, done, not needed), a note per step, a target move date with a day count and how many "before you move" steps are open. | tables `harbor_move_plans`, `harbor_move_steps` |
+| Links | A job tracked as Offer suggests ticking "Get a job offer" (never ticks it). Buttons open matched jobs and the Danish course in Echo. | `HarborMove.jsx` |
+| Privacy | Only the person sees the plan; it is exported with the account and deleted with it. | `AccountService`, `PlatformService.deleteAccount` |
+
+API: `GET /api/v1/harbor/move`, `PUT /api/v1/harbor/move` `{track, moveDate}`, `PUT /api/v1/harbor/move/steps/{stepId}` `{status, note}`.
+
+**Sources and limits.** Facts come from nyidanmark.dk (SIRI), skat.dk, lifeindenmark.borger.dk and International House
+Copenhagen, checked on 2026-12-02 through web search: the cloud environment blocks those sites, so the pages were not
+opened directly and should be re-read once those hosts are allowed. Amounts shown (Pay Limit DKK 552,000 and
+Supplementary DKK 446,000 for 2026, fee DKK 6,810) change every year. Not included because they could not be verified:
+NemKonto, Digital Post, a-kasse, an EU-track bank step, exact deadlines for address registration. Only Denmark for now;
+Sweden, Norway and Switzerland would be new guide files.

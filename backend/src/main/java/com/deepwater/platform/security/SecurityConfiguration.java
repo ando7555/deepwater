@@ -22,7 +22,7 @@ import tools.jackson.databind.ObjectMapper;
  * One place that says which requests need a sign-in, instead of each controller remembering to check.
  * <ul>
  *   <li>Public: sign-up and sign-in ({@code /api/v1/auth/**}), prices, company logos (loaded by {@code <img>}, which
- *       cannot send a token), health, GraphQL and MCP (both check per operation and answer in their own protocol).</li>
+ *       cannot send a token), Amber safety links (the unguessable token is the key), health, GraphQL and MCP (both check per operation and answer in their own protocol).</li>
  *   <li>Every other {@code /api/**} path needs a valid session token; without one the answer is a 401 problem
  *       detail before any controller runs.</li>
  *   <li>Roles are checked with {@code @PreAuthorize} on the endpoint (teacher review, owner workspace). Which rows a
@@ -52,7 +52,8 @@ class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers("/api/v1/auth/**", "/api/v1/pricing", "/api/v1/pricing/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/harbor/companies/*/logo")
+                        .requestMatchers(
+                                HttpMethod.GET, "/api/v1/harbor/companies/*/logo", "/api/v1/amber/safety-links/*")
                         .permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()

@@ -20,4 +20,4 @@ Java uses Palantir Java Format through Spotless. Only files changed since `main`
     gradle :backend:test            # unit, API and architecture tests; coverage in backend/build/reports/jacoco
 
 `PostgresIntegrationTest` runs against a real PostgreSQL in Docker and is skipped when Docker is not running.
-`ModuleBoundariesTest` holds the module rules; see docs/architecture/adr/0003-module-boundaries-and-cross-cutting-web.md.
+`ModuleBoundariesTest` holds the module rules; see docs/architecture/adr/0004-module-boundaries-and-cross-cutting-web.md.

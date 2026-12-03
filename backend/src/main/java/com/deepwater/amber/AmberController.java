@@ -23,13 +23,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/amber")
 public class AmberController {
-    private static final String AUTH = "Authorization";
     private final AmberService amber;
     private final AmberConnections connections;
+    private final AmberMeetings meetings;
 
-    public AmberController(AmberService amber, AmberConnections connections) {
+    public AmberController(AmberService amber, AmberConnections connections, AmberMeetings meetings) {
         this.amber = amber;
         this.connections = connections;
+        this.meetings = meetings;
     }
 
     @GetMapping("/profile")
@@ -130,6 +131,57 @@ public class AmberController {
         return connections.closed(me.id());
     }
 
+    // ---------------------------------------------------------------- safe meeting
+
+    /** The meeting plan of this conversation that is still ahead, or {"meeting": null}. */
+    @GetMapping("/connections/{id}/meeting")
+    AmberMeetings.Current meeting(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return meetings.current(me.id(), id);
+    }
+
+    /** Proposes a public place and a time (ISO instant). Replaces any earlier plan in this conversation. */
+    @PostMapping("/connections/{id}/meeting")
+    AmberMeetings.MeetingView proposeMeeting(
+            @AuthenticationPrincipal SignedInAccount me, @PathVariable String id, @RequestBody MeetingRequest body) {
+        return meetings.propose(me.id(), id, body.place(), body.startsAt());
+    }
+
+    @PostMapping("/meetings/{id}/accept")
+    AmberMeetings.MeetingView acceptMeeting(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return meetings.respond(me.id(), id, true);
+    }
+
+    @PostMapping("/meetings/{id}/decline")
+    AmberMeetings.MeetingView declineMeeting(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return meetings.respond(me.id(), id, false);
+    }
+
+    @PostMapping("/meetings/{id}/cancel")
+    AmberMeetings.MeetingView cancelMeeting(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return meetings.cancel(me.id(), id);
+    }
+
+    /** Makes or updates this person's private link for one trusted contact. Optional body {"checkInBy": ISO instant}. */
+    @PostMapping("/meetings/{id}/safety-link")
+    AmberMeetings.MeetingView safetyLink(
+            @AuthenticationPrincipal SignedInAccount me,
+            @PathVariable String id,
+            @RequestBody(required = false) SafetyLinkRequest body) {
+        return meetings.safetyLink(me.id(), id, body == null ? null : body.checkInBy());
+    }
+
+    /** "I'm home safe." */
+    @PostMapping("/meetings/{id}/check-in")
+    AmberMeetings.MeetingView checkIn(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return meetings.checkIn(me.id(), id);
+    }
+
+    /** For the trusted contact: no sign-in, the unguessable token is the key. Expires 48 hours after the meeting starts. */
+    @GetMapping("/safety-links/{token}")
+    AmberMeetings.TrustedView trusted(@PathVariable String token) {
+        return meetings.trusted(token);
+    }
+
     /** Another member's photo, when this viewer may see it (see AmberService.photo). */
     @GetMapping("/members/{memberId}/photos/{photoId}")
     ResponseEntity<byte[]> photo(
@@ -156,4 +208,8 @@ public class AmberController {
     record ReportRequest(String memberId, String reason, String note) {}
 
     record LeaveRequest(String note) {}
+
+    record MeetingRequest(String place, String startsAt) {}
+
+    record SafetyLinkRequest(String checkInBy) {}
 }

@@ -1,4 +1,4 @@
-# ADR-0003: Enforced module boundaries and shared cross-cutting web concerns
+# ADR-0004: Enforced module boundaries and shared cross-cutting web concerns
 
 ## Status
 

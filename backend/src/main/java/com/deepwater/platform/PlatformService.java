@@ -161,6 +161,10 @@ public class PlatformService {
         db.update("update echo_lessons set created_by=null where created_by=?", accountId);
         db.update("update echo_lessons set approved_by=null where approved_by=?", accountId);
         // Amber: everything about this account, in both directions. Reports others filed about it stay for review.
+        String meetings =
+                "select m.id from amber_meetings m join amber_invitations i on i.id=m.invitation_id where i.sender_id=? or i.recipient_id=?";
+        db.update("delete from amber_safety_links where meeting_id in (" + meetings + ")", accountId, accountId);
+        db.update("delete from amber_meetings where id in (" + meetings + ")", accountId, accountId);
         db.update(
                 "delete from amber_messages where invitation_id in (select id from amber_invitations where sender_id=? or recipient_id=?)",
                 accountId,
@@ -175,6 +179,8 @@ public class PlatformService {
             "assistant_consents",
             "amber_profiles",
             "exam_attempts",
+            "harbor_move_steps",
+            "harbor_move_plans",
             "harbor_applications",
             "harbor_profiles",
             "person_photos",

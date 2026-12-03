@@ -228,6 +228,22 @@ create table if not exists harbor_applications (
 );
 -- Styling and formatting check of the last uploaded CV, as JSON (CvCheck).
 alter table harbor_profiles add column if not exists cv_check varchar(8000);
+-- Harbor move planner: the person's plan for moving to Denmark (track, target date) and where each step stands.
+create table if not exists harbor_move_plans (
+  account_id varchar(36) primary key references accounts(id),
+  country varchar(2) not null default 'DK',
+  track varchar(16),
+  move_date date,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create table if not exists harbor_move_steps (
+  account_id varchar(36) not null references accounts(id),
+  step_id varchar(40) not null,
+  status varchar(8) not null,
+  note varchar(500),
+  updated_at timestamp with time zone not null default current_timestamp,
+  primary key(account_id, step_id)
+);
 -- Polish B1 practice exam attempts. result is the whole marked attempt as JSON (ExamService.Result).
 create table if not exists exam_attempts (
   id varchar(36) primary key,
@@ -417,4 +433,30 @@ create table if not exists writing_pages (
   position integer not null,
   bytes bytea not null,
   primary key (submission_id, position)
+);
+-- Amber "New in town": the city a person is moving to (or just moved to) and the month, both optional.
+alter table amber_profiles add column if not exists moving_to varchar(80);
+alter table amber_profiles add column if not exists moving_month varchar(7);
+-- Amber safe meeting: a plan to meet in a public place, proposed in a conversation and accepted by the other person.
+-- Status: PROPOSED, ACCEPTED, DECLINED, CANCELLED. Removed with the conversation's people (leave Amber, delete account).
+create table if not exists amber_meetings (
+  id varchar(36) primary key,
+  invitation_id varchar(36) not null references amber_invitations(id),
+  proposed_by varchar(36) not null,
+  place varchar(120) not null,
+  starts_at timestamp with time zone not null,
+  status varchar(12) not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists amber_meetings_invitation on amber_meetings(invitation_id, created_at);
+-- A private link a person gives one trusted contact: it shows the plan and whether they checked in safe.
+-- The token is the only key; it stops working 48 hours after the meeting starts.
+create table if not exists amber_safety_links (
+  token varchar(64) primary key,
+  meeting_id varchar(36) not null references amber_meetings(id),
+  account_id varchar(36) not null,
+  check_in_by timestamp with time zone not null,
+  checked_in_at timestamp with time zone,
+  created_at timestamp with time zone not null default current_timestamp,
+  unique(meeting_id, account_id)
 );
