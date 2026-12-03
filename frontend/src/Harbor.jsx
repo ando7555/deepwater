@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FOCUS_COUNTRIES, NORDICS_AND_SWISS, countryOptions, defaultVisaFilter, resultCountText, visibleCompanies } from './harborFilters.js';
 import { API, restClient } from './app/http.js';
 import { ErrorState, Loading, Notice, Tabs } from './ui/index.jsx';
+import HarborMove from './HarborMove.jsx';
 
 // Harbor: a talent profile from your CV, matched jobs with visa filters, and your own application tracker.
 
@@ -40,8 +41,8 @@ const PERMIT_BADGE = {
   NOT_NEEDED: ['good', 'No work permit needed'], NEEDED: ['warn', 'You need a work permit'], CHECK: ['muted', 'Check permit rules'],
 };
 
-export default function Harbor() {
-  const [view, setView] = useState('jobs');
+export default function Harbor({ onOpenEcho }) {
+  const [view, setView] = useState('move');
   const [profile, setProfile] = useState(null);
   const [sources, setSources] = useState(null);
   const [companies, setCompanies] = useState([]);
@@ -53,7 +54,6 @@ export default function Harbor() {
     setLoadError(null);
     Promise.all([harbor('/profile'), harbor('/sources')]).then(([p, s]) => {
       setProfile(p); setSources(s);
-      if (!p.skills.length) setView('profile');
     }).catch(setLoadError);
     harbor('/companies').then(setCompanies).catch(() => setCompanies([]));
   }
@@ -63,14 +63,15 @@ export default function Harbor() {
 
   return <div className="harbor">
     <section className="welcome">
-      <p className="eyebrow">HARBOR · YOUR NEXT ROLE, IN ANY COUNTRY</p>
-      <h1>Your CV becomes your <span className="harbor-accent">talent profile</span>.</h1>
-      <p className="intro">Harbor reads your CV, ranks postings by how well they fit you, and tells you plainly whether you would need a work permit, so visa questions never surprise you.</p>
+      <p className="eyebrow">HARBOR · YOUR JOB AND YOUR MOVE</p>
+      <h1>Find the job. <span className="harbor-accent">Plan the move.</span></h1>
+      <p className="intro">Harbor reads your CV, ranks postings by how well they fit you and tells you plainly whether you would need a work permit. Then it walks you through the move to Denmark, step by step, with the official page for each one.</p>
     </section>
     <Tabs label="Harbor sections" value={view} onChange={setView} items={[
-      { id: 'jobs', label: 'Matched jobs' }, { id: 'profile', label: 'Talent profile' }, { id: 'applications', label: 'My applications' },
+      { id: 'move', label: 'Move to Denmark' }, { id: 'jobs', label: 'Matched jobs' }, { id: 'profile', label: 'Talent profile' }, { id: 'applications', label: 'My applications' },
     ]} />
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {view === 'move' && <HarborMove onOpenJobs={() => setView('jobs')} onOpenEcho={onOpenEcho} />}
     {view === 'profile' && <ProfileView profile={profile} sources={sources} onSaved={next => { setProfile(next); setError(''); }} onDone={() => setView('jobs')} />}
     {view === 'jobs' && <JobsView profile={profile} sources={sources} companies={companies} onSources={setSources} goToProfile={() => setView('profile')} />}
     {view === 'applications' && <ApplicationsView />}

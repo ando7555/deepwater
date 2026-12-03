@@ -476,7 +476,7 @@ function App() {
       </div>}
     </>}
     </>}
-    {product === 'harbor' && <Harbor />}
+    {product === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
     {product === 'amber' && <Amber onOpenProfile={openProfile} />}
     </ErrorBoundary>}
     {!workspaceOpen && !courseOpen && product === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}

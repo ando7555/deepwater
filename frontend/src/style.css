@@ -1105,6 +1105,46 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   .path-levels{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 }
 
+/* Harbor move planner: one column that reads well on a phone. */
+.harbor-move{display:grid;gap:16px;max-width:860px}
+.move-head{gap:14px}
+.move-bar{height:8px;border-radius:var(--radius-pill);background:var(--line-soft);overflow:hidden}
+.move-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.move-settings{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start}
+.move-setting{display:grid;gap:6px;min-width:0}
+.move-setting small{color:var(--text-3)}
+.move-setting input[type=date]{max-width:220px}
+.move-countdown{font-weight:600;color:var(--text)}
+.move-next{padding:20px 22px;display:grid;gap:8px;border-color:var(--accent)}
+.move-next h3,.move-next p{margin:0}
+.move-phase{display:grid;gap:10px}
+.move-phase-title{margin:8px 0 0;display:flex;gap:10px;align-items:baseline;font-size:var(--fs-lg)}
+.move-phase-title small{color:var(--text-3);font-weight:500;font-size:var(--fs-sm)}
+.move-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.move-step{padding:12px 14px;display:grid;gap:10px}
+.move-step.is-next{border-color:var(--accent)}
+.move-step.waiting .move-step-title b{color:var(--text-2)}
+.move-step.done .move-step-title b,.move-step.skipped .move-step-title b{text-decoration:line-through;color:var(--text-3)}
+.move-step-head{display:flex;gap:12px;align-items:flex-start}
+.move-check{flex:0 0 32px;width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line-hover);background:transparent;color:var(--good);font-weight:700;box-shadow:none}
+.move-check[aria-pressed=true]{border-color:var(--good-line);background:var(--good-bg)}
+.move-step-title{flex:1;min-width:0;display:grid;gap:3px;text-align:left;padding:4px 0;background:transparent;color:var(--text);box-shadow:none;font-weight:400}
+.move-step-title b{font-size:var(--fs-base);overflow-wrap:anywhere}
+.move-step-title small{color:var(--text-3);overflow-wrap:anywhere}
+.move-hint{margin:0;font-size:var(--fs-sm);color:var(--accent-text)}
+.move-step-body{display:grid;gap:10px;padding-left:44px}
+.move-step-body p,.move-step-body ul{margin:0}
+.move-step-body ul{padding-left:18px;display:grid;gap:4px}
+.move-step-body a{overflow-wrap:anywhere}
+.move-disclaimer{color:var(--text-3)}
+@media(max-width:600px){
+  .move-step-body{padding-left:0}
+  .move-settings .segmented{display:grid;grid-template-columns:1fr;border-radius:var(--radius);width:100%}
+  .move-settings .segmented button{border-radius:var(--radius-sm);text-align:center}
+  .move-setting,.move-setting input[type=date]{width:100%;max-width:none}
+  .move-next .harbor-actions>*{flex:1 1 100%}
+}
+
 /* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
    Kept in one place at the end so it wins over the older per-screen phone rules above. */
 .learn-tabs{position:relative}
