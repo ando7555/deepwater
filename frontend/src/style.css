@@ -1104,6 +1104,47 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   body:has(.ask-header) .ask-launcher{display:none}
   .path-levels{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 }
+
+/* Harbor move planner: one column that reads well on a phone. */
+.harbor-move{display:grid;gap:16px;max-width:860px}
+.move-head{gap:14px}
+.move-bar{height:8px;border-radius:var(--radius-pill);background:var(--line-soft);overflow:hidden}
+.move-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.move-settings{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start}
+.move-setting{display:grid;gap:6px;min-width:0}
+.move-setting small{color:var(--text-3)}
+.move-setting input[type=date]{max-width:220px}
+.move-countdown{font-weight:600;color:var(--text)}
+.move-next{padding:20px 22px;display:grid;gap:8px;border-color:var(--accent)}
+.move-next h3,.move-next p{margin:0}
+.move-phase{display:grid;gap:10px}
+.move-phase-title{margin:8px 0 0;display:flex;gap:10px;align-items:baseline;font-size:var(--fs-lg)}
+.move-phase-title small{color:var(--text-3);font-weight:500;font-size:var(--fs-sm)}
+.move-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.move-step{padding:12px 14px;display:grid;gap:10px}
+.move-step.is-next{border-color:var(--accent)}
+.move-step.waiting .move-step-title b{color:var(--text-2)}
+.move-step.done .move-step-title b,.move-step.skipped .move-step-title b{text-decoration:line-through;color:var(--text-3)}
+.move-step-head{display:flex;gap:12px;align-items:flex-start}
+.move-check{flex:0 0 32px;width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line-hover);background:transparent;color:var(--good);font-weight:700;box-shadow:none}
+.move-check[aria-pressed=true]{border-color:var(--good-line);background:var(--good-bg)}
+.move-step-title{flex:1;min-width:0;display:grid;gap:3px;text-align:left;padding:4px 0;background:transparent;color:var(--text);box-shadow:none;font-weight:400}
+.move-step-title b{font-size:var(--fs-base);overflow-wrap:anywhere}
+.move-step-title small{color:var(--text-3);overflow-wrap:anywhere}
+.move-hint{margin:0;font-size:var(--fs-sm);color:var(--accent-text)}
+.move-step-body{display:grid;gap:10px;padding-left:44px}
+.move-step-body p,.move-step-body ul{margin:0}
+.move-step-body ul{padding-left:18px;display:grid;gap:4px}
+.move-step-body a{overflow-wrap:anywhere}
+.move-disclaimer{color:var(--text-3)}
+@media(max-width:600px){
+  .move-step-body{padding-left:0}
+  .move-settings .segmented{display:grid;grid-template-columns:1fr;border-radius:var(--radius);width:100%}
+  .move-settings .segmented button{border-radius:var(--radius-sm);text-align:center}
+  .move-setting,.move-setting input[type=date]{width:100%;max-width:none}
+  .move-next .harbor-actions>*{flex:1 1 100%}
+}
+
 /* Amber: new in town, safe meeting, scam guard, and the trusted friend's page. Deepwater colours only. */
 .amber-move{border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px;display:grid;gap:10px;margin:0;min-width:0}
 .amber-move legend{padding:0 6px}
@@ -1125,4 +1166,60 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 @media (max-width:600px){
   .amber-move-row{grid-template-columns:1fr}
   .amber-meet .amber-row.spread{flex-direction:column;align-items:stretch}
+}
+/* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
+   Kept in one place at the end so it wins over the older per-screen phone rules above. */
+.learn-tabs{position:relative}
+@media(max-width:600px){
+  /* Header in two rows instead of three: brand and account on top, the product switch under them. */
+  .site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand account' 'switch switch';align-items:center;row-gap:var(--space-3);column-gap:var(--space-2)}
+  .site-header>.brand{grid-area:brand;min-width:0;gap:10px}
+  .site-header>.product-switch{grid-area:switch;order:0;width:100%}
+  .site-header>.account{grid-area:account;gap:var(--space-2)}
+  .site-header .brand img{width:34px;height:34px}
+  .site-header .brand-text b{font-size:var(--fs-lg);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-header .brand-text small{letter-spacing:.18em}
+  /* Ask AI becomes a round icon button; AI workspace is already in the account menu. */
+  .ask-header{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:var(--fs-lg)}
+  .ask-header-text,.ask-header-workspace{display:none}
+  /* The account menu opens under the avatar and never past the screen edge. */
+  .account-menu .ui-menu-panel{right:0;left:auto;max-width:calc(100vw - 32px)}
+
+  /* Language bar: Danish, German, Polish share one row; Course | exam practice share the next. */
+  .echo-languages{flex-wrap:nowrap}
+  .echo-languages .segmented{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:1;min-width:0;gap:6px}
+  .echo-languages .segmented button{justify-content:center;padding:8px 6px;gap:6px;font-size:var(--fs-md);min-width:0}
+  .echo-languages .segmented button small{display:none}
+  .echo-languages.echo-modes>.eyebrow{display:none}
+
+  /* Rows of tabs that scroll sideways show a soft edge where more tabs hide. */
+  .learn-tabs.more-end{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .learn-tabs.more-start{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+  .learn-tabs.more-start.more-end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+  .learn-tabs{scroll-snap-type:x proximity;scroll-padding-inline:24px}
+  .learn-tabs button{scroll-snap-align:start}
+  /* Practice tests 1-5 all fit in one row: no hidden "Test 5". */
+  .exam-tests .learn-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .exam-tests .learn-tabs button{padding:8px 2px;font-size:var(--fs-sm)}
+
+  /* Less padding inside panels, so text is not squeezed by box-in-box margins. */
+  .exam-panel,.harbor-card,.cards-panel,.profile-form,.account-settings,.course-path,.progress,.progress-hero{padding:18px}
+  .ui-empty{padding:18px}
+
+  /* Amber: a single suggestion uses the full width; photos sit two per row instead of one huge tile. */
+  .amber-rail:has(>:only-child){grid-auto-columns:100%}
+  .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+  /* Small targets made finger-sized. */
+  .harbor-chip button{min-width:32px;min-height:32px;padding:0}
+  .delete-account summary{display:flex;align-items:center;min-height:44px}
+}
+@media(max-width:360px){
+  .app-shell,.auth-shell{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .site-header .brand-text small{display:none}
+  .echo-languages .segmented button{font-size:var(--fs-sm);padding:8px 4px}
+  .echo-languages .flag{width:18px;height:13px}
+  .lesson,.onboarding,.access,.exam-panel,.harbor-card,.cards-panel,.profile-form,.account-settings{padding:14px}
+  .exam-parts{grid-template-columns:1fr}
+  .pitch .mark-3d{margin-left:-8px}
 }
