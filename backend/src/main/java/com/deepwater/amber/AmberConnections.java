@@ -128,9 +128,14 @@ public class AmberConnections {
 
     public List<Message> messages(String accountId, String connectionId) {
         openConnection(accountId, connectionId);
+        // The scam guard's warning is shown only to the person who received the message; the sender never sees it.
         return db.query("select id, sender_id, body, created_at from amber_messages where invitation_id=? order by created_at, id",
-                (rs, row) -> new Message(rs.getString(1), accountId.equals(rs.getString(2)), rs.getString(3), instant(rs.getTimestamp(4))),
-                connectionId);
+                (rs, row) -> {
+                    boolean mine = accountId.equals(rs.getString(2));
+                    AmberMessageGuard.Warning warning = mine ? null : AmberMessageGuard.warningFor(rs.getString(3));
+                    return new Message(rs.getString(1), mine, rs.getString(3), instant(rs.getTimestamp(4)),
+                            warning == null ? null : warning.name(), warning == null ? null : warning.text);
+                }, connectionId);
     }
 
     @Transactional
@@ -139,6 +144,9 @@ public class AmberConnections {
         if (body == null || body.isBlank()) throw AmberService.bad("Write a message first.");
         String clean = body.strip();
         if (clean.length() > 1000) throw AmberService.bad("Keep a message under 1000 characters.");
+        if (AmberMessageGuard.hasContactDetails(clean) && !contactOpen(connectionId))
+            throw AmberService.bad("Links, phone numbers and email addresses open after you have each written "
+                    + AmberMessageGuard.MESSAGES_BEFORE_CONTACT + " messages. It keeps people from being pulled off Amber too fast.");
         if (count("select count(*) from amber_messages where sender_id=? and created_at>?", accountId,
                 Timestamp.from(Instant.now().minusSeconds(60))) >= MAX_MESSAGES_PER_MINUTE)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Slow down a little and try again in a minute.");
@@ -146,7 +154,13 @@ public class AmberConnections {
         Instant now = Instant.now();
         db.update("insert into amber_messages(id,invitation_id,sender_id,body,created_at) values(?,?,?,?,?)",
                 id, connectionId, accountId, clean, Timestamp.from(now));
-        return new Message(id, true, clean, now);
+        return new Message(id, true, clean, now, null, null);
+    }
+
+    /** True once both people in the conversation have written at least {@value AmberMessageGuard#MESSAGES_BEFORE_CONTACT} messages. */
+    boolean contactOpen(String connectionId) {
+        List<Integer> counts = db.queryForList("select count(*) from amber_messages where invitation_id=? group by sender_id", Integer.class, connectionId);
+        return counts.size() == 2 && counts.stream().allMatch(c -> c >= AmberMessageGuard.MESSAGES_BEFORE_CONTACT);
     }
 
     /**
@@ -161,14 +175,18 @@ public class AmberConnections {
         if (updated == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND);
     }
 
-    /** Only the two people in an accepted, not-ended invitation get through; everyone else sees "not available". */
-    private void openConnection(String accountId, String connectionId) {
+    /**
+     * Only the two people in an accepted, not-ended invitation get through; everyone else sees "not available".
+     * Returns the other person's account id.
+     */
+    String openConnection(String accountId, String connectionId) {
         var rows = db.queryForList("select sender_id, recipient_id from amber_invitations where id=? and status='ACCEPTED' and (sender_id=? or recipient_id=?)",
                 connectionId, accountId, accountId);
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND);
         String sender = (String) rows.getFirst().get("sender_id");
         String other = accountId.equals(sender) ? (String) rows.getFirst().get("recipient_id") : sender;
         if (amber.blockedEitherWay(accountId, other)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND);
+        return other;
     }
 
     private InvitationView view(String viewer, String id, String other, String status, Timestamp created) {
@@ -195,5 +213,6 @@ public class AmberConnections {
 
     public record ClosedView(String id, String displayName, String note, Instant closedAt) {}
 
-    public record Message(String id, boolean mine, String body, Instant sentAt) {}
+    /** {@code warning} (MONEY, INVESTMENT, OTHER_APP) and {@code warningText} come from the scam guard, for received messages only. */
+    public record Message(String id, boolean mine, String body, Instant sentAt, String warning, String warningText) {}
 }

@@ -3,6 +3,7 @@
 export const INTENTS = [
   { id: 'DATING', label: 'Dating' },
   { id: 'FRIENDS', label: 'New friends' },
+  { id: 'LANGUAGE', label: 'Language partner' },
 ];
 
 export const REPORT_REASONS = [
@@ -91,4 +92,45 @@ export function railPosition(scrollLeft, cardWidth, count) {
   if (!count) return { index: 0, label: '' };
   const index = cardWidth > 0 ? Math.min(count - 1, Math.max(0, Math.round(scrollLeft / cardWidth))) : 0;
   return { index, label: `${index + 1} of ${count}` };
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "Moving to Copenhagen in March 2027", or "Just moved to Copenhagen" once the month has come. '' without a move. */
+export function movingText(person, now = new Date()) {
+  if (!person?.movingTo) return '';
+  const match = /^(\d{4})-(\d{2})$/.exec(person.movingMonth ?? '');
+  if (!match) return `Moving to ${person.movingTo}`;
+  const [year, month] = [Number(match[1]), Number(match[2])];
+  const arrived = year < now.getFullYear() || (year === now.getFullYear() && month <= now.getMonth() + 1);
+  return arrived ? `Just moved to ${person.movingTo}` : `Moving to ${person.movingTo} in ${MONTHS[month - 1]} ${year}`;
+}
+
+/** A value from <input type="datetime-local"> (the person's own clock) as an ISO instant for the server, or '' if empty. */
+export function localToIso(local) {
+  if (!local) return '';
+  const date = new Date(local);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}
+
+/** An ISO instant shown in the reader's own time zone, for example "Sat 5 Dec, 19:30". */
+export function whenText(iso, locale = undefined) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+/** The private page a trusted contact opens, on the same Deepwater site. */
+export function safetyLinkUrl(token, origin) {
+  return `${origin}/?safe=${encodeURIComponent(token)}`;
+}
+
+/** The headline a trusted contact reads, by state. */
+export function trustedHeadline(view) {
+  const name = view.friendName;
+  switch (view.state) {
+    case 'CHECKED_IN': return `${name} checked in: home safe.`;
+    case 'LATE': return `${name} has not checked in yet. They planned to by now: try calling them.`;
+    case 'CANCELLED': return `This meeting was cancelled.`;
+    default: return `${name} will check in after the meeting.`;
+  }
 }

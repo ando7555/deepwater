@@ -43,6 +43,10 @@ public class AmberService {
     private static final Map<String, String> LANGUAGE_NAMES = Map.of("da", "Danish", "de", "German", "pl", "Polish");
     private static final Map<String, String> ECHO_LEVEL_WORDS = Map.of("new", "just starting", "some", "knows some", "comfortable", "comfortable");
     private static final Set<String> SPEAKS_WELL = Set.of("NATIVE", "FLUENT");
+    /** "New in town": a move can be given from 3 months ago (just arrived) to 24 months ahead. */
+    static final int MOVED_MONTHS_AGO = 3;
+    static final int MOVING_MONTHS_AHEAD = 24;
+    static final int MAX_CITY_LENGTH = 80;
 
     private final JdbcTemplate db;
     private final ApplicationEventPublisher events;
@@ -80,10 +84,11 @@ public class AmberService {
         if (person.city() == null) missing.add("your city");
         String firstLearning = learning.isEmpty() ? null : learning.getFirst().language();
         if (p == null) return new MyProfile(false, null, person.publicName(), age, person.birthDate(), person.city(), List.of(), List.of(),
-                person.bio(), true, false, true, false, PHOTOS_CONNECTED, firstLearning, learning, person.languages(), person.photos(), harbor, missing);
+                person.bio(), true, false, true, false, PHOTOS_CONNECTED, firstLearning, learning, person.languages(), person.photos(), harbor, missing,
+                null, null);
         return new MyProfile(true, p.memberId, person.publicName(), age, person.birthDate(), person.city(), names(p.intents), p.interests,
                 person.bio(), p.visible, p.shareLearning, p.shareLanguages, p.shareHarbor, p.photosVisibility, firstLearning, learning,
-                person.languages(), person.photos(), harbor, missing);
+                person.languages(), person.photos(), harbor, missing, p.movingTo, p.movingMonth);
     }
 
     /**
@@ -110,18 +115,43 @@ public class AmberService {
         boolean shareHarbor = Boolean.TRUE.equals(in.shareHarbor());
         String photosVisibility = in.photosVisibility() == null ? PHOTOS_CONNECTED : in.photosVisibility();
         if (!PHOTO_VISIBILITY.contains(photosVisibility)) throw bad("Choose who can see your photos.");
+        String movingTo = cleanCity(in.movingTo());
+        String movingMonth = movingTo == null ? null : movingMonth(in.movingMonth(), java.time.YearMonth.now(java.time.ZoneOffset.UTC));
 
         String intentText = String.join(",", intents.stream().map(Enum::name).toList());
         String interestText = String.join(",", interests);
         int updated = db.update("update amber_profiles set age=?, intents=?, interests=?, visible=?, share_learning=?, share_languages=?, " +
-                        "share_harbor=?, photos_visibility=?, updated_at=current_timestamp where account_id=?",
-                legacyAge, intentText, interestText, visible, shareLearning, shareLanguages, shareHarbor, photosVisibility, accountId);
+                        "share_harbor=?, photos_visibility=?, moving_to=?, moving_month=?, updated_at=current_timestamp where account_id=?",
+                legacyAge, intentText, interestText, visible, shareLearning, shareLanguages, shareHarbor, photosVisibility, movingTo, movingMonth,
+                accountId);
         if (updated == 0)
             db.update("insert into amber_profiles(account_id,member_id,age,intents,interests,visible,share_learning,share_languages,share_harbor," +
-                            "photos_visibility) values(?,?,?,?,?,?,?,?,?,?)",
+                            "photos_visibility,moving_to,moving_month) values(?,?,?,?,?,?,?,?,?,?,?,?)",
                     accountId, UUID.randomUUID().toString(), legacyAge, intentText, interestText, visible, shareLearning, shareLanguages,
-                    shareHarbor, photosVisibility);
+                    shareHarbor, photosVisibility, movingTo, movingMonth);
         return profile(accountId);
+    }
+
+    /** A city typed by the person, trimmed; null when blank. City level only, like the area. */
+    static String cleanCity(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String clean = raw.strip().replaceAll("\\s+", " ");
+        if (clean.length() > MAX_CITY_LENGTH) throw bad("Keep the city under " + MAX_CITY_LENGTH + " characters.");
+        return clean;
+    }
+
+    /**
+     * The month of the move as YYYY-MM, or null when not given. It may lie up to {@value #MOVED_MONTHS_AGO} months back
+     * (just arrived) and up to {@value #MOVING_MONTHS_AHEAD} months ahead.
+     */
+    static String movingMonth(String raw, java.time.YearMonth now) {
+        if (raw == null || raw.isBlank()) return null;
+        java.time.YearMonth month;
+        try { month = java.time.YearMonth.parse(raw.strip()); }
+        catch (java.time.format.DateTimeParseException _) { throw bad("Give the month of your move as YYYY-MM."); }
+        if (month.isBefore(now.minusMonths(MOVED_MONTHS_AGO)) || month.isAfter(now.plusMonths(MOVING_MONTHS_AHEAD)))
+            throw bad("Choose a month of moving between " + MOVED_MONTHS_AGO + " months ago and " + MOVING_MONTHS_AHEAD + " months from now.");
+        return month.toString();
     }
 
     /** The Deepwater profile must have a name, an adult age and a city, and the person must confirm being an adult. */
@@ -142,6 +172,7 @@ public class AmberService {
      */
     @Transactional
     public void leave(String accountId) {
+        deleteMeetings(db, accountId);
         db.update("delete from amber_messages where invitation_id in (select id from amber_invitations where sender_id=? or recipient_id=?)",
                 accountId, accountId);
         db.update("delete from amber_invitations where sender_id=? or recipient_id=?", accountId, accountId);
@@ -272,6 +303,13 @@ public class AmberService {
 
     // ---------------------------------------------------------------- helpers
 
+    /** Removes meeting plans and safety links of every conversation this account took part in (leaving Amber, deleting the account). */
+    static void deleteMeetings(JdbcTemplate db, String accountId) {
+        String meetings = "select m.id from amber_meetings m join amber_invitations i on i.id=m.invitation_id where i.sender_id=? or i.recipient_id=?";
+        db.update("delete from amber_safety_links where meeting_id in (" + meetings + ")", accountId, accountId);
+        db.update("delete from amber_meetings where id in (" + meetings + ")", accountId, accountId);
+    }
+
     private List<Stored> find(String accountId) {
         return db.query("select * from amber_profiles where account_id=?", (rs, row) -> stored(rs), accountId);
     }
@@ -291,7 +329,8 @@ public class AmberService {
         return new Card(p.memberId, person.publicName(), age, person.city(), names(p.intents), p.interests, person.bio(),
                 learning.isEmpty() ? null : learning.getFirst().language(), learning,
                 p.shareLanguages ? person.languages() : List.of(), p.shareHarbor ? usesHarbor(p.accountId) : null,
-                showPhotos ? photoIds : List.of(), photoIds.size(), !showPhotos && !photoIds.isEmpty(), person.emailVerified());
+                showPhotos ? photoIds : List.of(), photoIds.size(), !showPhotos && !photoIds.isEmpty(), person.emailVerified(), p.movingTo,
+                p.movingMonth);
     }
 
     /**
@@ -305,7 +344,7 @@ public class AmberService {
         Set<String> speaks = new HashSet<>();
         if (viewer || p.shareLanguages)
             for (KnownLanguage language : person.languages()) if (SPEAKS_WELL.contains(language.level())) speaks.add(language.language());
-        return new AmberRules.Facts(p.intents, person.city(), p.interests, learning, p.shareLearning, speaks);
+        return new AmberRules.Facts(p.intents, person.city(), p.interests, learning, p.shareLearning, speaks, p.movingTo);
     }
 
     /**
@@ -358,12 +397,13 @@ public class AmberService {
         return new Stored(rs.getString("account_id"), rs.getString("member_id"), rs.wasNull() ? null : age, intents,
                 interests == null || interests.isBlank() ? List.of() : Arrays.asList(interests.split(",")),
                 rs.getBoolean("visible"), rs.getBoolean("share_learning"), rs.getBoolean("share_languages"), rs.getBoolean("share_harbor"),
-                rs.getString("photos_visibility"));
+                rs.getString("photos_visibility"), rs.getString("moving_to"), rs.getString("moving_month"));
     }
 
     /** Amber's own row. Name, area and intro live on the Deepwater profile; {@code legacyAge} is the typed age of the first version. */
     record Stored(String accountId, String memberId, Integer legacyAge, Set<Intent> intents, List<String> interests, boolean visible,
-                  boolean shareLearning, boolean shareLanguages, boolean shareHarbor, String photosVisibility) {}
+                  boolean shareLearning, boolean shareLanguages, boolean shareHarbor, String photosVisibility, String movingTo,
+                  String movingMonth) {}
 
     /**
      * @param displayName,birthDate,area,about optional: saved on the Deepwater profile when sent
@@ -371,10 +411,12 @@ public class AmberService {
      * @param shareLanguages show the languages from the Deepwater profile (on unless switched off)
      * @param shareHarbor    show "Uses Harbor" (off unless switched on)
      * @param photosVisibility CONNECTED (default) or MEMBERS
+     * @param movingTo       "New in town": the city the person is moving to, optional (blank removes it)
+     * @param movingMonth    the month of the move as YYYY-MM, optional
      */
     public record ProfileInput(String displayName, Integer age, String birthDate, Boolean confirmAdult, String area, List<String> intents,
                                List<String> interests, String about, Boolean visible, Boolean shareLearning, Boolean shareLanguages,
-                               Boolean shareHarbor, String photosVisibility) {}
+                               Boolean shareHarbor, String photosVisibility, String movingTo, String movingMonth) {}
 
     /** One language the person learns in Deepwater, with a short level text such as "B1 on a Deepwater practice exam". */
     public record Learning(String language, String level) {}
@@ -387,7 +429,7 @@ public class AmberService {
                             List<String> intents, List<String> interests, String about, boolean visible, boolean shareLearning,
                             boolean shareLanguages, boolean shareHarbor, String photosVisibility, String echoLearning,
                             List<Learning> learningDetails, List<KnownLanguage> languages, List<PersonPhotoService.Photo> photos,
-                            boolean usesHarbor, List<String> missing) {}
+                            boolean usesHarbor, List<String> missing, String movingTo, String movingMonth) {}
 
     /**
      * What other members see. Optional parts are empty or null unless this person switched them on.
@@ -396,10 +438,12 @@ public class AmberService {
      * @param usesHarbor     null when not shown
      * @param photoIds       the photos this viewer may load; empty before both said yes unless shown to everyone
      * @param photosAfterYes true when photos exist but open only after both say yes
+     * @param movingTo       "New in town": the city this person is moving to, or null; {@code movingMonth} is YYYY-MM or null
      */
     public record Card(String memberId, String displayName, Integer age, String area, List<String> intents, List<String> interests,
                        String about, String learning, List<Learning> learningDetails, List<KnownLanguage> languages, Boolean usesHarbor,
-                       List<String> photoIds, int photoCount, boolean photosAfterYes, boolean emailConfirmed) {
+                       List<String> photoIds, int photoCount, boolean photosAfterYes, boolean emailConfirmed, String movingTo,
+                       String movingMonth) {
         public boolean complete() { return displayName != null && age != null && area != null; }
     }
 

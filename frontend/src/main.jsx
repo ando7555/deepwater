@@ -9,6 +9,7 @@ import CoursePath from './CoursePath.jsx';
 import CalmProgress from './CalmProgress.jsx';
 import DailyReview from './DailyReview.jsx';
 import ProfilePage from './ProfilePage.jsx';
+import SafetyCheck from './amber/SafetyCheck.jsx';
 import Harbor from './Harbor.jsx';
 import AskDeepwater, { openAskDeepwater } from './AskDeepwater.jsx';
 import ExamPractice from './ExamPractice.jsx';
@@ -66,6 +67,8 @@ const HOME_QUERY = `query EchoHome { echoHome { ${ECHO_HOME_FIELDS} } }`;
 const ROUTE_COPY = 'We’ll begin with the experience level you chose and adjust as you practise.';
 
 function App() {
+  // A trusted friend's Amber safety link (?safe=<token>) opens its own page, with no sign-in.
+  const [safeToken] = useState(() => new URLSearchParams(window.location.search).get('safe'));
   const [user, setUser] = useState(() => (session.token() ? session.user() : null));
   const [home, setHome] = useState(null);
   const [goal, setGoal, clearGoal] = useDraft('echo-goal', '');
@@ -297,6 +300,7 @@ function App() {
     finally { setBusy(false); }
   }
 
+  if (safeToken) return <SafetyCheck token={safeToken} />;
   if (!user) return <Auth onLogin={login} message={signedOutMessage || verifyMessage} onChooseProduct={setProduct} />;
 
   function renderExercise(exercise, step, heading) {

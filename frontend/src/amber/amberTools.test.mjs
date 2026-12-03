@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addInterest, profileProblems, intentWords, initial, isShared, coverFor, railPosition, turnText, CLOSING_NOTES, COVERS, MAX_INTERESTS } from './amberTools.js';
+import { movingText, localToIso, safetyLinkUrl, trustedHeadline, addInterest, profileProblems, intentWords, initial, isShared, coverFor, railPosition, turnText, CLOSING_NOTES, COVERS, MAX_INTERESTS } from './amberTools.js';
 
 test('interests are trimmed, deduplicated and limited', () => {
   assert.deepEqual(addInterest([], '  Board   games ').list, ['Board games']);
@@ -51,4 +51,21 @@ test('the conversation line says whose turn it is, and nudges after three quiet 
   assert.equal(turnText({ person, lastMessageMine: false, lastMessageAt: '2026-11-26T12:00:00Z' }, now), 'Your turn');
   assert.equal(turnText({ person, lastMessageMine: false, lastMessageAt: '2026-11-23T12:00:00Z' }, now), 'Your turn: reply, or close kindly');
   assert.equal(CLOSING_NOTES.length, 3);
+});
+
+test('new in town reads as a plain sentence', () => {
+  const now = new Date(2026, 11, 2);
+  assert.equal(movingText({ movingTo: 'Copenhagen', movingMonth: '2027-03' }, now), 'Moving to Copenhagen in March 2027');
+  assert.equal(movingText({ movingTo: 'Copenhagen', movingMonth: '2026-12' }, now), 'Just moved to Copenhagen');
+  assert.equal(movingText({ movingTo: 'Copenhagen' }, now), 'Moving to Copenhagen');
+  assert.equal(movingText({ movingTo: null }, now), '');
+});
+
+test('a safe meeting turns local time into an instant and builds the trusted link', () => {
+  assert.equal(localToIso(''), '');
+  assert.equal(localToIso('nonsense'), '');
+  assert.equal(new Date(localToIso('2026-12-05T19:30')).getHours(), 19);
+  assert.equal(safetyLinkUrl('ab-c_9', 'https://deepwater.eu'), 'https://deepwater.eu/?safe=ab-c_9');
+  assert.match(trustedHeadline({ friendName: 'Mia', state: 'LATE' }), /not checked in yet/);
+  assert.match(trustedHeadline({ friendName: 'Mia', state: 'CHECKED_IN' }), /home safe/);
 });
