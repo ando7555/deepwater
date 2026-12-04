@@ -66,6 +66,10 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Deepwater uses the camera only when you take a photo of your handwritten text or a profile photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Deepwater opens your photos only when you choose a picture of your handwritten text or a profile photo.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Deepwater listens only while you press the speak button, so you can practise speaking answers.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

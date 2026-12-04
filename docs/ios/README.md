@@ -124,12 +124,12 @@ Added to this PR so the app can pass review with Amber in it:
 | 1.2 block | Already there (block and report in one step) | Amber |
 | 1.2 published contact | "Privacy & contact" link in every footer | `frontend/public/privacy.html` |
 | 5.1.1(i) privacy policy in app | Same page; also the URL for App Store Connect: `<frontend URL>/privacy.html` | `frontend/public/privacy.html` |
-| 5.1.2(i) explicit permission for third-party AI | Polish B1 hand-in has an unticked box; without it the fixed rubric marks and nothing goes to Anthropic (server-side check too) | `PolishExam.jsx`, `ExamService.submit(..., aiConsent)` |
+| 5.1.2(i) explicit permission for third-party AI | Exam hand-in, handwriting photo hand-in and the Ask Deepwater panel each have an unticked box naming the AI company; without it nothing goes to the AI (server-side check too) | `PolishExam.jsx`, `ExamService.submit(..., aiConsent)`, `writing/WritingPractice.jsx`, `WritingService.submit(..., aiConsent)` |
+| 5.1.1 purpose strings | Camera and photo library texts (handwriting photos, profile photos), microphone and speech recognition | `frontend/ios/App/App/Info.plist` |
 
 Still open:
 - **Contact email**: `privacy.html` says `CONTACT_EMAIL_TO_BE_SET`. Do not submit until it is a real, monitored address.
 - **Reviewer**: for now the teacher account (`DEEPWATER_TEACHER_EMAIL`) reviews Amber reports. Owner to confirm.
-- **Ask Deepwater assistant (PR #120)** needs the same AI permission step before it ships in the app.
 - The word list is short and English/Danish/Polish only; it is a first filter, reports catch the rest.
 
 ## App Store Connect checklist (owner, at submission)

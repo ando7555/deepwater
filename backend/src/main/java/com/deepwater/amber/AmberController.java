@@ -29,7 +29,8 @@ public class AmberController {
     private final AmberMeetings meetings;
     private final AmberModeration moderation;
 
-    public AmberController(AmberService amber, AmberConnections connections, AmberMeetings meetings, AmberModeration moderation) {
+    public AmberController(
+            AmberService amber, AmberConnections connections, AmberMeetings meetings, AmberModeration moderation) {
         this.amber = amber;
         this.connections = connections;
         this.meetings = meetings;
@@ -224,6 +225,7 @@ public class AmberController {
     record MessageRequest(String body) {}
 
     record ReportRequest(String memberId, String reason, String note) {}
+
     record DecisionRequest(String action) {}
 
     record LeaveRequest(String note) {}

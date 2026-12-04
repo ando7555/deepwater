@@ -14,7 +14,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest
 @AutoConfigureMockMvc
 class IosAppCorsTest {
-    @Autowired MockMvc mvc;
+    @Autowired
+    MockMvc mvc;
 
     @Test
     void iosAppOriginMayCallTheApi() throws Exception {

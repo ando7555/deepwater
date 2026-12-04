@@ -37,7 +37,9 @@ public final class ContentFilter {
     public static ContentFilter fromClasspath() {
         try (InputStream in = ContentFilter.class.getResourceAsStream("/content/blocked-words.txt")) {
             if (in == null) throw new IllegalStateException("content/blocked-words.txt is missing");
-            return new ContentFilter(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList());
+            return new ContentFilter(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .lines()
+                    .toList());
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
@@ -58,10 +60,17 @@ public final class ContentFilter {
     static String normalise(String text) {
         String lower = Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
         StringBuilder out = new StringBuilder(lower.length());
-        for (char c : lower.toCharArray()) out.append(switch (c) {
-            case '0' -> 'o'; case '1', '!' -> 'i'; case '3' -> 'e'; case '4', '@' -> 'a'; case '5', '$' -> 's'; case '7' -> 't';
-            default -> c;
-        });
+        for (char c : lower.toCharArray())
+            out.append(
+                    switch (c) {
+                        case '0' -> 'o';
+                        case '1', '!' -> 'i';
+                        case '3' -> 'e';
+                        case '4', '@' -> 'a';
+                        case '5', '$' -> 's';
+                        case '7' -> 't';
+                        default -> c;
+                    });
         return out.toString();
     }
 }

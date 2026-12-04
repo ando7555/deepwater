@@ -35,7 +35,10 @@ public class ExamController {
     @PostMapping("/attempts")
     ExamService.Result submit(
             @AuthenticationPrincipal SignedInAccount me, @PathVariable String examId, @RequestBody Submission body) {
-        return exams.submit(me.id(), examId, body == null ? null : body.answers(),
+        return exams.submit(
+                me.id(),
+                examId,
+                body == null ? null : body.answers(),
                 body != null && Boolean.TRUE.equals(body.aiConsent()));
     }
 

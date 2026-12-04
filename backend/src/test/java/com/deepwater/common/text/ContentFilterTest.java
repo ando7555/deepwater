@@ -20,7 +20,8 @@ class ContentFilterTest {
     void allowsOrdinaryTextIncludingWordsThatContainAListedWord() {
         assertThat(filter.blocked(null)).isFalse();
         assertThat(filter.blocked("")).isFalse();
-        assertThat(filter.blocked("Coffee in Scunthorpe, then a walk in Dyrehaven?")).isFalse();
+        assertThat(filter.blocked("Coffee in Scunthorpe, then a walk in Dyrehaven?"))
+                .isFalse();
         assertThat(filter.blocked("I like cocktails and Dickens")).isFalse();
         assertThat(filter.blocked("Jeg elsker æbler og øl på Østerbro")).isFalse();
     }

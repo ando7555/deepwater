@@ -2,8 +2,6 @@ package com.deepwater.amber;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +17,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** App Store guideline 1.2 for Amber: objectionable words are filtered, and a reviewer acts on reports. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -27,14 +27,19 @@ import org.springframework.test.context.TestPropertySource;
 class AmberSafetyReviewTest {
     private static final String PASSWORD = "A-good-demo-password-2026";
     private static final ObjectMapper JSON = new ObjectMapper();
-    @Autowired TestRestTemplate http;
+
+    @Autowired
+    TestRestTemplate http;
 
     @Test
     void objectionableWordsAreRefusedInProfilesAndMessages() throws Exception {
         String area = uniqueArea();
         var rude = profile("Anna", area);
         rude.put("about", "Looking for walks and good coffee");
-        assertThat(send(HttpMethod.PUT, "/api/v1/amber/profile", register(), rude).getStatusCode().value()).isEqualTo(200);
+        assertThat(send(HttpMethod.PUT, "/api/v1/amber/profile", register(), rude)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(200);
         rude.put("about", "Just h00kers welcome");
         var refused = send(HttpMethod.PUT, "/api/v1/amber/profile", register(), rude);
         assertThat(refused.getStatusCode().value()).isEqualTo(400);
@@ -44,9 +49,21 @@ class AmberSafetyReviewTest {
         String mia = join("Mia", area);
         String invitation = invite(anna, memberId(mia));
         send(HttpMethod.POST, "/api/v1/amber/invitations/" + invitation + "/accept", mia, null);
-        assertThat(send(HttpMethod.POST, "/api/v1/amber/connections/" + invitation + "/messages", anna, Map.of("body", "What the FUCK")).getStatusCode().value())
+        assertThat(send(
+                                HttpMethod.POST,
+                                "/api/v1/amber/connections/" + invitation + "/messages",
+                                anna,
+                                Map.of("body", "What the FUCK"))
+                        .getStatusCode()
+                        .value())
                 .isEqualTo(400);
-        assertThat(send(HttpMethod.POST, "/api/v1/amber/connections/" + invitation + "/messages", anna, Map.of("body", "Coffee in Scunthorpe?")).getStatusCode().value())
+        assertThat(send(
+                                HttpMethod.POST,
+                                "/api/v1/amber/connections/" + invitation + "/messages",
+                                anna,
+                                Map.of("body", "Coffee in Scunthorpe?"))
+                        .getStatusCode()
+                        .value())
                 .isEqualTo(200);
     }
 
@@ -57,28 +74,61 @@ class AmberSafetyReviewTest {
         String mia = join("Mia", area);
         String invitation = invite(mia, memberId(anna));
         send(HttpMethod.POST, "/api/v1/amber/invitations/" + invitation + "/accept", anna, null);
-        send(HttpMethod.POST, "/api/v1/amber/connections/" + invitation + "/messages", mia, Map.of("body", "Answer me now"));
-        send(HttpMethod.POST, "/api/v1/amber/safety/report", anna, Map.of("memberId", memberId(mia), "reason", "UNWANTED_MESSAGES", "note", "Pushy"));
+        send(
+                HttpMethod.POST,
+                "/api/v1/amber/connections/" + invitation + "/messages",
+                mia,
+                Map.of("body", "Answer me now"));
+        send(
+                HttpMethod.POST,
+                "/api/v1/amber/safety/report",
+                anna,
+                Map.of("memberId", memberId(mia), "reason", "UNWANTED_MESSAGES", "note", "Pushy"));
 
-        assertThat(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", anna, null).getStatusCode().value()).isEqualTo(403);
+        assertThat(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", anna, null)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(403);
 
         String reviewer = register("amber-reviewer@example.test");
-        JsonNode report = findReport(json(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", reviewer, null)), "Pushy");
+        JsonNode report =
+                findReport(json(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", reviewer, null)), "Pushy");
         assertThat(report).isNotNull();
         assertThat(report.get("displayName").asText()).isEqualTo("Mia");
         assertThat(report.get("messages").toString()).contains("Answer me now");
 
-        assertThat(send(HttpMethod.POST, "/api/v1/amber/moderation/reports/" + report.get("id").asText(), anna, Map.of("action", "REMOVE"))
-                .getStatusCode().value()).isEqualTo(403);
-        assertThat(send(HttpMethod.POST, "/api/v1/amber/moderation/reports/" + report.get("id").asText(), reviewer, Map.of("action", "REMOVE"))
-                .getStatusCode().value()).isEqualTo(204);
+        assertThat(send(
+                                HttpMethod.POST,
+                                "/api/v1/amber/moderation/reports/"
+                                        + report.get("id").asText(),
+                                anna,
+                                Map.of("action", "REMOVE"))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(403);
+        assertThat(send(
+                                HttpMethod.POST,
+                                "/api/v1/amber/moderation/reports/"
+                                        + report.get("id").asText(),
+                                reviewer,
+                                Map.of("action", "REMOVE"))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(204);
 
-        assertThat(findReport(json(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", reviewer, null)), "Pushy")).isNull();
-        assertThat(json(send(HttpMethod.GET, "/api/v1/amber/profile", mia, null)).get("joined").asBoolean()).isFalse();
+        assertThat(findReport(json(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", reviewer, null)), "Pushy"))
+                .isNull();
+        assertThat(json(send(HttpMethod.GET, "/api/v1/amber/profile", mia, null))
+                        .get("joined")
+                        .asBoolean())
+                .isFalse();
         var rejoin = send(HttpMethod.PUT, "/api/v1/amber/profile", mia, profile("Mia", area));
         assertThat(rejoin.getStatusCode().value()).isEqualTo(403);
         // Echo and the Deepwater account are untouched.
-        assertThat(send(HttpMethod.GET, "/api/v1/amber/profile", mia, null).getStatusCode().value()).isEqualTo(200);
+        assertThat(send(HttpMethod.GET, "/api/v1/amber/profile", mia, null)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(200);
     }
 
     @Test
@@ -86,14 +136,36 @@ class AmberSafetyReviewTest {
         String area = uniqueArea();
         String anna = join("Anna", area);
         String mia = join("Mia", area);
-        send(HttpMethod.POST, "/api/v1/amber/safety/report", anna, Map.of("memberId", memberId(mia), "reason", "OTHER", "note", "Not sure"));
+        send(
+                HttpMethod.POST,
+                "/api/v1/amber/safety/report",
+                anna,
+                Map.of("memberId", memberId(mia), "reason", "OTHER", "note", "Not sure"));
         String reviewer = register("amber-reviewer@example.test");
-        JsonNode report = findReport(json(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", reviewer, null)), "Not sure");
-        assertThat(send(HttpMethod.POST, "/api/v1/amber/moderation/reports/" + report.get("id").asText(), reviewer, Map.of("action", "DISMISS"))
-                .getStatusCode().value()).isEqualTo(204);
-        assertThat(json(send(HttpMethod.GET, "/api/v1/amber/profile", mia, null)).get("joined").asBoolean()).isTrue();
-        assertThat(send(HttpMethod.POST, "/api/v1/amber/moderation/reports/" + report.get("id").asText(), reviewer, Map.of("action", "DISMISS"))
-                .getStatusCode().value()).isEqualTo(404);
+        JsonNode report =
+                findReport(json(send(HttpMethod.GET, "/api/v1/amber/moderation/reports", reviewer, null)), "Not sure");
+        assertThat(send(
+                                HttpMethod.POST,
+                                "/api/v1/amber/moderation/reports/"
+                                        + report.get("id").asText(),
+                                reviewer,
+                                Map.of("action", "DISMISS"))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(204);
+        assertThat(json(send(HttpMethod.GET, "/api/v1/amber/profile", mia, null))
+                        .get("joined")
+                        .asBoolean())
+                .isTrue();
+        assertThat(send(
+                                HttpMethod.POST,
+                                "/api/v1/amber/moderation/reports/"
+                                        + report.get("id").asText(),
+                                reviewer,
+                                Map.of("action", "DISMISS"))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(404);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -129,20 +201,33 @@ class AmberSafetyReviewTest {
     }
 
     private String memberId(String token) throws Exception {
-        return json(send(HttpMethod.GET, "/api/v1/amber/profile", token, null)).get("memberId").asText();
+        return json(send(HttpMethod.GET, "/api/v1/amber/profile", token, null))
+                .get("memberId")
+                .asText();
     }
 
-    private static String uniqueArea() { return "Town-" + UUID.randomUUID().toString().substring(0, 8); }
+    private static String uniqueArea() {
+        return "Town-" + UUID.randomUUID().toString().substring(0, 8);
+    }
 
-    private String register() { return register("amber-" + UUID.randomUUID() + "@example.test"); }
+    private String register() {
+        return register("amber-" + UUID.randomUUID() + "@example.test");
+    }
 
     private String register(String email) {
-        var response = http.postForObject("/api/v1/auth/register", Map.of("name", "Amber Tester", "email", email, "password", PASSWORD), Map.class);
-        if (response.get("token") == null) response = http.postForObject("/api/v1/auth/login", Map.of("email", email, "password", PASSWORD), Map.class);
+        var response = http.postForObject(
+                "/api/v1/auth/register",
+                Map.of("name", "Amber Tester", "email", email, "password", PASSWORD),
+                Map.class);
+        if (response.get("token") == null)
+            response =
+                    http.postForObject("/api/v1/auth/login", Map.of("email", email, "password", PASSWORD), Map.class);
         return (String) response.get("token");
     }
 
-    private static JsonNode json(ResponseEntity<String> response) throws Exception { return JSON.readTree(response.getBody()); }
+    private static JsonNode json(ResponseEntity<String> response) throws Exception {
+        return JSON.readTree(response.getBody());
+    }
 
     private static HttpHeaders headers(String token) {
         var headers = new HttpHeaders();

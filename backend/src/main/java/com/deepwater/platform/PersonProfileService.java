@@ -40,25 +40,36 @@ public class PersonProfileService {
     }
 
     public PersonProfile profile(String accountId) {
-        PersonProfile base = db.queryForObject("select a.name,a.email,a.email_verified,p.phone,p.city,p.country,p.native_language,p.about," +
-                        "p.public_name,p.birth_date,p.bio from accounts a left join person_profiles p on p.account_id=a.id where a.id=?",
+        PersonProfile base = db.queryForObject(
+                "select a.name,a.email,a.email_verified,p.phone,p.city,p.country,p.native_language,p.about,"
+                        + "p.public_name,p.birth_date,p.bio from accounts a left join person_profiles p on p.account_id=a.id where a.id=?",
                 (rs, row) -> {
                     java.sql.Date birth = rs.getDate("birth_date");
                     LocalDate birthDate = birth == null ? null : birth.toLocalDate();
-                    return new PersonProfile(rs.getString("name"), rs.getString("email"), rs.getBoolean("email_verified"),
-                            rs.getString("phone"), rs.getString("city"), rs.getString("country"),
-                            rs.getString("native_language"), rs.getString("about"), rs.getString("public_name"),
-                            birthDate == null ? null : birthDate.toString(), ageOn(birthDate, today()), rs.getString("bio"),
-                            List.of(), List.of());
-                }, accountId);
+                    return new PersonProfile(
+                            rs.getString("name"),
+                            rs.getString("email"),
+                            rs.getBoolean("email_verified"),
+                            rs.getString("phone"),
+                            rs.getString("city"),
+                            rs.getString("country"),
+                            rs.getString("native_language"),
+                            rs.getString("about"),
+                            rs.getString("public_name"),
+                            birthDate == null ? null : birthDate.toString(),
+                            ageOn(birthDate, today()),
+                            rs.getString("bio"),
+                            List.of(),
+                            List.of());
+                },
+                accountId);
         return base.with(languages(accountId), photos.list(accountId));
     }
 
     @Transactional
     public PersonProfile update(String accountId, PersonProfileInput input) {
         String name = input.name() == null ? "" : input.name().strip();
-        if (name.isEmpty() || name.length() > 160)
-            throw bad("Enter your name in 1–160 characters.");
+        if (name.isEmpty() || name.length() > 160) throw bad("Enter your name in 1–160 characters.");
         String phone = normalizePhone(input.phone());
         String city = optional(input.city(), 120, "City");
         String country = optional(input.country(), 80, "Country");
@@ -70,9 +81,18 @@ public class PersonProfileService {
         checkPublicWording(publicName, city, bio);
         db.update("update accounts set name=? where id=?", name, accountId);
         ensureRow(accountId);
-        db.update("update person_profiles set phone=?,city=?,country=?,native_language=?,about=?,public_name=?,birth_date=?,bio=?," +
-                        "updated_at=current_timestamp where account_id=?",
-                phone, city, country, nativeLanguage, about, publicName, birthDate == null ? null : java.sql.Date.valueOf(birthDate), bio, accountId);
+        db.update(
+                "update person_profiles set phone=?,city=?,country=?,native_language=?,about=?,public_name=?,birth_date=?,bio=?,"
+                        + "updated_at=current_timestamp where account_id=?",
+                phone,
+                city,
+                country,
+                nativeLanguage,
+                about,
+                publicName,
+                birthDate == null ? null : java.sql.Date.valueOf(birthDate),
+                bio,
+                accountId);
         // Older screens send no language list; that keeps the saved list as it is.
         if (input.languages() != null) saveLanguages(accountId, input.languages());
         return profile(accountId);
@@ -86,13 +106,22 @@ public class PersonProfileService {
     public void updatePublic(String accountId, String publicName, String birthDate, String city, String bio) {
         checkPublicWording(publicName, city, bio);
         ensureRow(accountId);
-        if (publicName != null) db.update("update person_profiles set public_name=? where account_id=?", optional(publicName, 40, "The name others see"), accountId);
+        if (publicName != null)
+            db.update(
+                    "update person_profiles set public_name=? where account_id=?",
+                    optional(publicName, 40, "The name others see"),
+                    accountId);
         if (birthDate != null) {
             LocalDate date = birthDate(birthDate);
-            db.update("update person_profiles set birth_date=? where account_id=?", date == null ? null : java.sql.Date.valueOf(date), accountId);
+            db.update(
+                    "update person_profiles set birth_date=? where account_id=?",
+                    date == null ? null : java.sql.Date.valueOf(date),
+                    accountId);
         }
-        if (city != null) db.update("update person_profiles set city=? where account_id=?", optional(city, 120, "City"), accountId);
-        if (bio != null) db.update("update person_profiles set bio=? where account_id=?", optional(bio, 500, "Bio"), accountId);
+        if (city != null)
+            db.update("update person_profiles set city=? where account_id=?", optional(city, 120, "City"), accountId);
+        if (bio != null)
+            db.update("update person_profiles set bio=? where account_id=?", optional(bio, 500, "Bio"), accountId);
         db.update("update person_profiles set updated_at=current_timestamp where account_id=?", accountId);
     }
 
@@ -104,8 +133,10 @@ public class PersonProfileService {
     }
 
     public List<KnownLanguage> languages(String accountId) {
-        return db.query("select language, level from person_languages where account_id=? order by position",
-                (rs, row) -> new KnownLanguage(rs.getString(1), rs.getString(2)), accountId);
+        return db.query(
+                "select language, level from person_languages where account_id=? order by position",
+                (rs, row) -> new KnownLanguage(rs.getString(1), rs.getString(2)),
+                accountId);
     }
 
     /**
@@ -129,8 +160,12 @@ public class PersonProfileService {
         List<KnownLanguage> clean = cleanLanguages(raw);
         db.update("delete from person_languages where account_id=?", accountId);
         for (int i = 0; i < clean.size(); i++)
-            db.update("insert into person_languages(account_id,language,level,position) values(?,?,?,?)",
-                    accountId, clean.get(i).language(), clean.get(i).level(), i);
+            db.update(
+                    "insert into person_languages(account_id,language,level,position) values(?,?,?,?)",
+                    accountId,
+                    clean.get(i).language(),
+                    clean.get(i).level(),
+                    i);
     }
 
     /** Trims names, drops blanks and case-insensitive duplicates, and checks the level of each language. */
@@ -138,10 +173,13 @@ public class PersonProfileService {
         List<KnownLanguage> clean = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (KnownLanguage language : raw) {
-            if (language == null || language.language() == null || language.language().isBlank()) continue;
+            if (language == null
+                    || language.language() == null
+                    || language.language().isBlank()) continue;
             String name = language.language().strip().replaceAll("\\s+", " ");
             if (name.length() > 40) throw bad("Keep each language name under 40 characters.");
-            String level = language.level() == null ? "" : language.level().strip().toUpperCase(Locale.ROOT);
+            String level =
+                    language.level() == null ? "" : language.level().strip().toUpperCase(Locale.ROOT);
             if (!LEVELS.contains(level)) throw bad("Choose how well you know " + name + ".");
             if (seen.add(name.toLowerCase(Locale.ROOT))) clean.add(new KnownLanguage(name, level));
         }
@@ -150,20 +188,27 @@ public class PersonProfileService {
     }
 
     private void ensureRow(String accountId) {
-        Integer rows = db.queryForObject("select count(*) from person_profiles where account_id=?", Integer.class, accountId);
+        Integer rows =
+                db.queryForObject("select count(*) from person_profiles where account_id=?", Integer.class, accountId);
         if (rows == null || rows == 0) db.update("insert into person_profiles(account_id) values(?)", accountId);
     }
 
     private static LocalDate birthDate(String value) {
         if (value == null || value.isBlank()) return null;
         LocalDate date;
-        try { date = LocalDate.parse(value.strip()); }
-        catch (DateTimeParseException _) { throw bad("Enter your birth date as year-month-day, for example 1994-05-27."); }
-        if (date.isAfter(today()) || Period.between(date, today()).getYears() > 120) throw bad("Check your birth date.");
+        try {
+            date = LocalDate.parse(value.strip());
+        } catch (DateTimeParseException _) {
+            throw bad("Enter your birth date as year-month-day, for example 1994-05-27.");
+        }
+        if (date.isAfter(today()) || Period.between(date, today()).getYears() > 120)
+            throw bad("Check your birth date.");
         return date;
     }
 
-    private static LocalDate today() { return LocalDate.now(ZoneOffset.UTC); }
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static String optional(String value, int max, String label) {
         if (value == null || value.isBlank()) return null;
@@ -175,12 +220,16 @@ public class PersonProfileService {
     /** The public name, city and bio are shown to other people (Amber), so they get Amber's word filter (App Store 1.2). */
     private static void checkPublicWording(String... texts) {
         for (String text : texts)
-            if (PUBLIC_WORDS.blocked(text)) throw bad("The name, city or bio others see uses wording Deepwater does not allow. Please rephrase it.");
+            if (PUBLIC_WORDS.blocked(text))
+                throw bad(
+                        "The name, city or bio others see uses wording Deepwater does not allow. Please rephrase it.");
     }
 
     private static final ContentFilter PUBLIC_WORDS = ContentFilter.fromClasspath();
 
-    private static ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
+    private static ResponseStatusException bad(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    }
 
     public record KnownLanguage(String language, String level) {}
 
@@ -188,15 +237,49 @@ public class PersonProfileService {
      * @param publicName the first name other people see in products that show the profile (Amber)
      * @param age        whole years from {@code birthDate}; null without a birth date
      */
-    public record PersonProfile(String name, String email, boolean emailVerified, String phone, String city, String country,
-                                String nativeLanguage, String about, String publicName, String birthDate, Integer age, String bio,
-                                List<KnownLanguage> languages, List<PersonPhotoService.Photo> photos) {
+    public record PersonProfile(
+            String name,
+            String email,
+            boolean emailVerified,
+            String phone,
+            String city,
+            String country,
+            String nativeLanguage,
+            String about,
+            String publicName,
+            String birthDate,
+            Integer age,
+            String bio,
+            List<KnownLanguage> languages,
+            List<PersonPhotoService.Photo> photos) {
         PersonProfile with(List<KnownLanguage> languages, List<PersonPhotoService.Photo> photos) {
-            return new PersonProfile(name, email, emailVerified, phone, city, country, nativeLanguage, about, publicName, birthDate, age, bio,
-                    languages, photos);
+            return new PersonProfile(
+                    name,
+                    email,
+                    emailVerified,
+                    phone,
+                    city,
+                    country,
+                    nativeLanguage,
+                    about,
+                    publicName,
+                    birthDate,
+                    age,
+                    bio,
+                    languages,
+                    photos);
         }
     }
 
-    public record PersonProfileInput(String name, String phone, String city, String country, String nativeLanguage, String about,
-                                     String publicName, String birthDate, String bio, List<KnownLanguage> languages) {}
+    public record PersonProfileInput(
+            String name,
+            String phone,
+            String city,
+            String country,
+            String nativeLanguage,
+            String about,
+            String publicName,
+            String birthDate,
+            String bio,
+            List<KnownLanguage> languages) {}
 }
