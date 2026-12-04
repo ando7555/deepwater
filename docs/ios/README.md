@@ -119,7 +119,7 @@ Added to this PR so the app can pass review with Amber in it:
 
 | Apple rule | What Deepwater now does | Where |
 |---|---|---|
-| 1.2 filter objectionable material | Amber profile text and messages are checked against a word list (extend it without code changes) | `backend/.../amber/ContentFilter.java`, `backend/src/main/resources/content/blocked-words.txt` |
+| 1.2 filter objectionable material | Amber messages, Amber profile text and the public Deepwater profile (name, city, bio) are checked against a word list (extend it without code changes) | `backend/.../common/text/ContentFilter.java`, `backend/src/main/resources/content/blocked-words.txt` |
 | 1.2 report + timely response | Reviewer screen in Amber: open reports with what the reported person wrote; Dismiss or Remove from Amber (removal deletes their Amber data and blocks rejoining) | `AmberModeration.java`, `frontend/src/amber/AmberReports.jsx` |
 | 1.2 block | Already there (block and report in one step) | Amber |
 | 1.2 published contact | "Privacy & contact" link in every footer | `frontend/public/privacy.html` |
