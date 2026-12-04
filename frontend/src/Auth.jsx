@@ -4,6 +4,7 @@ import { Brand } from './AppHeader.jsx';
 import { BRAND } from './brand.jsx';
 import { COMING_SOON, PRODUCTS } from './app/config.js';
 import { API, request } from './app/http.js';
+import { showGoogleSignIn } from './platform.js';
 import { Notice } from './ui/index.jsx';
 
 /**
@@ -68,8 +69,10 @@ export default function Auth({ onLogin, message, onChooseProduct }) {
     </form>
     {error && <Notice tone="error">{error}</Notice>}
     {message && <Notice tone="good">{message}</Notice>}
-    <div className="auth-divider"><span>or</span></div>
-    <a href={`${API}/api/v1/auth/google`} className="google-btn">Continue with Google</a>
+    {showGoogleSignIn() && <>
+      <div className="auth-divider"><span>or</span></div>
+      <a href={`${API}/api/v1/auth/google`} className="google-btn">Continue with Google</a>
+    </>}
     <button className="link" onClick={() => { setError(''); setMode(mode === 'register' ? 'login' : 'register'); }}>{mode === 'register' ? 'Already have an account? Sign in' : 'Create an account'}</button>
   </section>
     <section className="pitch pitch-more" aria-label="Products">
@@ -87,7 +90,7 @@ export default function Auth({ onLogin, message, onChooseProduct }) {
       </ul>
     </section>
     </div>
-    <footer>{BRAND.name} · {BRAND.tagline}</footer>
+    <footer>{BRAND.name} · {BRAND.tagline} · <a href="/privacy.html">Privacy &amp; contact</a></footer>
     <div className="auth-ribbon" aria-hidden="true" />
   </main>;
 }

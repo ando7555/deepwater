@@ -361,6 +361,12 @@ update person_profiles set
   bio=coalesce(bio, (select a.about from amber_profiles a where a.account_id=person_profiles.account_id))
   where account_id in (select a.account_id from amber_profiles a where a.display_name is not null);
 update amber_profiles set display_name=null, area=null, about=null where display_name is not null;
+-- Accounts a reviewer removed from Amber after a report. They cannot create an Amber profile again.
+create table if not exists amber_removed (
+  account_id varchar(36) primary key,
+  report_id varchar(36) not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
 -- Ask Deepwater: the person agreed to send their questions and Deepwater data to the named AI company.
 -- No row means no agreement; withdrawing deletes the row.
 create table if not exists assistant_consents (

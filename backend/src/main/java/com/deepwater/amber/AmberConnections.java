@@ -220,6 +220,7 @@ public class AmberConnections {
         if (body == null || body.isBlank()) throw AmberService.bad("Write a message first.");
         String clean = body.strip();
         if (clean.length() > 1000) throw AmberService.bad("Keep a message under 1000 characters.");
+        AmberService.checkWording(clean);
         if (AmberMessageGuard.hasContactDetails(clean) && !contactOpen(connectionId))
             throw AmberService.bad("Links, phone numbers and email addresses open after you have each written "
                     + AmberMessageGuard.MESSAGES_BEFORE_CONTACT

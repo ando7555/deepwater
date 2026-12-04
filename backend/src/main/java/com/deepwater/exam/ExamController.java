@@ -35,7 +35,11 @@ public class ExamController {
     @PostMapping("/attempts")
     ExamService.Result submit(
             @AuthenticationPrincipal SignedInAccount me, @PathVariable String examId, @RequestBody Submission body) {
-        return exams.submit(me.id(), examId, body == null ? null : body.answers());
+        return exams.submit(
+                me.id(),
+                examId,
+                body == null ? null : body.answers(),
+                body != null && Boolean.TRUE.equals(body.aiConsent()));
     }
 
     @GetMapping("/attempts")
@@ -49,8 +53,11 @@ public class ExamController {
         return exams.attempt(me.id(), examId, id);
     }
 
-    /** answers maps an item id to the chosen option index (as text) or to the written or spoken answer. */
-    record Submission(Map<String, String> answers) {}
+    /**
+     * answers maps an item id to the chosen option index (as text) or to the written or spoken answer.
+     * aiConsent must be true for the AI examiner to see the answers; missing or false means the fixed rubric.
+     */
+    record Submission(Map<String, String> answers, Boolean aiConsent) {}
 
     /** One practice exam without its answers, the pass mark, and whether an AI examiner marks writing and speaking. */
     record ExamView(ExamContent.PublicExam exam, int passPercent, boolean aiExaminer) {}

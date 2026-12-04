@@ -14,6 +14,7 @@ import Harbor from './Harbor.jsx';
 import AskDeepwater, { openAskDeepwater } from './AskDeepwater.jsx';
 import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
+import AmberReports from './amber/AmberReports.jsx';
 import Workspace from './workspace/Workspace.jsx';
 import CourseManager from './course/CourseManager.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
@@ -484,8 +485,9 @@ function App() {
     {product === 'amber' && <Amber onOpenProfile={openProfile} />}
     </ErrorBoundary>}
     {!workspaceOpen && !courseOpen && product === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
+    {!workspaceOpen && !courseOpen && product === 'amber' && user.role === 'TEACHER' && <AmberReports />}
     <AskDeepwater />
-    <footer>{productName(product)} by {BRAND.name} · {BRAND.tagline}</footer>
+    <footer>{productName(product)} by {BRAND.name} · {BRAND.tagline} · <a href="/privacy.html">Privacy &amp; contact</a></footer>
   </main>;
 }
 

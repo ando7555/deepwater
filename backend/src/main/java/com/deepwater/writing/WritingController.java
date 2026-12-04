@@ -45,17 +45,21 @@ public class WritingController {
                 writing.aiSharesWith() == null ? "" : writing.aiSharesWith());
     }
 
-    /** Multipart field "pages": 1-3 photos of the handwritten page(s), in order. */
+    /**
+     * Multipart field "pages": 1-3 photos of the handwritten page(s), in order. Field "aiConsent" = true is the
+     * learner's permission to send the photos to the AI company for the first check; missing means teacher only.
+     */
     @PostMapping(value = "/tasks/{taskId}/submissions", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     WritingService.Submission submit(
             @AuthenticationPrincipal SignedInAccount me,
             @PathVariable String taskId,
-            @RequestPart("pages") List<MultipartFile> files)
+            @RequestPart("pages") List<MultipartFile> files,
+            @RequestParam(value = "aiConsent", required = false) Boolean aiConsent)
             throws IOException {
         String account = me.id();
         List<byte[]> pages = new ArrayList<>();
         for (MultipartFile file : files == null ? List.<MultipartFile>of() : files) pages.add(file.getBytes());
-        return writing.submit(account, taskId, pages);
+        return writing.submit(account, taskId, pages, Boolean.TRUE.equals(aiConsent));
     }
 
     @GetMapping("/submissions")

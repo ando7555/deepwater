@@ -5,6 +5,7 @@ import com.deepwater.platform.security.SignedInAccount;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,11 +27,14 @@ public class AmberController {
     private final AmberService amber;
     private final AmberConnections connections;
     private final AmberMeetings meetings;
+    private final AmberModeration moderation;
 
-    public AmberController(AmberService amber, AmberConnections connections, AmberMeetings meetings) {
+    public AmberController(
+            AmberService amber, AmberConnections connections, AmberMeetings meetings, AmberModeration moderation) {
         this.amber = amber;
         this.connections = connections;
         this.meetings = meetings;
+        this.moderation = moderation;
     }
 
     @GetMapping("/profile")
@@ -201,11 +205,28 @@ public class AmberController {
         amber.report(me.id(), body.memberId(), body.reason(), body.note());
     }
 
+    /** Open reports for the reviewer (for now the teacher account). */
+    @GetMapping("/moderation/reports")
+    @PreAuthorize("hasRole('TEACHER')")
+    List<AmberModeration.ReportView> reports() {
+        return moderation.openReports();
+    }
+
+    /** DISMISS closes the report; REMOVE takes the reported person out of Amber for good. */
+    @PostMapping("/moderation/reports/{id}")
+    @PreAuthorize("hasRole('TEACHER')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void decide(@PathVariable String id, @RequestBody DecisionRequest body) {
+        moderation.decide(id, body == null ? null : body.action());
+    }
+
     record MemberRequest(String memberId) {}
 
     record MessageRequest(String body) {}
 
     record ReportRequest(String memberId, String reason, String note) {}
+
+    record DecisionRequest(String action) {}
 
     record LeaveRequest(String note) {}
 

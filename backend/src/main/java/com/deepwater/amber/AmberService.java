@@ -1,6 +1,7 @@
 package com.deepwater.amber;
 
 import com.deepwater.amber.AmberRules.Intent;
+import com.deepwater.common.text.ContentFilter;
 import com.deepwater.exam.ExamContent;
 import com.deepwater.platform.PersonPhotoService;
 import com.deepwater.platform.PersonProfileService;
@@ -57,6 +58,8 @@ public class AmberService {
     private final PersonProfileService people;
     private final PersonPhotoService photos;
     private final ExamContent exams;
+
+    private static final ContentFilter FILTER = ContentFilter.fromClasspath();
 
     public AmberService(
             JdbcTemplate db,
@@ -146,6 +149,11 @@ public class AmberService {
      */
     @Transactional
     public MyProfile save(String accountId, ProfileInput in) {
+        if (db.queryForObject("select count(*) from amber_removed where account_id=?", Integer.class, accountId) > 0)
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "This account was removed from Amber after a report.");
+        checkWording(in.displayName(), in.area(), in.about());
+        checkWording(in.interests() == null ? new String[0] : in.interests().toArray(String[]::new));
         people.updatePublic(accountId, in.displayName(), in.birthDate(), in.area(), in.about());
         Integer legacyAge = in.age();
         if (legacyAge == null) {
@@ -553,6 +561,11 @@ public class AmberService {
 
     private static List<String> names(Set<Intent> intents) {
         return intents.stream().map(Enum::name).toList();
+    }
+
+    /** Refuses text others will read when it contains a word from the blocked list. */
+    static void checkWording(String... texts) {
+        for (String text : texts) if (FILTER.blocked(text)) throw bad(ContentFilter.MESSAGE);
     }
 
     static ResponseStatusException bad(String message) {

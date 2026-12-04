@@ -35,7 +35,7 @@ export default function WritingPractice({ languageCode, languageName }) {
     <p className="eyebrow">WRITING BY HAND · LIKE IN THE EXAM</p>
     <h2 id="writing-title">Write on paper, hand in a photo</h2>
     <p className="writing-lead">Choose a task, write it by hand, then take a photo of the page. {data.aiCheck
-      ? 'The AI checks it first (words, mistakes, missing points); your teacher then verifies the check, and you see the marks here.'
+      ? 'If you allow it, the AI checks it first (words, mistakes, missing points); your teacher then verifies the check, and you see the marks here.'
       : 'Your teacher checks it and you see the marks here.'}</p>
     {data.tasks.length === 0 && <EmptyState title={`No ${languageName} writing tasks yet.`} />}
     <ol className="writing-tasks">
@@ -58,6 +58,8 @@ function TaskHandIn({ task, aiCheck, sharesWith, onHandedIn }) {
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [aiConsent, setAiConsent] = useState(false);
+  const useAi = Boolean(aiCheck && sharesWith && aiConsent);
 
   function add(list) {
     const chosen = [...files, ...Array.from(list || [])].slice(0, MAX_PAGES);
@@ -68,6 +70,7 @@ function TaskHandIn({ task, aiCheck, sharesWith, onHandedIn }) {
     setBusy(true); setError('');
     try {
       const form = new FormData();
+      if (useAi) form.append('aiConsent', 'true');
       for (const [index, file] of files.entries()) form.append('pages', await prepareUpload(file, 2000), `page-${index + 1}.jpg`);
       onHandedIn(await request(`/api/v1/writing/tasks/${task.id}/submissions`, { method: 'POST', form, timeoutMs: 180000 }));
     } catch (failure) { setError(failure.message || 'The photo could not be handed in.'); }
@@ -88,9 +91,13 @@ function TaskHandIn({ task, aiCheck, sharesWith, onHandedIn }) {
     </label>
     {files.length > 0 && <ul className="writing-files">{files.map((file, index) => <li key={index}>Page {index + 1}: {file.name || 'photo'}
       <Button variant="link" onClick={() => setFiles(files.filter((_, i) => i !== index))} disabled={busy}>Remove</Button></li>)}</ul>}
-    {aiCheck && sharesWith && <small className="writing-privacy">The photos are sent to {sharesWith}’s AI for the first check, then to your teacher. They stay private to you and your teacher.</small>}
+    {aiCheck && sharesWith && <label className="exam-consent">
+      <input type="checkbox" checked={aiConsent} disabled={busy} onChange={event => setAiConsent(event.target.checked)} />
+      <span>Let {sharesWith}’s AI make the first check. The photos go to {sharesWith}, then to your teacher. Without this tick only your teacher sees them.</span>
+    </label>}
+    <small className="writing-privacy">Your photos stay private to you and your teacher.</small>
     {error && <Notice tone="error">{error}</Notice>}
-    <Button disabled={!files.length || busy} onClick={handIn}>{busy ? (aiCheck ? 'Handing in and checking… (up to a minute)' : 'Handing in…') : 'Hand in'}</Button>
+    <Button disabled={!files.length || busy} onClick={handIn}>{busy ? (useAi ? 'Handing in and checking… (up to a minute)' : 'Handing in…') : 'Hand in'}</Button>
   </div>;
 }
 
