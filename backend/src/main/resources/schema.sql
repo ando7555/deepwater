@@ -213,6 +213,9 @@ create table if not exists harbor_jobs (
   fetched_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists harbor_jobs_country on harbor_jobs(country_code);
+-- The employer in harbor/companies.json when the posting came from that company's own job board.
+alter table harbor_jobs add column if not exists company_id varchar(60);
+create index if not exists harbor_jobs_company on harbor_jobs(company_id);
 create table if not exists harbor_applications (
   id varchar(36) primary key,
   account_id varchar(36) not null references accounts(id),
@@ -225,6 +228,22 @@ create table if not exists harbor_applications (
 );
 -- Styling and formatting check of the last uploaded CV, as JSON (CvCheck).
 alter table harbor_profiles add column if not exists cv_check varchar(8000);
+-- Harbor move planner: the person's plan for moving to Denmark (track, target date) and where each step stands.
+create table if not exists harbor_move_plans (
+  account_id varchar(36) primary key references accounts(id),
+  country varchar(2) not null default 'DK',
+  track varchar(16),
+  move_date date,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create table if not exists harbor_move_steps (
+  account_id varchar(36) not null references accounts(id),
+  step_id varchar(40) not null,
+  status varchar(8) not null,
+  note varchar(500),
+  updated_at timestamp with time zone not null default current_timestamp,
+  primary key(account_id, step_id)
+);
 -- Polish B1 practice exam attempts. result is the whole marked attempt as JSON (ExamService.Result).
 create table if not exists exam_attempts (
   id varchar(36) primary key,
@@ -299,6 +318,49 @@ create table if not exists amber_reports (
   status varchar(12) not null default 'OPEN',
   created_at timestamp with time zone not null default current_timestamp
 );
+-- One Deepwater profile (2026-11-27): the public part of the person's profile lives on the account and is shared
+-- by Echo, Harbor and Amber. public_name is the first name other people see; the account name stays private.
+alter table person_profiles add column if not exists public_name varchar(40);
+alter table person_profiles add column if not exists birth_date date;
+alter table person_profiles add column if not exists bio varchar(500);
+-- Languages the person knows. level: NATIVE, FLUENT, GOOD, BASIC.
+create table if not exists person_languages (
+  account_id varchar(36) not null references accounts(id),
+  language varchar(40) not null,
+  level varchar(8) not null,
+  position integer not null,
+  primary key(account_id, language)
+);
+-- Profile photos: re-encoded as JPEG on upload (which drops EXIF data such as GPS position), at most 4 per person.
+create table if not exists person_photos (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  position integer not null,
+  content_type varchar(32) not null,
+  bytes bytea not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists person_photos_account on person_photos(account_id, position);
+-- Amber reads name, age, area and intro from the Deepwater profile. Each extra field is shown only if switched on.
+-- photos_visibility: CONNECTED (only after both say yes, the default) or MEMBERS (everyone who can see the profile).
+alter table amber_profiles add column if not exists share_languages boolean not null default true;
+alter table amber_profiles add column if not exists share_harbor boolean not null default false;
+alter table amber_profiles add column if not exists photos_visibility varchar(12) not null default 'CONNECTED';
+-- Ending a conversation kindly: who ended it and the short note they chose (a fixed choice, never free text).
+alter table amber_invitations add column if not exists ended_by varchar(36);
+alter table amber_invitations add column if not exists closing_note varchar(24);
+-- Move Amber's own name, area and intro into the Deepwater profile once, then stop reading them.
+alter table amber_profiles alter column display_name drop not null;
+alter table amber_profiles alter column area drop not null;
+alter table amber_profiles alter column age drop not null;
+insert into person_profiles(account_id) select a.account_id from amber_profiles a
+  left join person_profiles p on p.account_id=a.account_id where a.display_name is not null and p.account_id is null;
+update person_profiles set
+  public_name=coalesce(public_name, (select a.display_name from amber_profiles a where a.account_id=person_profiles.account_id)),
+  city=coalesce((select a.area from amber_profiles a where a.account_id=person_profiles.account_id), city),
+  bio=coalesce(bio, (select a.about from amber_profiles a where a.account_id=person_profiles.account_id))
+  where account_id in (select a.account_id from amber_profiles a where a.display_name is not null);
+update amber_profiles set display_name=null, area=null, about=null where display_name is not null;
 -- Accounts a reviewer removed from Amber after a report. They cannot create an Amber profile again.
 create table if not exists amber_removed (
   account_id varchar(36) primary key,
@@ -311,4 +373,96 @@ create table if not exists assistant_consents (
   account_id varchar(36) primary key,
   shared_with varchar(60) not null,
   granted_at timestamp with time zone not null default current_timestamp
+);
+-- AI workspace (owner only): tasks the owner's AI roles propose and work on, and an append-only activity log.
+-- Status: PROPOSED -> APPROVED -> IN_PROGRESS -> IN_REVIEW -> DONE; PROPOSED -> REJECTED; IN_REVIEW -> IN_PROGRESS.
+-- approved_hash binds the owner's approval to the exact task text; an edit after approval needs a new approval.
+create table if not exists workspace_tasks (
+  id varchar(36) primary key,
+  title varchar(120) not null,
+  product varchar(20) not null,
+  role_id varchar(40) not null,
+  objective varchar(2000) not null,
+  acceptance_criteria varchar(8000) not null,
+  status varchar(12) not null,
+  proposed_by varchar(60) not null,
+  approved_hash varchar(64),
+  approved_at timestamp with time zone,
+  evidence varchar(4000),
+  version int not null default 0,
+  created_at timestamp with time zone not null default current_timestamp,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists workspace_tasks_status on workspace_tasks(status, updated_at);
+create table if not exists workspace_events (
+  id varchar(36) primary key,
+  task_id varchar(36) not null references workspace_tasks(id),
+  actor varchar(60) not null,
+  action varchar(20) not null,
+  detail varchar(4000),
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists workspace_events_task on workspace_events(task_id, created_at);
+
+-- The owner's conversations with each AI role in the voice room, so a talk can be continued later.
+create table if not exists workspace_talk (
+  id varchar(36) primary key,
+  account_id varchar(64) not null,
+  role_id varchar(40) not null,
+  speaker varchar(10) not null,
+  text varchar(8000) not null,
+  tools varchar(500),
+  created_at timestamp with time zone not null
+);
+create index if not exists workspace_talk_role on workspace_talk(account_id, role_id, created_at);
+
+-- Handwritten writing practice: the learner hands in photos of a page written by hand; the AI checks it like a
+-- teacher (word count, marked mistakes, missing task points, comment), then the teacher verifies before the learner
+-- sees the result. status: WAITING_FOR_TEACHER (AI checked or AI unavailable) or VERIFIED.
+create table if not exists writing_submissions (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  task_id varchar(60) not null,
+  status varchar(24) not null,
+  ai_check varchar(20000),
+  ai_note varchar(500),
+  final_check varchar(20000),
+  verified_by varchar(36),
+  verified_at timestamp with time zone,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists writing_submissions_account on writing_submissions(account_id, created_at);
+create index if not exists writing_submissions_status on writing_submissions(status, created_at);
+create table if not exists writing_pages (
+  submission_id varchar(36) not null references writing_submissions(id),
+  account_id varchar(36) not null references accounts(id),
+  position integer not null,
+  bytes bytea not null,
+  primary key (submission_id, position)
+);
+-- Amber "New in town": the city a person is moving to (or just moved to) and the month, both optional.
+alter table amber_profiles add column if not exists moving_to varchar(80);
+alter table amber_profiles add column if not exists moving_month varchar(7);
+-- Amber safe meeting: a plan to meet in a public place, proposed in a conversation and accepted by the other person.
+-- Status: PROPOSED, ACCEPTED, DECLINED, CANCELLED. Removed with the conversation's people (leave Amber, delete account).
+create table if not exists amber_meetings (
+  id varchar(36) primary key,
+  invitation_id varchar(36) not null references amber_invitations(id),
+  proposed_by varchar(36) not null,
+  place varchar(120) not null,
+  starts_at timestamp with time zone not null,
+  status varchar(12) not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists amber_meetings_invitation on amber_meetings(invitation_id, created_at);
+-- A private link a person gives one trusted contact: it shows the plan and whether they checked in safe.
+-- The token is the only key; it stops working 48 hours after the meeting starts.
+create table if not exists amber_safety_links (
+  token varchar(64) primary key,
+  meeting_id varchar(36) not null references amber_meetings(id),
+  account_id varchar(36) not null,
+  check_in_by timestamp with time zone not null,
+  checked_in_at timestamp with time zone,
+  created_at timestamp with time zone not null default current_timestamp,
+  unique(meeting_id, account_id)
 );

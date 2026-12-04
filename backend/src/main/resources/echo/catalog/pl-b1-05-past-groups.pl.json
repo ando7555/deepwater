@@ -1,0 +1,77 @@
+{
+  "id": "pl-b1-05-past-groups",
+  "languageCode": "pl",
+  "title": "Byli czy były? The past for groups",
+  "level": "B1 · gramatyka",
+  "topic": "Past tense and gender",
+  "objective": "Choose byli or były, and agree the past with the subject.",
+  "explanation": "In the plural, the past has two forms. -li: groups of men or mixed groups (studenci byli, moi rodzice pojechali). -ły: everything else, women, children, animals, things (studentki były, dzieci bawiły się, samochody stały). The same choice exists for adjectives and pronouns: ci mili panowie / te miłe panie.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.past-masculine-personal",
+  "sortOrder": 24,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“My parents went to the seaside.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: rodzice includes a man → -li.",
+      "feedbackIncorrect": "A mixed pair: moi rodzice pojechali.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Moi rodzice pojechali nad morze."
+        },
+        {
+          "key": "B",
+          "text": "Moje rodzice pojechały nad morze."
+        },
+        {
+          "key": "C",
+          "text": "Moi rodzice pojechały nad morze."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Dzieci ___ (bawić się) w parku.” (past)",
+      "expectedAnswer": "bawiły się",
+      "feedbackCorrect": "Correct: dzieci → -ły.",
+      "feedbackIncorrect": "Children are not a group of men: bawiły się.",
+      "acceptedAnswers": [
+        "bawiły sie"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Koleżanki ___ (być) na koncercie.” (past)",
+      "expectedAnswer": "były",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Women only: były."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Those nice men”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Men: ci mili panowie.",
+      "options": [
+        {
+          "key": "A",
+          "text": "ci mili panowie"
+        },
+        {
+          "key": "B",
+          "text": "te miłe panowie"
+        },
+        {
+          "key": "C",
+          "text": "ci miłe panowie"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about a party: what the guests, the children and the women did."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "da-b2-04-connectors",
+  "languageCode": "da",
+  "title": "Moreover, however, on the other hand: link your arguments",
+  "level": "B2 · argumentation",
+  "topic": "Linking arguments",
+  "objective": "Build a short argument with clear links between the points.",
+  "explanation": "Linking words make a text easier to follow. Adding: desuden, derudover, også. Contrast: derimod, dog, alligevel, til gengæld (on the other hand, as compensation). Cause and result: fordi, da, derfor, så. Most of these are adverbs, so when they start the sentence the verb comes next: “Derfor mener jeg …”, “Desuden koster det mindre.” Fordi and da start a subordinate clause, so ikke goes before the verb: “fordi det ikke er dyrt.”",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.writing.connectors-b2",
+  "sortOrder": 53,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence is right?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: desuden first, then the verb.",
+      "feedbackIncorrect": "When desuden starts the sentence, the verb comes next: “Desuden er det …”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Desuden er det billigere."
+        },
+        {
+          "key": "B",
+          "text": "Desuden det er billigere."
+        },
+        {
+          "key": "C",
+          "text": "Desuden billigere det er."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“The flat is small. ___, it is very central.” (on the other hand)",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: til gengæld = on the other hand.",
+      "feedbackIncorrect": "For a balancing advantage, use “til gengæld”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Til gengæld"
+        },
+        {
+          "key": "B",
+          "text": "Derfor"
+        },
+        {
+          "key": "C",
+          "text": "Desuden"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg tager cyklen, ___ det er hurtigere.” (because)",
+      "expectedAnswer": "fordi",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Because = fordi.",
+      "acceptedAnswers": [
+        "da"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Det regnede. ___ blev vi hjemme.” (therefore)",
+      "expectedAnswer": "Derfor",
+      "feedbackCorrect": "Correct: derfor, then the verb.",
+      "feedbackIncorrect": "Therefore = derfor.",
+      "acceptedAnswers": [
+        "derfor"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short paragraph (60–80 words) for or against working from home. Use desuden, til gengæld and derfor."
+    }
+  ]
+}

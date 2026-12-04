@@ -1,0 +1,60 @@
+{
+  "id": "pl-b1-04-present",
+  "languageCode": "pl",
+  "title": "Piszę, mówię, czytam, rozumiem: four conjugations",
+  "level": "B1 · gramatyka",
+  "topic": "Present tense conjugations",
+  "objective": "Form the present tense of new verbs from the ja and ty forms.",
+  "explanation": "Learn each new verb with its ja and ty forms; the rest follows. I: -ę, -esz (pisać → piszę, piszesz; jechać → jadę, jedziesz). II: -ę, -isz/-ysz (mówić → mówię, mówisz; leżeć → leżę, leżysz). III: -am, -asz (czytać → czytam, czytasz). IV: -em, -esz (rozumieć → rozumiem, rozumiesz; wiedzieć → wiem, wiesz; jeść → jem, jesz).",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.conjugations",
+  "sortOrder": 23,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "ja + pisać",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: conjugation I.",
+      "feedbackIncorrect": "Pisać is in group I: piszę, piszesz.",
+      "options": [
+        {
+          "key": "A",
+          "text": "piszę"
+        },
+        {
+          "key": "B",
+          "text": "pisam"
+        },
+        {
+          "key": "C",
+          "text": "pisem"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "ty + mówić",
+      "expectedAnswer": "mówisz",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Group II: mówię, mówisz."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "ja + rozumieć",
+      "expectedAnswer": "rozumiem",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Group IV: rozumiem, rozumiesz."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "my + czytać",
+      "expectedAnswer": "czytamy",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Group III: czytamy."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short message to a colleague about your working day, with at least six verbs in the present."
+    }
+  ]
+}

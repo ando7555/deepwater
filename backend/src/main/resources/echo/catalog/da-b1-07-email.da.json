@@ -1,0 +1,77 @@
+{
+  "id": "da-b1-07-email",
+  "languageCode": "da",
+  "title": "Write a clear email",
+  "level": "B1 · writing",
+  "topic": "Writing an email",
+  "objective": "Write a short, polite email with a clear reason and request.",
+  "explanation": "A Danish email is short and direct. Start: “Kære Mette” (warm/formal) or “Hej Mette” (everyday). Say why you write: “Jeg skriver, fordi …” or “Jeg skriver angående …” (regarding). Ask clearly: “Vil du sende mig …?” “Kan vi aftale et møde?” End: “På forhånd tak” (thanks in advance) and “Venlig hilsen” or “Med venlig hilsen” + your name. One topic per paragraph, and no long excuses.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.writing.email",
+  "sortOrder": 36,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which ending fits a formal email?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: Med venlig hilsen is safe in any formal email.",
+      "feedbackIncorrect": "For formal emails, end with “Med venlig hilsen”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Med venlig hilsen, Ali"
+        },
+        {
+          "key": "B",
+          "text": "Kys og kram, Ali"
+        },
+        {
+          "key": "C",
+          "text": "Ses, Ali"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg skriver ___ min husleje.” (regarding)",
+      "expectedAnswer": "angående",
+      "feedbackCorrect": "Correct: angående = regarding.",
+      "feedbackIncorrect": "Regarding is “angående”.",
+      "acceptedAnswers": [
+        "om"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “På ___ tak.” (thanks in advance)",
+      "expectedAnswer": "forhånd",
+      "feedbackCorrect": "Correct: “På forhånd tak.”",
+      "feedbackIncorrect": "Thanks in advance is “På forhånd tak”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Best first line after “Kære Mette,”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: clear reason first.",
+      "feedbackIncorrect": "Danish emails go straight to the reason: “Jeg skriver, fordi …”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg skriver, fordi min opvaskemaskine ikke virker."
+        },
+        {
+          "key": "B",
+          "text": "Undskyld, undskyld, jeg er meget ked af at forstyrre dig igen."
+        },
+        {
+          "key": "C",
+          "text": "Opvaskemaskine."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write an email to your landlord: the heating does not work, since when, and ask when someone can come. 60 to 100 words."
+    }
+  ]
+}

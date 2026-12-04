@@ -29,9 +29,14 @@ public class AmberModeration {
     }
 
     public List<ReportView> openReports() {
-        return db.query("select r.id, r.reported_id, r.reason, r.note, r.created_at, p.display_name, p.about, p.area, p.interests, " +
+        // Name, area and intro live on the shared Deepwater profile; they are shown only while the person is in Amber.
+        return db.query("select r.id, r.reported_id, r.reason, r.note, r.created_at, a.interests, " +
+                        "case when a.account_id is null then null else pp.public_name end as display_name, " +
+                        "case when a.account_id is null then null else pp.city end as area, " +
+                        "case when a.account_id is null then null else pp.bio end as about, " +
                         "(select count(*) from amber_reports o where o.reported_id=r.reported_id) as times_reported " +
-                        "from amber_reports r left join amber_profiles p on p.account_id=r.reported_id " +
+                        "from amber_reports r left join amber_profiles a on a.account_id=r.reported_id " +
+                        "left join person_profiles pp on pp.account_id=r.reported_id " +
                         "where r.status='OPEN' order by r.created_at",
                 (rs, row) -> new ReportView(rs.getString("id"), rs.getString("reason"), rs.getString("note"),
                         instant(rs.getTimestamp("created_at")), rs.getInt("times_reported"),

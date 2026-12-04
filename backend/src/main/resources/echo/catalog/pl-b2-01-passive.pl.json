@@ -1,0 +1,74 @@
+{
+  "id": "pl-b2-01-passive",
+  "languageCode": "pl",
+  "title": "Został zbudowany: the passive",
+  "level": "B2 · styl",
+  "topic": "Passive voice",
+  "objective": "Use the passive to talk about what was done, not who did it.",
+  "explanation": "Finished action: zostać + passive participle: “Most został zbudowany w 1920 roku.” “Decyzja została podjęta.” Ongoing or a state: być + participle: “Dom jest budowany.” (is being built) “Sklep jest zamknięty.” The doer comes with przez: “Książka została napisana przez znaną autorkę.” The participle agrees: został zbudowany, została zbudowana, zostało zbudowane, zostały zbudowane.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.passive",
+  "sortOrder": 40,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“The decision was made.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: feminine agreement.",
+      "feedbackIncorrect": "Decyzja is feminine: została podjęta.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Decyzja została podjęta."
+        },
+        {
+          "key": "B",
+          "text": "Decyzja został podjęty."
+        },
+        {
+          "key": "C",
+          "text": "Decyzja jest podjąć."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Most ___ zbudowany w 1920 roku.” (was)",
+      "expectedAnswer": "został",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Masculine: został zbudowany."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Książka została napisana ___ znaną autorkę.” (by)",
+      "expectedAnswer": "przez",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "The doer: przez + accusative."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“The house is being built.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: ongoing → być.",
+      "feedbackIncorrect": "Ongoing: jest budowany.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dom jest budowany."
+        },
+        {
+          "key": "B",
+          "text": "Dom został zbudowany."
+        },
+        {
+          "key": "C",
+          "text": "Dom buduje."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences in the passive about your town: what was built, renovated or opened."
+    }
+  ]
+}

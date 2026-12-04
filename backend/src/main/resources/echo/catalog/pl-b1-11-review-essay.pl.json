@@ -1,0 +1,74 @@
+{
+  "id": "pl-b1-11-review-essay",
+  "languageCode": "pl",
+  "title": "Recenzja i esej: wstęp, rozwinięcie, zakończenie",
+  "level": "B1 · pisanie",
+  "topic": "Review and essay",
+  "objective": "Plan a review or an essay with a clear structure and linking words.",
+  "explanation": "Both have three parts. Wstęp: the topic and your view (“Moim zdaniem …”, “Uważam, że …”). Rozwinięcie: at least two arguments, each with an example (“Po pierwsze …”, “Po drugie …”, “Na przykład …”, “Dzięki temu …”). Zakończenie: sum up (“Podsumowując, …”, “Dlatego uważam, że …”). A review adds facts: “Film opowiada o …”, “Reżyserem jest …”, “Polecam ten film wszystkim, którzy …”. Do not tell the ending of the film.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.writing.review-essay",
+  "sortOrder": 30,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which phrase starts the conclusion?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Conclusion: Podsumowując.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Podsumowując,"
+        },
+        {
+          "key": "B",
+          "text": "Po pierwsze,"
+        },
+        {
+          "key": "C",
+          "text": "Na przykład,"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Po pierwsze, … Po ___, …”",
+      "expectedAnswer": "drugie",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Po pierwsze … po drugie."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Film ___ o miłości dwojga ludzi.” (tells)",
+      "expectedAnswer": "opowiada",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Film opowiada o … = the film is about."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Where does your opinion go first?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Say your view in the introduction, repeat it at the end.",
+      "options": [
+        {
+          "key": "A",
+          "text": "in the introduction (wstęp)"
+        },
+        {
+          "key": "B",
+          "text": "only at the end"
+        },
+        {
+          "key": "C",
+          "text": "nowhere"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Plan an essay “Czy warto uczyć się języków obcych?”: write the introduction sentence, two arguments with examples and a conclusion sentence."
+    }
+  ]
+}

@@ -4,6 +4,18 @@ This guide is for the product owner acting as Echo's teacher and content approve
 
 A fresh local database imports the existing Danish starter package from `backend/src/main/resources/echo/catalog/v2-time-first.da.json` into SQL as a **draft**. If you already had this starter lesson in your local database, the additive schema update leaves it in `DRAFT`. Review it in the teacher queue and publish it yourself before using it as a learner. No German lesson is included.
 
+## The course in levels (simple way, since 2026-11-30)
+
+The Danish course runs A1 Foundations → A2 Everyday Denmark → B1 Work and society → PD3 Exam readiness, and ends in the PD3 practice tests. Lesson files live in `backend/src/main/resources/echo/catalog/`; the first word of each lesson's `level` (A1, A2, B1, PD3 …) decides its level. New files are imported as drafts when the backend starts.
+
+Signed in as the teacher account (`DEEPWATER_TEACHER_EMAIL`), open the account menu → **Your course** (or **Open your course** on Echo's Today page):
+
+1. **Read** any lesson: explanation, every question and its correct answer, and the source.
+2. **Publish level**: every draft in that level goes live at once. **Publish just this lesson** and **Take this lesson down** work per lesson; learners keep their progress.
+3. **Add lessons**: drop a `.json` lesson file (one lesson, a list, or `{"lessons": [...]}`, same shape as below). It is checked first; if anything is missing, nothing is saved and you see every problem in plain words. `skillKey` and `sourceReference` are optional in uploaded files. **Download a sample lesson file** gives a starting point.
+
+The older form-based workspace below was removed from the app on 2026-11-17; the API behind it still works.
+
 ## Enable your teacher account
 
 In PowerShell, set the teacher email before starting the backend:

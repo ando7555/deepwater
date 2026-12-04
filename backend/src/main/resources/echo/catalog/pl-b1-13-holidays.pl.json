@@ -1,0 +1,77 @@
+{
+  "id": "pl-b1-13-holidays",
+  "languageCode": "pl",
+  "title": "Święta i zwyczaje: when is it?",
+  "level": "B1 · kultura",
+  "topic": "Holidays and customs",
+  "objective": "Name Polish holidays, their dates and customs.",
+  "explanation": "Nowy Rok (1 stycznia), Trzech Króli (6 stycznia), walentynki (14 lutego), Dzień Kobiet (8 marca), prima aprilis (1 kwietnia), Wielkanoc (spring, the date changes), Święto Pracy (1 maja), Święto Konstytucji 3 Maja (3 maja), Boże Ciało (late spring), Wszystkich Świętych (1 listopada), Święto Niepodległości (11 listopada), andrzejki (29 listopada, evening), Wigilia (24 grudnia), Boże Narodzenie (25–26 grudnia), sylwester (31 grudnia). Customs: tłusty czwartek (pączki), opłatek at Wigilia, lighting candles on graves on 1 November. Say “w Wigilię”, “na Boże Narodzenie”, “w święta”.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.culture.holidays",
+  "sortOrder": 32,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "When is Święto Niepodległości?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Independence Day: 11 listopada.",
+      "options": [
+        {
+          "key": "A",
+          "text": "11 listopada"
+        },
+        {
+          "key": "B",
+          "text": "3 maja"
+        },
+        {
+          "key": "C",
+          "text": "1 listopada"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "24 grudnia is called ___.",
+      "expectedAnswer": "Wigilia",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "24 December: Wigilia.",
+      "acceptedAnswers": [
+        "wigilia"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "On tłusty czwartek people eat …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Tłusty czwartek: pączki.",
+      "options": [
+        {
+          "key": "A",
+          "text": "pączki"
+        },
+        {
+          "key": "B",
+          "text": "pierogi"
+        },
+        {
+          "key": "C",
+          "text": "opłatek"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Co robisz ___ Boże Narodzenie?”",
+      "expectedAnswer": "na",
+      "feedbackCorrect": "Correct: na Boże Narodzenie.",
+      "feedbackIncorrect": "With Boże Narodzenie: na."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe a holiday from your country for a Polish friend: when it is and what people do."
+    }
+  ]
+}

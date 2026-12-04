@@ -1,0 +1,77 @@
+{
+  "id": "da-a2-03-modals",
+  "languageCode": "da",
+  "title": "Can, must, want: kan, skal, vil, må, bør",
+  "level": "A2 · everyday needs",
+  "topic": "Can, must, want",
+  "objective": "Say what you can, must, want to and should do.",
+  "explanation": "These small verbs carry a second verb in the infinitive, without “at”: “Jeg kan tale engelsk.” kan = can, skal = have to / am going to, vil = want to (“vil gerne” = would like to), må = may, and må ikke = must not, bør = should. The modal is the verb in second place, so the other verb goes later: “I morgen skal jeg arbejde.” Never put “at” after them: not “Jeg kan at tale”.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.verb.modals",
+  "sortOrder": 22,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence is correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: kan + infinitive, no “at”.",
+      "feedbackIncorrect": "After kan, use the plain infinitive without at: “kan tale”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg kan tale lidt dansk."
+        },
+        {
+          "key": "B",
+          "text": "Jeg kan at tale lidt dansk."
+        },
+        {
+          "key": "C",
+          "text": "Jeg kan taler lidt dansk."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "A sign says you are not allowed to smoke. Which fits?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: “må ikke” = must not, not allowed.",
+      "feedbackIncorrect": "Not allowed is “må ikke”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Du må ikke ryge her."
+        },
+        {
+          "key": "B",
+          "text": "Du skal ikke ryge her."
+        },
+        {
+          "key": "C",
+          "text": "Du vil ikke ryge her."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg ___ gerne have en kop kaffe.” (I would like …)",
+      "expectedAnswer": "vil",
+      "feedbackCorrect": "Correct: “vil gerne” = would like.",
+      "feedbackIncorrect": "Would like is “vil gerne”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Du ___ gå til lægen.” (You should …)",
+      "expectedAnswer": "bør",
+      "feedbackCorrect": "Correct: bør = should.",
+      "feedbackIncorrect": "Should is “bør”.",
+      "acceptedAnswers": [
+        "burde"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about next week: something you must do, something you want to do and something you can do."
+    }
+  ]
+}

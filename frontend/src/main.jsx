@@ -9,36 +9,53 @@ import CoursePath from './CoursePath.jsx';
 import CalmProgress from './CalmProgress.jsx';
 import DailyReview from './DailyReview.jsx';
 import ProfilePage from './ProfilePage.jsx';
+import SafetyCheck from './amber/SafetyCheck.jsx';
 import Harbor from './Harbor.jsx';
 import AskDeepwater, { openAskDeepwater } from './AskDeepwater.jsx';
-import PolishExam from './PolishExam.jsx';
+import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
 import AmberReports from './amber/AmberReports.jsx';
+import Workspace from './workspace/Workspace.jsx';
+import CourseManager from './course/CourseManager.jsx';
+import WritingPractice from './writing/WritingPractice.jsx';
+import { restClient } from './app/http.js';
 import Auth from './Auth.jsx';
 import AppHeader from './AppHeader.jsx';
 import DeleteAccount from './DeleteAccount.jsx';
-import { BRANDS, useBrand } from './brand.jsx';
-import TeacherWorkspace from './teacher/TeacherWorkspace.jsx';
+import { BRAND } from './brand.jsx';
 import { ErrorBoundary, ErrorState, Loading, Notice, Segmented, Tabs, useDraft } from './ui/index.jsx';
 import { BAND_LABELS } from './constants.js';
-import { ECHO_LANGUAGES, PRODUCT_IDS, languageName, productName } from './app/config.js';
+import { ECHO_LANGUAGES, EXAM_IDS, PRODUCT_IDS, languageName, languageOfExam, productName } from './app/config.js';
 import { SESSION_EXPIRED, gql, request } from './app/http.js';
 import { KEYS, read, readChoice, session, write } from './app/storage.js';
-import { applyTheme, readTheme } from './app/theme.jsx';
 import { formatDate } from './api.js';
 import { CARD_FIELDS, ECHO_HOME_FIELDS } from './echoQueries.js';
 import './style.css';
 
-/** True when the learner last chose Polish in Echo (or used the old separate Polish B1 tab). */
-function readPolishMode() {
-  return read(KEYS.echoLanguage) === 'pl' || read(KEYS.product) === 'polish';
+/**
+ * The exam practice the learner last had open in Echo ('polish-b1' or 'danish-pd3'), or null for the course.
+ * 'pl' and the old separate Polish tab are how earlier versions remembered Polish.
+ */
+function readExamMode() {
+  const saved = read(KEYS.echoLanguage);
+  if (saved === 'pl' || read(KEYS.product) === 'polish') return 'polish-b1';
+  return EXAM_IDS.includes(saved) ? saved : null;
 }
 
 function EchoLanguageBar({ value, onChange }) {
   return <div className="echo-languages">
     <span className="eyebrow">Language</span>
     <Segmented label="Echo languages" value={value} onChange={onChange}
-      options={ECHO_LANGUAGES.map(option => ({ id: option.code, label: <>{option.name}{option.hint && <small>{option.hint}</small>}</> }))} />
+      options={ECHO_LANGUAGES.map(option => ({ id: option.code, label: <><img className="flag" src={`/flags/${option.code}.svg`} alt="" width="22" height="16" />{option.name}{option.hint && <small>{option.hint}</small>}</> }))} />
+  </div>;
+}
+
+/** Under a language that has both a course and exam practice (Danish, German): which of the two is open. */
+function EchoModeSwitch({ language, examOpen, onChange }) {
+  return <div className="echo-languages echo-modes">
+    <span className="eyebrow">{language.name}</span>
+    <Segmented label={`${language.name}: course or exam practice`} value={examOpen ? 'exam' : 'course'} onChange={onChange}
+      options={[{ id: 'course', label: 'Course' }, { id: 'exam', label: language.exam.label }]} />
   </div>;
 }
 
@@ -51,6 +68,8 @@ const HOME_QUERY = `query EchoHome { echoHome { ${ECHO_HOME_FIELDS} } }`;
 const ROUTE_COPY = 'We’ll begin with the experience level you chose and adjust as you practise.';
 
 function App() {
+  // A trusted friend's Amber safety link (?safe=<token>) opens its own page, with no sign-in.
+  const [safeToken] = useState(() => new URLSearchParams(window.location.search).get('safe'));
   const [user, setUser] = useState(() => (session.token() ? session.user() : null));
   const [home, setHome] = useState(null);
   const [goal, setGoal, clearGoal] = useDraft('echo-goal', '');
@@ -65,7 +84,6 @@ function App() {
   const [signedOutMessage, setSignedOutMessage] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [teacherLessons, setTeacherLessons] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState('');
   const [audioFilter, setAudioFilter] = useState('ALL');
   const [bandFilter, setBandFilter] = useState('ALL');
@@ -76,9 +94,14 @@ function App() {
   const [audioResults, setAudioResults] = useState({});
   const [tab, setTab] = useState('today');
   const [product, setProduct] = useState(readProduct);
-  const [polishMode, setPolishMode] = useState(readPolishMode);
-  useEffect(() => { write(KEYS.echoLanguage, polishMode ? 'pl' : 'course'); }, [polishMode]);
-  const [brand] = useBrand();
+  // The owner's AI workspace opens from the account menu; the entry exists only for the owner account.
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  // The course owner (the configured teacher account) reads and publishes course levels on one screen.
+  const [courseOwner, setCourseOwner] = useState(false);
+  const [courseOpen, setCourseOpen] = useState(false);
+  const [examId, setExamId] = useState(readExamMode);
+  useEffect(() => { write(KEYS.echoLanguage, examId || 'course'); }, [examId]);
   useEffect(() => { write(KEYS.product, product); }, [product]);
   const [cards, setCards] = useState([]);
   const [warmUp, setWarmUp] = useState(false);
@@ -98,8 +121,14 @@ function App() {
 
   /** Switching product starts clean: a banner from Echo does not follow you into Harbor. */
   function chooseProduct(next) {
-    setError(''); setNotice(''); setProduct(next);
+    setError(''); setNotice(''); setWorkspaceOpen(false); setCourseOpen(false); setProduct(next);
   }
+
+  useEffect(() => {
+    if (!user) { setIsOwner(false); setWorkspaceOpen(false); setCourseOwner(false); setCourseOpen(false); return; }
+    restClient('/api/v1/workspace')('/access').then(access => setIsOwner(Boolean(access?.owner))).catch(() => setIsOwner(false));
+    gql('query { echoCourseOwner }').then(data => setCourseOwner(Boolean(data?.echoCourseOwner))).catch(() => setCourseOwner(false));
+  }, [user]);
 
   // The confirmation email links here with ?verify_email=<token>.
   useEffect(() => {
@@ -209,37 +238,23 @@ function App() {
     finally { setBusy(false); }
   }
 
-  async function loadTeacherLessons() {
-    const data = await gql(`query { teacherLessons { id languageCode title level topic objective explanation sourceReference skillKey reviewStatus version revisionOf exercises { position taskType prompt expectedAnswer acceptedAnswers feedbackCorrect feedbackIncorrect options { key text } } audio { mediaType sourceTitle creator sourceUrl playbackUrl editorialBand topicTags speechRate vocabularyDensity idiomDensity pronunciationLoad topicFamiliarity beforeListeningPrompt gistPrompt focusPrompt transcriptAllowed transcriptText rightsBasis linkAllowed playbackAllowed rightsReference rightsExpiresAt } } }`);
-    setTeacherLessons(data.teacherLessons);
-  }
-
-  async function publishDraft(id) {
-    setError(''); setNotice('');
-    try {
-      const data = await gql(`mutation($id: ID!) { publishEchoLesson(lessonId: $id) { title reviewStatus } }`, { id });
-      setNotice(`You approved and published “${data.publishEchoLesson.title}”.`);
-      await loadTeacherLessons(); await loadHome();
-    } catch (publishError) { setError(publishError.message); }
-  }
-
-  async function unpublishLesson(item) {
-    if (!window.confirm('Learners will stop seeing this lesson immediately. Their progress is kept.')) return;
-    setError(''); setNotice('');
-    try {
-      const data = await gql(`mutation($id: ID!) { unpublishEchoLesson(lessonId: $id) { title reviewStatus } }`, { id: item.id });
-      setNotice(`“${data.unpublishEchoLesson.title}” is unpublished. Learners no longer see it.`);
-      await loadTeacherLessons(); await loadHome();
-    } catch (unpublishError) { setError(unpublishError.message); }
-  }
-
   /** The Echo language bar: Polish opens the B1 exam practice; Danish and German open the course. */
   function pickEchoLanguage(code) {
     setError(''); setNotice('');
-    if (code === 'pl') { setPolishMode(true); setReviewing(false); setWarmUp(false); return; }
-    setPolishMode(false);
+    const language = ECHO_LANGUAGES.find(option => option.code === code);
+    if (!language?.course) { setExamId(language?.exam?.id ?? null); setReviewing(false); setWarmUp(false); return; }
+    setExamId(null);
     if (home?.onboarded && home.profile.languageCode !== code) chooseLanguage(code);
     else if (!home?.onboarded) setLanguageCode(code);
+  }
+
+  /** Course or exam practice, for a language that has both (Danish, German). */
+  function pickEchoMode(mode) {
+    setError(''); setNotice(''); setReviewing(false); setWarmUp(false);
+    if (mode === 'exam') { setExamId(echoLanguage.exam.id); return; }
+    setExamId(null);
+    if (home?.onboarded && home.profile.languageCode !== echoLanguage.code) chooseLanguage(echoLanguage.code);
+    else if (!home?.onboarded) setLanguageCode(echoLanguage.code);
   }
 
   async function chooseLanguage(code) {
@@ -286,6 +301,7 @@ function App() {
     finally { setBusy(false); }
   }
 
+  if (safeToken) return <SafetyCheck token={safeToken} />;
   if (!user) return <Auth onLogin={login} message={signedOutMessage || verifyMessage} onChooseProduct={setProduct} />;
 
   function renderExercise(exercise, step, heading) {
@@ -310,23 +326,39 @@ function App() {
     return a.position - b.position;
   }) : [];
 
+  // The language the bar shows: the open exam's language, otherwise the course language.
+  const courseCode = home?.onboarded ? home.profile.languageCode : languageCode;
+  const echoLanguage = languageOfExam(examId) || ECHO_LANGUAGES.find(option => option.code === courseCode) || ECHO_LANGUAGES[0];
+
+  // The one Deepwater profile (shared by Echo, Harbor and Amber) opens from the account menu or from Amber.
+  const openCourse = () => { setWorkspaceOpen(false); setProduct('echo'); setExamId(null); setTab('today'); setCourseOpen(true); };
+  const openProfile = () => { setCourseOpen(false); chooseProduct('echo'); setExamId(null); setReviewing(false); setWarmUp(false); setTab('profile'); };
+
   return <main className="app-shell">
-    <AppHeader product={product} onProduct={chooseProduct} productLabel={productName(product)} user={user}
+    <AppHeader product={product} onProduct={chooseProduct} productLabel={workspaceOpen ? 'AI workspace' : productName(product)} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
-      onProfile={() => { chooseProduct('echo'); setPolishMode(false); setReviewing(false); setWarmUp(false); setTab('profile'); }}
-      accountExtras={<button type="button" className="ask-header" onClick={openAskDeepwater}><span aria-hidden="true">✦</span> Ask AI</button>} />
+      onProfile={openProfile}
+      accountExtras={<>
+        {isOwner && <button type="button" className="ask-header ask-header-workspace" aria-pressed={workspaceOpen} onClick={() => setWorkspaceOpen(true)}><span aria-hidden="true">◆</span> AI workspace</button>}
+        <button type="button" className="ask-header" aria-label="Ask AI" onClick={openAskDeepwater}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
+      onWorkspace={isOwner ? () => { setCourseOpen(false); setWorkspaceOpen(true); } : null} workspaceOpen={workspaceOpen}
+      onCourse={courseOwner ? openCourse : null} courseOpen={courseOpen} />
 
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {notice && <Notice tone="good" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {verifyMessage && <Notice tone="good" onDismiss={() => setVerifyMessage('')}>{verifyMessage}</Notice>}
     {user.emailVerified === 'false' && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
-    <ErrorBoundary name={productName(product)} resetKey={product}>
+    {workspaceOpen && <ErrorBoundary name="AI workspace" resetKey="workspace"><Workspace onClose={() => setWorkspaceOpen(false)} /></ErrorBoundary>}
+    {!workspaceOpen && courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
+    {!workspaceOpen && !courseOpen && <ErrorBoundary name={productName(product)} resetKey={product}>
     {product === 'echo' && <>
     {!home && (homeError ? <ErrorState title="Echo didn’t load" error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
-    {home && tab !== 'profile' && <EchoLanguageBar value={polishMode ? 'pl' : home.onboarded ? home.profile.languageCode : languageCode} onChange={pickEchoLanguage} />}
-    {polishMode && tab !== 'profile' && <PolishExam examinerName={brand === 'nibble' ? 'Nibble' : 'The examiner'} />}
+    {home && tab !== 'profile' && <EchoLanguageBar value={echoLanguage.code} onChange={pickEchoLanguage} />}
+    {home && tab !== 'profile' && echoLanguage.course && echoLanguage.exam && <EchoModeSwitch language={echoLanguage} examOpen={Boolean(examId)}
+      onChange={pickEchoMode} />}
+    {examId && tab !== 'profile' && <ExamPractice key={examId} examId={examId} />}
 
-    {home && !polishMode && !home.onboarded && <section className="onboarding panel">
+    {home && !examId && !home.onboarded && tab !== 'profile' && <section className="onboarding panel">
       <p className="eyebrow">ECHO · YOUR LANGUAGE START</p>
       <h1>Start with what you want to say.</h1>
       <p className="intro">Pick a language above and tell Echo what you want to be able to express. Your self-described experience sets a gentle starting point.</p>
@@ -341,14 +373,14 @@ function App() {
       </form>
     </section>}
 
-    {home?.onboarded && tab === 'profile' && <>
+    {home && tab === 'profile' && <>
       <button type="button" className="link back-link" onClick={() => setTab('today')}>← Back to learning</button>
-      <ProfilePage home={home} cards={cards} onSaved={saved => {
+      <ProfilePage home={home.onboarded ? home : null} cards={cards} onSignedOut={logout} onSaved={saved => {
         const next = { ...user, name: saved.name }; setUser(next); session.saveUser(next);
       }} />
     </>}
 
-    {home?.onboarded && !polishMode && tab !== 'profile' && <>
+    {home?.onboarded && !examId && tab !== 'profile' && <>
       <section className="welcome">
         <div className="welcome-row"><div><p className="eyebrow">ECHO · {languageName(home.profile.languageCode).toUpperCase()} · LEARN THROUGH EXPRESSION</p>
         <h1>Make the pattern yours.</h1>
@@ -360,7 +392,7 @@ function App() {
       </section>
 
       <Tabs label="Echo sections" value={tab} onChange={setTab} items={[
-        { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' },
+        { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' }, { id: 'writing', label: 'Writing' },
         { id: 'cards', label: 'My cards', badge: cards.filter(card => card.due).length || '' }, { id: 'progress', label: 'Progress' },
       ]} />
 
@@ -382,9 +414,15 @@ function App() {
       {tab === 'cards' && <PhraseCards cards={cards} languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)}
         busy={busy} onSave={saveCard} onSaveMany={saveCards} onReview={reviewCard} onDelete={deleteCard} />}
 
+      {tab === 'writing' && <WritingPractice languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)} />}
+
       {tab === 'progress' && <CalmProgress home={home} cards={cards} />}
 
-      {tab === 'today' && <CoursePath lessons={home.lessons} currentId={lesson?.id} onOpen={id => {
+      {tab === 'today' && courseOwner && <div className="owner-course-note"><span><b>You own this course.</b> Read and publish levels, or add a lesson file.</span><button type="button" className="ui-button-quiet" onClick={openCourse}>Open your course</button></div>}
+
+      {tab === 'today' && <CoursePath lessons={home.lessons} currentId={lesson?.id} languageCode={home.profile.languageCode}
+        examLabel={ECHO_LANGUAGES.find(option => option.code === home.profile.languageCode)?.exam?.label}
+        onExam={ECHO_LANGUAGES.find(option => option.code === home.profile.languageCode)?.exam ? () => { pickEchoMode('exam'); window.scrollTo({ top: 0, behavior: 'smooth' }); } : null} onOpen={id => {
         openLesson(id); requestAnimationFrame(() => document.getElementById('lesson-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       }} />}
 
@@ -441,19 +479,17 @@ function App() {
           <div className="method-note"><b>How Echo adapts</b><p>Your chosen experience level sets a guided start. Correct and missed answers update a simple practice estimate and a 1 / 3 / 7 / 14-day review interval. Your free-writing example is saved without automatic grading.</p></div>
         </aside>
       </div>}
-      {user.role === 'TEACHER' && <TeacherWorkspace lessons={teacherLessons} busy={busy} onPublish={publishDraft} onUnpublish={unpublishLesson}
-        onOpen={async () => { try { await loadTeacherLessons(); } catch (loadError) { setError(loadError.message); } }} />}
     </>}
     </>}
-    {product === 'harbor' && <Harbor />}
-    {product === 'amber' && <Amber />}
-    </ErrorBoundary>
-    {product === 'echo' && home && (tab === 'profile' || (!home.onboarded && !polishMode)) && <DeleteAccount email={user.email} onDeleted={logout} />}
-    {product === 'amber' && user.role === 'TEACHER' && <AmberReports />}
+    {product === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
+    {product === 'amber' && <Amber onOpenProfile={openProfile} />}
+    </ErrorBoundary>}
+    {!workspaceOpen && !courseOpen && product === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
+    {!workspaceOpen && !courseOpen && product === 'amber' && user.role === 'TEACHER' && <AmberReports />}
     <AskDeepwater />
-    <footer>{productName(product)} by {BRANDS[brand].name} · {BRANDS[brand].tagline} · <a href="/privacy.html">Privacy &amp; contact</a></footer>
+    <footer>{productName(product)} by {BRAND.name} · {BRAND.tagline} · <a href="/privacy.html">Privacy &amp; contact</a></footer>
   </main>;
 }
 
-applyTheme(readTheme());
+document.title = `${BRAND.name} · Learn the language, find the job`;
 createRoot(document.getElementById('root')).render(<App />);

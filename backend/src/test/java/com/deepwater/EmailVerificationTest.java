@@ -30,27 +30,44 @@ import tools.jackson.databind.ObjectMapper;
 @TestPropertySource(properties = "deepwater.frontend.base-url=https://app.example.test/")
 class EmailVerificationTest {
     private static final String PASSWORD = "a-long-password-1";
-    @Autowired MockMvc mvc;
-    @Autowired PlatformService platform;
-    @Autowired JdbcTemplate db;
-    @MockitoBean VerificationMailer mailer;
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    PlatformService platform;
+
+    @Autowired
+    JdbcTemplate db;
+
+    @MockitoBean
+    VerificationMailer mailer;
+
     private final ObjectMapper json = new ObjectMapper();
 
     @Test
     void signUpEmailsASingleUseLinkThatConfirmsTheAddress() throws Exception {
         String email = "verify-" + UUID.randomUUID() + "@example.test";
-        String body = register(email).andExpect(status().isOk())
-                .andExpect(jsonPath("$.emailVerified").value("false")).andReturn().getResponse().getContentAsString();
+        String body = register(email)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailVerified").value("false"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         String accountId = json.readTree(body).get("accountId").asText();
 
         String token = sentToken(email);
-        assertThat(db.queryForObject("select token_hash from email_verification_tokens where account_id=?", String.class, accountId))
+        assertThat(db.queryForObject(
+                        "select token_hash from email_verification_tokens where account_id=?", String.class, accountId))
                 .doesNotContain(token);
 
-        verifyEmail(token).andExpect(status().isOk()).andExpect(jsonPath("$.emailVerified").value(true));
-        assertThat(db.queryForObject("select email_verified from accounts where id=?", Boolean.class, accountId)).isTrue();
+        verifyEmail(token)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailVerified").value(true));
+        assertThat(db.queryForObject("select email_verified from accounts where id=?", Boolean.class, accountId))
+                .isTrue();
         verifyEmail(token).andExpect(status().isBadRequest());
-        assertThat(platform.login(email, PASSWORD).get("emailVerified")).isEqualTo("true");
+        assertThat(platform.login(email, PASSWORD).emailVerified()).isEqualTo("true");
     }
 
     @Test
@@ -58,9 +75,13 @@ class EmailVerificationTest {
         String email = "expired-" + UUID.randomUUID() + "@example.test";
         register(email).andExpect(status().isOk());
         String token = sentToken(email);
-        db.update("update email_verification_tokens set expires_at=current_timestamp - interval '1' hour where account_id=(select id from accounts where email=?)", email);
-        verifyEmail(token).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("This confirmation link is invalid or has expired. Request a new one."));
+        db.update(
+                "update email_verification_tokens set expires_at=current_timestamp - interval '1' hour where account_id=(select id from accounts where email=?)",
+                email);
+        verifyEmail(token)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail")
+                        .value("This confirmation link is invalid or has expired. Request a new one."));
         verifyEmail("made-up-token").andExpect(status().isBadRequest());
     }
 
@@ -71,7 +92,9 @@ class EmailVerificationTest {
         String token = json.readTree(body).get("token").asText();
         mvc.perform(post("/api/v1/auth/verify-email/resend").header("Authorization", "Bearer " + token))
                 .andExpect(status().isTooManyRequests());
-        db.update("update email_verification_tokens set created_at=current_timestamp - interval '2' minute where account_id=(select id from accounts where email=?)", email);
+        db.update(
+                "update email_verification_tokens set created_at=current_timestamp - interval '2' minute where account_id=(select id from accounts where email=?)",
+                email);
         clearInvocations(mailer);
         mvc.perform(post("/api/v1/auth/verify-email/resend").header("Authorization", "Bearer " + token))
                 .andExpect(status().isAccepted());
@@ -85,16 +108,18 @@ class EmailVerificationTest {
         register(email);
         verifyEmail(sentToken(email)).andExpect(status().isOk());
         String accountId = platform.loginOrRegisterWithGoogle("sub-" + email, email, "Kept");
-        assertThat(platform.login(email, PASSWORD).get("accountId")).isEqualTo(accountId);
+        assertThat(platform.login(email, PASSWORD).accountId()).isEqualTo(accountId);
     }
 
     private ResultActions register(String email) throws Exception {
-        return mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+        return mvc.perform(post("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Verifier\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"));
     }
 
     private ResultActions verifyEmail(String token) throws Exception {
-        return mvc.perform(post("/api/v1/auth/verify-email").contentType(MediaType.APPLICATION_JSON)
+        return mvc.perform(post("/api/v1/auth/verify-email")
+                .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"token\":\"" + token + "\"}"));
     }
 

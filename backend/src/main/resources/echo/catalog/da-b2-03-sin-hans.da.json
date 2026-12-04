@@ -1,0 +1,74 @@
+{
+  "id": "da-b2-03-sin-hans",
+  "languageCode": "da",
+  "title": "His own or someone else's: sin, sit, sine or hans, hendes",
+  "level": "B2 · nuancer",
+  "topic": "Sin or hans",
+  "objective": "Choose between sin/sit/sine and hans/hendes so the meaning is clear.",
+  "explanation": "When “his/her” refers back to the subject of the same clause, Danish uses sin (en-word), sit (et-word) or sine (plural): “Peter kører i sin bil.” = Peter drives his own car. “Peter kører i hans bil.” = Peter drives another man's car. Sin/sit/sine can never be part of the subject itself: “Hans kone arbejder” (not “Sin kone”). Hendes and deres work the same way: deres is used for the plural, and “sin” is not used with vi/I.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.pronoun.reflexive-possessive",
+  "sortOrder": 52,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Maria visits her own mother.",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: her own → sin (mor is an en-word).",
+      "feedbackIncorrect": "Her own refers to the subject, so use sin: “sin mor”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Maria besøger sin mor."
+        },
+        {
+          "key": "B",
+          "text": "Maria besøger hendes mor."
+        },
+        {
+          "key": "C",
+          "text": "Maria besøger sit mor."
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which is correct?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: sin can never be in the subject.",
+      "feedbackIncorrect": "Sin/sit/sine cannot be part of the subject. Use hans.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hans søster bor i Odense."
+        },
+        {
+          "key": "B",
+          "text": "Sin søster bor i Odense."
+        },
+        {
+          "key": "C",
+          "text": "Sine søster bor i Odense."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jonas har solgt ___ hus.” (his own; hus is an et-word)",
+      "expectedAnswer": "sit",
+      "feedbackCorrect": "Correct: et-word → sit.",
+      "feedbackIncorrect": "Hus is an et-word, so “sit hus”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “De glemte ___ nøgler.” (their)",
+      "expectedAnswer": "deres",
+      "feedbackCorrect": "Correct: plural subject → deres.",
+      "feedbackIncorrect": "With de, use deres."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write two sentences that show the difference: someone uses their own thing (sin/sit/sine), and someone uses another person's (hans/hendes)."
+    }
+  ]
+}

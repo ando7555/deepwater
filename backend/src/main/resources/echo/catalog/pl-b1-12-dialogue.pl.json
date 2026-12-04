@@ -1,0 +1,74 @@
+{
+  "id": "pl-b1-12-dialogue",
+  "languageCode": "pl",
+  "title": "Rozmowa w biurze: ask politely for information",
+  "level": "B1 · mówienie",
+  "topic": "Asking for information",
+  "objective": "Ask for information politely and react in a conversation.",
+  "explanation": "Open: “Dzień dobry, chciałbym / chciałabym zapytać o …” Ask politely with the conditional: “Czy mógłby pan / mogłaby pani mi powiedzieć …?”, “Czy mogłabym prosić o …?” Keep it going: “A ile to kosztuje?”, “Czy to jest w cenie?”, “Rozumiem.” Close: “Dziękuję za informację. Do widzenia.” In the exam you play a role: answer every point the card gives you.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.functional.asking-information",
+  "sortOrder": 31,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "A woman asks politely for a brochure:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: prosić o + accusative.",
+      "feedbackIncorrect": "Prosić o + accusative: o broszurę.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Czy mogłabym prosić o broszurę?"
+        },
+        {
+          "key": "B",
+          "text": "Czy mogłabym prosić broszura?"
+        },
+        {
+          "key": "C",
+          "text": "Daj broszurę."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Chciałbym ___ o ofertę.” (ask)",
+      "expectedAnswer": "zapytać",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Chciałbym zapytać o … = I would like to ask about."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "To a man: “Czy ___ pan mi powiedzieć, gdzie jest dworzec?” (could)",
+      "expectedAnswer": "mógłby",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Could (to a man): mógłby pan."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Polite closing:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Close politely: Dziękuję za informację.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dziękuję za informację. Do widzenia."
+        },
+        {
+          "key": "B",
+          "text": "Dobra, cześć."
+        },
+        {
+          "key": "C",
+          "text": "Nara."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a dialogue (6–8 lines) at a travel agency: ask about a trip, the price and what is included."
+    }
+  ]
+}

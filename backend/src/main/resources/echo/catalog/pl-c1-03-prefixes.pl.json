@@ -1,0 +1,77 @@
+{
+  "id": "pl-c1-03-prefixes",
+  "languageCode": "pl",
+  "title": "Wejść, wyjść, przejść, obejść: prefixes change the meaning",
+  "level": "C1 · precyzja",
+  "topic": "Verbs of motion with prefixes",
+  "objective": "Choose the right prefix for verbs of motion.",
+  "explanation": "iść/chodzić and jechać/jeździć take prefixes: wejść (go in), wyjść (go out), przejść (go across / through), dojść (reach), podejść (come up to), odejść (go away), obejść (go around), zejść (go down), wyjechać (leave by car/train), przyjechać (arrive), objechać (drive around). The preposition often matches: wejść do, wyjść z, przejść przez, dojść do, podejść do, odejść od, zejść z.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.motion-prefixes",
+  "sortOrder": 52,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“He crossed the street.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: prze- = across.",
+      "feedbackIncorrect": "Across: przejść przez.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Przeszedł przez ulicę."
+        },
+        {
+          "key": "B",
+          "text": "Wszedł przez ulicę."
+        },
+        {
+          "key": "C",
+          "text": "Odszedł przez ulicę."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Wyszła ___ domu o ósmej.” (from)",
+      "expectedAnswer": "z",
+      "feedbackCorrect": "Correct: wyjść z.",
+      "feedbackIncorrect": "Wyjść z = go out of."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“to arrive (by car/train)”: ___jechać",
+      "expectedAnswer": "przy",
+      "feedbackCorrect": "Correct: przyjechać.",
+      "feedbackIncorrect": "Arrive = przyjechać.",
+      "acceptedAnswers": [
+        "przyjechać"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“The waiter came up to our table.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: pod- = up to.",
+      "feedbackIncorrect": "Come up to: podejść do.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kelner podszedł do naszego stolika."
+        },
+        {
+          "key": "B",
+          "text": "Kelner zszedł do naszego stolika."
+        },
+        {
+          "key": "C",
+          "text": "Kelner obszedł do naszego stolika."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe your way to work using at least five verbs of motion with prefixes."
+    }
+  ]
+}

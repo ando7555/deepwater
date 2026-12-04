@@ -1,0 +1,74 @@
+{
+  "id": "pl-a2-01-past",
+  "languageCode": "pl",
+  "title": "Byłem, byłam: the past tense",
+  "level": "A2 · co się stało",
+  "topic": "Past tense",
+  "objective": "Say what you did yesterday, as a man or as a woman.",
+  "explanation": "The past tense shows who speaks. From the stem + ł: być → był. Man: byłem, robiłem, czytałem. Woman: byłam, robiłam, czytałam. He: był; she: była; it: było. Plural: byliśmy / były (byli for groups with at least one man; były for others). “Wczoraj byłem w kinie.” “Wczoraj czytałam książkę.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.past",
+  "sortOrder": 10,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "A woman says “Yesterday I was at work.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: byłam.",
+      "feedbackIncorrect": "A woman uses -łam: byłam.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Wczoraj byłam w pracy."
+        },
+        {
+          "key": "B",
+          "text": "Wczoraj byłem w pracy."
+        },
+        {
+          "key": "C",
+          "text": "Wczoraj jestem w pracy."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "A man: “Wczoraj ___ (czytać) gazetę.”",
+      "expectedAnswer": "czytałem",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Man, past: czytałem."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Ona ___ (mieszkać) w Gdańsku.” (past)",
+      "expectedAnswer": "mieszkała",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "She, past: mieszkała."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“The students (men and women) were at the lesson.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: byli for a group with men.",
+      "feedbackIncorrect": "A group with men: byli.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Studenci byli na lekcji."
+        },
+        {
+          "key": "B",
+          "text": "Studenci były na lekcji."
+        },
+        {
+          "key": "C",
+          "text": "Studenci był na lekcji."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about last weekend: where you were and what you did."
+    }
+  ]
+}

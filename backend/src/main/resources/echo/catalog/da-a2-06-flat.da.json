@@ -1,0 +1,74 @@
+{
+  "id": "da-a2-06-flat",
+  "languageCode": "da",
+  "title": "Find a flat: ask about rent and rooms",
+  "level": "A2 · describing",
+  "topic": "Housing",
+  "objective": "Ask the questions you need when you look at a flat.",
+  "explanation": "Words you meet in every housing advert: lejlighed (flat), værelse (room), husleje (rent), depositum (deposit), forbrug (utilities such as heating and water), indflytning (moving-in date), kvadratmeter (m²). “En toværelses lejlighed” has two rooms in total (often a living room and a bedroom). Good questions: “Hvor meget er huslejen?” “Er forbrug inkluderet?” “Hvornår kan jeg flytte ind?” “Må man have husdyr?”",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.functional.housing",
+  "sortOrder": 25,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You want to know the rent. What do you ask?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: “Hvor meget er huslejen?”",
+      "feedbackIncorrect": "For money, use “Hvor meget”: “Hvor meget er huslejen?”",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hvor meget er huslejen?"
+        },
+        {
+          "key": "B",
+          "text": "Hvor mange er huslejen?"
+        },
+        {
+          "key": "C",
+          "text": "Hvad koster du huslejen?"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hvornår kan jeg flytte ___?” (move in)",
+      "expectedAnswer": "ind",
+      "feedbackCorrect": "Correct: flytte ind.",
+      "feedbackIncorrect": "Moving in is “flytte ind”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "The deposit is called ___.",
+      "expectedAnswer": "depositum",
+      "feedbackCorrect": "Correct: depositum.",
+      "feedbackIncorrect": "The deposit is “depositum”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Er forbrug inkluderet?” asks …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: forbrug = utilities.",
+      "feedbackIncorrect": "Forbrug means heating, water and electricity.",
+      "options": [
+        {
+          "key": "A",
+          "text": "if heating, water and power are included"
+        },
+        {
+          "key": "B",
+          "text": "if the furniture is included"
+        },
+        {
+          "key": "C",
+          "text": "if the flat is free now"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short message to a landlord: say you are interested in the flat and ask two questions."
+    }
+  ]
+}

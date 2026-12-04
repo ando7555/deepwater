@@ -1,0 +1,78 @@
+{
+  "id": "pl-b1-10-letters",
+  "languageCode": "pl",
+  "title": "List nieformalny, półformalny, formalny",
+  "level": "B1 · pisanie",
+  "topic": "Letters",
+  "objective": "Start and end a letter in the right register.",
+  "explanation": "Informal (a friend): “Cześć Kasiu!” / “Droga Kasiu,” … “Ściskam, Ola”. Semi-formal (a neighbour, a teacher): “Droga Pani Ewo,” / “Szanowna Pani Ewo,” … “Pozdrawiam serdecznie”. Formal (an office, a director): “Szanowni Państwo,” / “Szanowna Pani Dyrektor,” … “Z wyrazami szacunku” or “Z poważaniem”. Names are in the vocative: Ewa → Pani Ewo, Ania → Pani Aniu, Kasia → Kasiu. After “!” the next line starts with a capital letter; after “,” with a small letter. Put place and date at the top: “Warszawa, 3 maja 2026 r.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.writing.letters",
+  "sortOrder": 29,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "A formal letter to an office starts:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Formal: Szanowni Państwo.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Szanowni Państwo,"
+        },
+        {
+          "key": "B",
+          "text": "Cześć!"
+        },
+        {
+          "key": "C",
+          "text": "Droga Kasiu,"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Vocative: “Droga Pani ___,” (Ania)",
+      "expectedAnswer": "Aniu",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Ania → Pani Aniu."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Best ending for a formal letter:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Formal: Z wyrazami szacunku / Z poważaniem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Z wyrazami szacunku"
+        },
+        {
+          "key": "B",
+          "text": "Ściskam mocno"
+        },
+        {
+          "key": "C",
+          "text": "Buziaki"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "After “Droga Pani Ewo,” (with a comma) the first word starts with a … letter (capital / small)",
+      "expectedAnswer": "small",
+      "feedbackCorrect": "Correct: after a comma, a small letter.",
+      "feedbackIncorrect": "After a comma: a small letter. After “!”: a capital.",
+      "acceptedAnswers": [
+        "mała",
+        "small letter"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write the first and last lines of three letters: to a friend, to your neighbour and to the city office."
+    }
+  ]
+}

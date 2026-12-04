@@ -5,9 +5,9 @@
 
 export const PRODUCTS = [
   { id: 'echo', name: 'Echo', hint: 'Languages', tag: 'Danish, German or Polish',
-    line: 'Short lessons that explain the pattern, reviews just before you would forget, and Polish B1 state-exam practice with an examiner that says if you look ready.' },
-  { id: 'harbor', name: 'Harbor', hint: 'Jobs', tag: 'Find a job in Denmark',
-    line: 'Upload your CV, see matched jobs in Denmark and the Nordics, with visa and language filters.' },
+    line: 'Short lessons that explain the pattern, reviews just before you would forget, and Danish PD3, German B1 and Polish B1 exam practice with an examiner that says if you look ready.' },
+  { id: 'harbor', name: 'Harbor', hint: 'Jobs', tag: 'Find a job and move to Denmark',
+    line: 'Upload your CV, see matched jobs in Denmark and the Nordics with visa and language filters, then follow a step-by-step plan for the move.' },
   { id: 'amber', name: 'Amber', hint: 'Connections', tag: 'Meet people, by choice',
     line: 'Dating and new friends. Every suggestion says why it appears, and chat opens only when you both say yes.' },
 ];
@@ -23,22 +23,21 @@ export function productName(id) {
   return PRODUCTS.find(product => product.id === id)?.name ?? '';
 }
 
-export const THEMES = [
-  { id: 'deep', label: 'Deep blue', mark: '/brand/mark.svg' },
-  { id: 'amber', label: 'Amber', mark: '/brand/mark-amber.svg' },
-  { id: 'light', label: 'Light', mark: '/brand/mark-light.svg' },
-];
-export const THEME_IDS = THEMES.map(theme => theme.id);
-
 /**
- * Echo's languages. `course` languages have lessons and cards; Polish is B1 state-exam practice.
- * `example` is the placeholder shown when a learner adds a card.
+ * Echo's languages. `course` languages have lessons and cards; `exam` is exam practice with an examiner
+ * (Danish, German and Polish have both). `example` is the placeholder shown when a learner adds a card.
  */
 export const ECHO_LANGUAGES = [
-  { code: 'da', name: 'Danish', course: true, example: 'en kat' },
-  { code: 'de', name: 'German', course: true, example: 'die Katze' },
-  { code: 'pl', name: 'Polish', hint: 'B1 exam', course: false },
+  { code: 'da', name: 'Danish', course: true, example: 'en kat', exam: { id: 'danish-pd3', label: 'PD3 exam practice' } },
+  { code: 'de', name: 'German', course: true, example: 'die Katze', exam: { id: 'german-b1', label: 'B1 exam practice' } },
+  { code: 'pl', name: 'Polish', course: true, example: 'ten kot', exam: { id: 'polish-b1', label: 'B1 exam practice' } },
 ];
+export const EXAM_IDS = ECHO_LANGUAGES.filter(language => language.exam).map(language => language.exam.id);
+
+/** The Echo language an exam belongs to: 'danish-pd3' -> the Danish entry. */
+export function languageOfExam(examId) {
+  return ECHO_LANGUAGES.find(language => language.exam?.id === examId);
+}
 export const COURSE_LANGUAGES = ECHO_LANGUAGES.filter(language => language.course);
 
 export function languageName(code) {

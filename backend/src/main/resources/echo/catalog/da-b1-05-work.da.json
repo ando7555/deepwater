@@ -1,0 +1,77 @@
+{
+  "id": "da-b1-05-work",
+  "languageCode": "da",
+  "title": "At work: meetings, colleagues and calling in sick",
+  "level": "B1 · work",
+  "topic": "At work",
+  "objective": "Handle everyday workplace talk: meetings, plans and calling in sick.",
+  "explanation": "Danish workplaces are informal: everyone says du, also to the boss (chefen). Words: kollega (colleague), møde (meeting), frokostpause, fri (time off), overarbejde. Phrases: “Kan vi rykke mødet til i morgen?” (move the meeting). “Jeg har en aftale klokken to.” If you are ill, call or write early: “Jeg melder mig syg i dag.” or “Jeg er syg og kommer ikke i dag.” Coming back: “Jeg er rask igen.”",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.functional.workplace",
+  "sortOrder": 34,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You are ill and cannot come. What do you write?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: melde sig syg = call in sick.",
+      "feedbackIncorrect": "Calling in sick is “melde sig syg”.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg melder mig syg i dag."
+        },
+        {
+          "key": "B",
+          "text": "Jeg syger mig i dag."
+        },
+        {
+          "key": "C",
+          "text": "Jeg har syg i dag."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Kan vi ___ mødet til fredag?” (move)",
+      "expectedAnswer": "rykke",
+      "feedbackCorrect": "Correct: rykke et møde = move a meeting.",
+      "feedbackIncorrect": "Moving a meeting is “rykke”.",
+      "acceptedAnswers": [
+        "flytte"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "In a Danish workplace you speak to your boss with ___ (du or De).",
+      "expectedAnswer": "du",
+      "feedbackCorrect": "Correct: almost everyone uses du.",
+      "feedbackIncorrect": "In most Danish workplaces you say du, also to the boss."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Jeg er rask igen” means …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: rask = healthy.",
+      "feedbackIncorrect": "Rask means healthy, well.",
+      "options": [
+        {
+          "key": "A",
+          "text": "I am well again"
+        },
+        {
+          "key": "B",
+          "text": "I am in a hurry"
+        },
+        {
+          "key": "C",
+          "text": "I am off today"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a short message to your team: you are ill today, which meeting you will miss, and when you expect to be back."
+    }
+  ]
+}

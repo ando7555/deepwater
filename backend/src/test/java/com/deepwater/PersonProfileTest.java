@@ -42,6 +42,14 @@ class PersonProfileTest {
     }
 
     @Test
+    void objectionableWordsAreRefusedInThePublicProfile() {
+        String token = register("public-" + UUID.randomUUID() + "@example.test", null);
+        assertThat(postGraph(UPDATE, Map.of("input", Map.of("name", "Ana", "bio", "Only wh0res welcome")), token))
+                .contains("wording Deepwater does not allow");
+        assertThat(graph(UPDATE, Map.of("input", Map.of("name", "Ana", "bio", "Cocktails and Dickens")), token)).contains("\"name\":\"Ana\"");
+    }
+
+    @Test
     void learnerUpdatesTheirDetailsAndBlankFieldsAreCleared() {
         String token = register("profile-" + UUID.randomUUID() + "@example.test", null);
         var input = new HashMap<String, Object>(Map.of("name", "Ana Learner", "phone", "+49 30 1234567", "city", "Aarhus",

@@ -1,0 +1,77 @@
+{
+  "id": "pl-b2-02-conditional",
+  "languageCode": "pl",
+  "title": "Gdybym miał czas, pojechałbym: unreal conditions",
+  "level": "B2 · styl",
+  "topic": "Conditional",
+  "objective": "Talk about unreal situations and polite wishes.",
+  "explanation": "The conditional is the past form + by with personal endings: pojechałbym / pojechałabym, pojechałbyś, pojechałby, pojechalibyśmy. In “if” sentences, by goes onto gdy: gdybym, gdybyś, gdyby: “Gdybym miał czas, pojechałbym nad morze.” “Gdyby była ładna pogoda, poszlibyśmy na spacer.” Polite: “Chciałabym zapytać …”, “Czy mógłbyś mi pomóc?”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.verb.conditional",
+  "sortOrder": 41,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“If I had time, I would go to the sea.” (a man)",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Gdybym + past form, then the conditional.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gdybym miał czas, pojechałbym nad morze."
+        },
+        {
+          "key": "B",
+          "text": "Jeśli miałem czas, pojadę nad morze."
+        },
+        {
+          "key": "C",
+          "text": "Gdybym mam czas, pojechałbym nad morze."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete (a woman): “Gdybym była bogata, ___ dom.” (kupić)",
+      "expectedAnswer": "kupiłabym",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Woman, conditional: kupiłabym."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “___ była ładna pogoda, poszlibyśmy na spacer.” (If)",
+      "expectedAnswer": "Gdyby",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Gdyby + 3rd person.",
+      "acceptedAnswers": [
+        "gdyby"
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Most polite request:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "The conditional is polite: mógłby pan.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Czy mógłby pan mi pomóc?"
+        },
+        {
+          "key": "B",
+          "text": "Pomóż mi."
+        },
+        {
+          "key": "C",
+          "text": "Pan mi pomoże."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four sentences: what would you do if you lived in Poland for a year?"
+    }
+  ]
+}

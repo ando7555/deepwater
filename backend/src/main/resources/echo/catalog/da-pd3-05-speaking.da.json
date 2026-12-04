@@ -1,0 +1,77 @@
+{
+  "id": "da-pd3-05-speaking",
+  "languageCode": "da",
+  "title": "Speaking: present a topic and discuss",
+  "level": "PD3 · exam readiness",
+  "topic": "Speaking strategy",
+  "objective": "Structure your talk and keep a discussion going.",
+  "explanation": "For your prepared topic: start with what you will talk about, give two or three points with examples from your own life, and end with your view. In the discussion, answer with opinion + reason + example, and ask back. Phrases that buy time: “Det er et godt spørgsmål.” “Lad mig lige tænke.” If you did not understand: “Undskyld, kan du sige det igen?” or “Hvis jeg forstår dig rigtigt, mener du …”. Agreeing in part: “Det er jeg delvist enig i, men …”. Speak in whole sentences, not single words.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.exam.speaking-strategy",
+  "sortOrder": 44,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You need a moment to think. What do you say?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: it buys time politely.",
+      "feedbackIncorrect": "“Lad mig lige tænke” buys you time.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Lad mig lige tænke."
+        },
+        {
+          "key": "B",
+          "text": "Jeg ved ikke."
+        },
+        {
+          "key": "C",
+          "text": "Næste spørgsmål."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Undskyld, kan du sige det ___?” (again)",
+      "expectedAnswer": "igen",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Again = igen."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Best answer in a discussion:",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: opinion + reason + example.",
+      "feedbackIncorrect": "Give opinion + reason + example in whole sentences.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jeg mener, at cykelstier er vigtige, fordi de gør byen sikrere. For eksempel cykler mine børn i skole."
+        },
+        {
+          "key": "B",
+          "text": "Ja."
+        },
+        {
+          "key": "C",
+          "text": "Cykelstier. Godt."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Det er jeg ___ enig i, men …” (partly)",
+      "expectedAnswer": "delvist",
+      "feedbackCorrect": "Correct: delvist = partly.",
+      "feedbackIncorrect": "Partly = delvist.",
+      "acceptedAnswers": [
+        "delvis"
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Prepare your topic: write three points you would say about “Mit arbejdsliv i Danmark” with one example each. Then say it aloud in two minutes."
+    }
+  ]
+}

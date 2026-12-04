@@ -1,0 +1,77 @@
+{
+  "id": "da-a2-08-joining",
+  "languageCode": "da",
+  "title": "And, but, because, when: join two sentences",
+  "level": "A2 · getting things done",
+  "topic": "Joining sentences",
+  "objective": "Join your sentences with og, men, for, fordi, når and da.",
+  "explanation": "og (and), men (but) and for (because, a bit formal) join two normal sentences: “Jeg er træt, men jeg tager på arbejde.” fordi (because) is the everyday word for a reason: “Jeg bliver hjemme, fordi jeg er syg.” For “when”: use når for something that repeats or is in the future (“Når jeg kommer hjem, laver jeg mad”), and da for one time in the past (“Da jeg var barn, boede jeg i Iran”).",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.conjunction.basic",
+  "sortOrder": 27,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“When I was a child, I lived in Iran.” (one time in the past)",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: one period in the past takes da.",
+      "feedbackIncorrect": "For one time or period in the past, use da.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Da jeg var barn, boede jeg i Iran."
+        },
+        {
+          "key": "B",
+          "text": "Når jeg var barn, boede jeg i Iran."
+        },
+        {
+          "key": "C",
+          "text": "Hvornår jeg var barn, boede jeg i Iran."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg bliver hjemme, ___ jeg er syg.” (because)",
+      "expectedAnswer": "fordi",
+      "feedbackCorrect": "Correct: fordi = because.",
+      "feedbackIncorrect": "Because is “fordi”.",
+      "acceptedAnswers": [
+        "for"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg kan godt lide kaffe, ___ ikke te.” (but)",
+      "expectedAnswer": "men",
+      "feedbackCorrect": "Correct: men = but.",
+      "feedbackIncorrect": "But is “men”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Every time it rains, I take the bus.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: repeated → når.",
+      "feedbackIncorrect": "Something that repeats takes når.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Når det regner, tager jeg bussen."
+        },
+        {
+          "key": "B",
+          "text": "Da det regner, tager jeg bussen."
+        },
+        {
+          "key": "C",
+          "text": "Hvornår det regner, tager jeg bussen."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three joined sentences about your week, one with fordi, one with men and one with når."
+    }
+  ]
+}

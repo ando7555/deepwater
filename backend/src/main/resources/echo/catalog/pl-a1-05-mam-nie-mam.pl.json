@@ -1,0 +1,74 @@
+{
+  "id": "pl-a1-05-mam-nie-mam",
+  "languageCode": "pl",
+  "title": "Mam czas, nie mam czasu: negation needs the genitive",
+  "level": "A1 · na co dzień",
+  "topic": "Having and not having",
+  "objective": "Say what you have and don't have with the right ending.",
+  "explanation": "After “mam” the noun is in the accusative: mam samochód, mam siostrę, mam czas. After “nie mam” it changes to the genitive: nie mam samochodu, nie mam siostry, nie mam czasu. The same happens after other verbs with “nie”: “Nie lubię kawy.” “Nie znam Krakowa.”",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.case.genitive-negation",
+  "sortOrder": 5,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“I don't have time.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: genitive after nie.",
+      "feedbackIncorrect": "After “nie mam”: genitive, czasu.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nie mam czasu."
+        },
+        {
+          "key": "B",
+          "text": "Nie mam czas."
+        },
+        {
+          "key": "C",
+          "text": "Nie mam czasem."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Nie mam ___.” (samochód)",
+      "expectedAnswer": "samochodu",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Genitive of samochód: samochodu."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Nie lubię ___.” (kawa)",
+      "expectedAnswer": "kawy",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Genitive of kawa: kawy."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“I have a sister.”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: accusative siostrę.",
+      "feedbackIncorrect": "Without nie: accusative, siostrę.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mam siostrę."
+        },
+        {
+          "key": "B",
+          "text": "Mam siostry."
+        },
+        {
+          "key": "C",
+          "text": "Mam siostra."
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write two things you have and two things you don't have."
+    }
+  ]
+}

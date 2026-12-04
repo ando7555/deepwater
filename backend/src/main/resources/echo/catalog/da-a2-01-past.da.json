@@ -1,0 +1,60 @@
+{
+  "id": "da-a2-01-past",
+  "languageCode": "da",
+  "title": "Say what you did: the past tense",
+  "level": "A2 · what happened",
+  "topic": "Past tense",
+  "objective": "Tell someone three things you did yesterday.",
+  "explanation": "Most Danish verbs make the past by adding -ede or -te to the stem: arbejde → arbejdede, bo → boede, spise → spiste, købe → købte. Like the present, the past has one form for everyone: jeg spiste, vi spiste. A few everyday verbs are irregular and worth learning by heart: være → var, have → havde, gå → gik, komme → kom, se → så, drikke → drak. Remember verb second: when the sentence starts with “I går” (yesterday), the verb comes next: “I går spiste jeg fisk.”",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.verb.past",
+  "sortOrder": 20,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence is right for yesterday?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: past form arbejdede, and the verb comes second after “I går”.",
+      "feedbackIncorrect": "Two things: yesterday needs the past (arbejdede), and after “I går” the verb comes before jeg.",
+      "options": [
+        {
+          "key": "A",
+          "text": "I går arbejdede jeg hjemme."
+        },
+        {
+          "key": "B",
+          "text": "I går jeg arbejdede hjemme."
+        },
+        {
+          "key": "C",
+          "text": "I går arbejder jeg hjemme."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Jeg ___ (spise) morgenmad klokken syv.” (past)",
+      "expectedAnswer": "spiste",
+      "feedbackCorrect": "Correct: spise → spiste.",
+      "feedbackIncorrect": "Spise takes -te in the past: spiste."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Vi ___ (være) i Aarhus i weekenden.” (past)",
+      "expectedAnswer": "var",
+      "feedbackCorrect": "Correct: være → var.",
+      "feedbackIncorrect": "Være is irregular: the past is “var”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hun ___ (gå) i biografen i fredags.” (past)",
+      "expectedAnswer": "gik",
+      "feedbackCorrect": "Correct: gå → gik.",
+      "feedbackIncorrect": "Gå is irregular: the past is “gik”."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about what you did yesterday. Start one of them with “I går”."
+    }
+  ]
+}

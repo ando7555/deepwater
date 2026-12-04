@@ -1,0 +1,74 @@
+{
+  "id": "da-a2-07-transport",
+  "languageCode": "da",
+  "title": "Bus, train and Rejsekort",
+  "level": "A2 · getting things done",
+  "topic": "Transport",
+  "objective": "Ask when the bus goes, where to change, and understand a delay.",
+  "explanation": "“Hvornår kører bussen til centrum?” (When does the bus to the centre go?) “Hvor skal jeg skifte?” (Where do I change?) “Jeg skal skifte på Nørreport.” On the board you may see “forsinket” (delayed) or “aflyst” (cancelled). With a Rejsekort you check in (tjekke ind) when you start and check out (tjekke ud) at the end. Times: “kvart over otte” 8:15, “halv ni” 8:30 (half to nine!), “kvart i ni” 8:45.",
+  "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
+  "skillKey": "danish.functional.transport",
+  "sortOrder": 26,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "“halv ni” is …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: halv ni = half way to nine = 8:30.",
+      "feedbackIncorrect": "Danish counts half towards the next hour: halv ni = 8:30.",
+      "options": [
+        {
+          "key": "A",
+          "text": "8:30"
+        },
+        {
+          "key": "B",
+          "text": "9:30"
+        },
+        {
+          "key": "C",
+          "text": "9:15"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "The board says your train is late. The word is ___.",
+      "expectedAnswer": "forsinket",
+      "feedbackCorrect": "Correct: forsinket = delayed.",
+      "feedbackIncorrect": "Delayed is “forsinket”."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: “Hvor skal jeg ___?” (change trains)",
+      "expectedAnswer": "skifte",
+      "feedbackCorrect": "Correct: skifte = change.",
+      "feedbackIncorrect": "Changing trains is “skifte”."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "With a Rejsekort, at the end of your trip you …",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: tjek ud at the end.",
+      "feedbackIncorrect": "Check in at the start, tjek ud at the end.",
+      "options": [
+        {
+          "key": "A",
+          "text": "tjekker ud"
+        },
+        {
+          "key": "B",
+          "text": "tjekker ind"
+        },
+        {
+          "key": "C",
+          "text": "køber billet"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write how you get to work or school: which bus or train, where you change, and what time you leave."
+    }
+  ]
+}

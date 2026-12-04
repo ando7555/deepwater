@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { restClient } from './app/http.js';
+import { FOCUS_COUNTRIES, NORDICS_AND_SWISS, countryOptions, defaultVisaFilter, resultCountText, visibleCompanies } from './harborFilters.js';
+import { API, restClient } from './app/http.js';
 import { ErrorState, Loading, Notice, Tabs } from './ui/index.jsx';
+import HarborMove from './HarborMove.jsx';
 
 // Harbor: a talent profile from your CV, matched jobs with visa filters, and your own application tracker.
 
 const harbor = restClient('/api/v1/harbor');
 
-const FOCUS_COUNTRIES = ['DK', 'SE', 'NO', 'CH'];
 const STATUS_LABELS = { SAVED: 'Saved', APPLIED: 'Applied', INTERVIEW: 'Interview', OFFER: 'Offer', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn' };
 const CITIZENSHIP = [
   ['UNKNOWN', 'Prefer not to say'], ['EU_EEA', 'EU / EEA citizen'], ['SWISS', 'Swiss citizen'], ['OTHER', 'Another citizenship (outside EU/EEA and Switzerland)'],
@@ -23,14 +24,28 @@ const LANGUAGE_BADGE = {
   PLUS: ['accent', language => `${language || 'Local language'} is a plus`],
   ENGLISH_OK: ['good', () => 'English is enough'],
 };
+const SOURCE_BADGE = { SAMPLE: ['sample', 'Sample posting'], ARBEITNOW: ['muted', 'Arbeitnow'], COMPANY: ['good', 'Real posting'] };
+
+const logoUrl = companyId => `${API}/api/v1/harbor/companies/${encodeURIComponent(companyId)}/logo`;
+const initials = name => (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
+
+/** The company's own logo, or its initials when there is none. */
+function CompanyLogo({ companyId, name, small }) {
+  const [failed, setFailed] = useState(!companyId);
+  return <span className={`harbor-logo${small ? ' small' : ''}`} aria-hidden="true">
+    {failed ? <span>{initials(name)}</span> : <img src={logoUrl(companyId)} alt="" loading="lazy" onError={() => setFailed(true)} />}
+  </span>;
+}
+
 const PERMIT_BADGE = {
   NOT_NEEDED: ['good', 'No work permit needed'], NEEDED: ['warn', 'You need a work permit'], CHECK: ['muted', 'Check permit rules'],
 };
 
-export default function Harbor() {
-  const [view, setView] = useState('jobs');
+export default function Harbor({ onOpenEcho }) {
+  const [view, setView] = useState('move');
   const [profile, setProfile] = useState(null);
   const [sources, setSources] = useState(null);
+  const [companies, setCompanies] = useState([]);
   const [error, setError] = useState('');
 
   const [loadError, setLoadError] = useState(null);
@@ -39,8 +54,8 @@ export default function Harbor() {
     setLoadError(null);
     Promise.all([harbor('/profile'), harbor('/sources')]).then(([p, s]) => {
       setProfile(p); setSources(s);
-      if (!p.skills.length) setView('profile');
     }).catch(setLoadError);
+    harbor('/companies').then(setCompanies).catch(() => setCompanies([]));
   }
   useEffect(load, []);
 
@@ -48,16 +63,17 @@ export default function Harbor() {
 
   return <div className="harbor">
     <section className="welcome">
-      <p className="eyebrow">HARBOR · YOUR NEXT ROLE, IN ANY COUNTRY</p>
-      <h1>Your CV becomes your <span className="harbor-accent">talent profile</span>.</h1>
-      <p className="intro">Harbor reads your CV, ranks postings by how well they fit you, and tells you plainly whether you would need a work permit, so visa questions never surprise you.</p>
+      <p className="eyebrow">HARBOR · YOUR JOB AND YOUR MOVE</p>
+      <h1>Find the job. <span className="harbor-accent">Plan the move.</span></h1>
+      <p className="intro">Harbor reads your CV, ranks postings by how well they fit you and tells you plainly whether you would need a work permit. Then it walks you through the move to Denmark, step by step, with the official page for each one.</p>
     </section>
     <Tabs label="Harbor sections" value={view} onChange={setView} items={[
-      { id: 'jobs', label: 'Matched jobs' }, { id: 'profile', label: 'Talent profile' }, { id: 'applications', label: 'My applications' },
+      { id: 'move', label: 'Move to Denmark' }, { id: 'jobs', label: 'Matched jobs' }, { id: 'profile', label: 'Talent profile' }, { id: 'applications', label: 'My applications' },
     ]} />
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {view === 'move' && <HarborMove onOpenJobs={() => setView('jobs')} onOpenEcho={onOpenEcho} />}
     {view === 'profile' && <ProfileView profile={profile} sources={sources} onSaved={next => { setProfile(next); setError(''); }} onDone={() => setView('jobs')} />}
-    {view === 'jobs' && <JobsView profile={profile} sources={sources} onSources={setSources} goToProfile={() => setView('profile')} />}
+    {view === 'jobs' && <JobsView profile={profile} sources={sources} companies={companies} onSources={setSources} goToProfile={() => setView('profile')} />}
     {view === 'applications' && <ApplicationsView />}
   </div>;
 }
@@ -148,9 +164,10 @@ function ProfileView({ profile, sources, onSaved, onDone }) {
   </div>;
 }
 
-function JobsView({ profile, sources, onSources, goToProfile }) {
-  const [filters, setFilters] = useState({ q: '', country: 'ANY', visa: profile.citizenship === 'OTHER' ? 'OPEN_TO_ME' : 'ANY', remote: 'ANY', minScore: '', source: 'ALL', category: 'ANY', language: 'ANY' });
+function JobsView({ profile, sources, companies, onSources, goToProfile }) {
+  const [filters, setFilters] = useState({ q: '', country: 'ANY', visa: defaultVisaFilter(profile.citizenship), remote: 'ANY', minScore: '', source: 'ALL', category: 'ANY', language: 'ANY', company: 'ANY' });
   const [result, setResult] = useState(null);
+  const [more, setMore] = useState({ jobs: [], busy: false });
   const [error, setError] = useState('');
   const [refreshNote, setRefreshNote] = useState('');
   const set = (key, value) => setFilters(current => ({ ...current, [key]: value }));
@@ -162,7 +179,16 @@ function JobsView({ profile, sources, onSources, goToProfile }) {
   }, [filters]);
 
   async function load() {
-    try { setResult(await harbor(`/jobs${query ? `?${query}` : ''}`)); setError(''); } catch (e) { setError(e.message); }
+    try { setResult(await harbor(`/jobs${query ? `?${query}` : ''}`)); setMore({ jobs: [], busy: false }); setError(''); } catch (e) { setError(e.message); }
+  }
+
+  async function showMore() {
+    const offset = result.jobs.length + more.jobs.length;
+    setMore(current => ({ ...current, busy: true }));
+    try {
+      const page = await harbor(`/jobs?${query ? `${query}&` : ''}offset=${offset}`);
+      setMore(current => ({ jobs: [...current.jobs, ...page.jobs], busy: false }));
+    } catch (e) { setMore(current => ({ ...current, busy: false })); setError(e.message); }
   }
   useEffect(() => { const timer = setTimeout(load, 200); return () => clearTimeout(timer); }, [query]);
 
@@ -177,24 +203,34 @@ function JobsView({ profile, sources, onSources, goToProfile }) {
     } catch (e) { setError(e.message); }
   }
 
-  const guideCountries = filters.country === 'DK,SE,NO,CH' ? FOCUS_COUNTRIES : FOCUS_COUNTRIES.includes(filters.country) ? [filters.country]
+  const guideCountries = filters.country === NORDICS_AND_SWISS ? FOCUS_COUNTRIES : FOCUS_COUNTRIES.includes(filters.country) ? [filters.country]
     : profile.targetCountries.filter(c => FOCUS_COUNTRIES.includes(c));
   const guides = sources.permitGuides.filter(g => (guideCountries.length ? guideCountries : FOCUS_COUNTRIES).includes(g.code));
 
+  const jobs = result ? [...result.jobs, ...more.jobs] : [];
+  const matched = result?.matchedJobs ?? result?.jobs.length ?? 0;
+  const countryName = code => sources.countries[code] || code;
+  const chosenCountry = filters.country === 'ANY' ? '' : filters.country.split(',').map(countryName).join(', ');
+  const realJobs = (sources.companyJobs || 0) + (sources.liveEnabled ? sources.liveJobs : 0);
+  const connected = companies.filter(c => c.connected).length;
   return <div className="harbor-jobs">
     <div className="harbor-source-note" role="note">
       <b>Where these jobs come from</b>
-      <span>{sources.sampleJobs} sample postings written for this demo (no real employer behind them){sources.liveEnabled ? `, plus ${sources.liveJobs} live postings from the public Arbeitnow job board` : '. Live postings are turned off on this server'}. </span>
-      {sources.liveEnabled && <button type="button" className="link" onClick={refresh}>Refresh live postings</button>}
+      {realJobs > 0
+        ? <span>{sources.companyJobs} real postings taken straight from the careers sites of {connected} employers, refreshed every six hours{sources.liveEnabled && sources.liveJobs ? `, plus ${sources.liveJobs} from the public Arbeitnow job board` : ''}. Apply on the employer’s own page. </span>
+        : <span>{sources.companyBoardsRefreshing ? 'Harbor is fetching real postings from employers’ careers sites right now. ' : ''}Until they arrive you see {sources.sampleJobs} sample postings written for this demo (no real employer behind them). </span>}
+      {(sources.companyBoardsEnabled || sources.liveEnabled) && <button type="button" className="link" onClick={refresh}>Refresh postings</button>}
       {refreshNote && <small>{refreshNote}</small>}
     </div>
+    {companies.length > 0 && <CompanyStrip companies={visibleCompanies(companies, result?.jobsByCompany, filters.country)} country={chosenCountry} counts={result?.jobsByCompany} selected={filters.company} onSelect={id => set('company', filters.company === id ? 'ANY' : id)} />}
+    {filters.company !== 'ANY' && <p className="harbor-hint">Showing {companies.find(c => c.id === filters.company)?.name || 'one employer'} only. <button type="button" className="link" onClick={() => set('company', 'ANY')}>Show every employer</button></p>}
     {profile.skills.length === 0 && <p className="banner notice">Your profile has no skills yet, so every match score is low. <button className="link" onClick={goToProfile}>Upload your CV</button></p>}
 
     <form className="panel harbor-filters" onSubmit={e => e.preventDefault()} aria-label="Job filters">
       <label>Keyword<input value={filters.q} onChange={e => set('q', e.target.value)} placeholder="java, kafka, fintech…" /></label>
       <label>Country<select value={filters.country} onChange={e => set('country', e.target.value)}>
-        <option value="ANY">Any country</option><option value="DK,SE,NO,CH">Nordics + Switzerland</option>
-        {Object.entries(sources.countries).filter(([code]) => result?.jobsByCountry?.[code]).map(([code, name]) => <option key={code} value={code}>{name} ({result.jobsByCountry[code]})</option>)}
+        {countryOptions({ names: sources.countries, jobsByCountry: result?.jobsByCountry, targetCountries: profile.targetCountries, selected: filters.country })
+          .map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select></label>
       <label>Visa and work permit<select value={filters.visa} onChange={e => set('visa', e.target.value)}>{VISA_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
       <label>Remote<select value={filters.remote} onChange={e => set('remote', e.target.value)}><option value="ANY">On-site or remote</option><option value="REMOTE">Remote only</option><option value="ONSITE">On-site only</option></select></label>
@@ -203,7 +239,7 @@ function JobsView({ profile, sources, onSources, goToProfile }) {
       <label>Local language<select value={filters.language} onChange={e => set('language', e.target.value)}><option value="ANY">Any</option><option value="NO_LOCAL_REQUIRED">Hide jobs that require it</option></select></label>
     </form>
     {result?.categoryLabels && <div className="harbor-categories" role="group" aria-label="Job family">
-      <button type="button" aria-pressed={filters.category === 'ANY'} onClick={() => set('category', 'ANY')}>All jobs ({result.totalJobs})</button>
+      <button type="button" aria-pressed={filters.category === 'ANY'} onClick={() => set('category', 'ANY')}>All jobs ({Object.values(result.jobsByCategory || {}).reduce((a, b) => a + b, 0)})</button>
       {Object.entries(result.categoryLabels).filter(([code]) => result.jobsByCategory?.[code]).map(([code, label]) =>
         <button type="button" key={code} aria-pressed={filters.category === code} onClick={() => set('category', code)}>{label} ({result.jobsByCategory[code]})</button>)}
     </div>}
@@ -213,9 +249,16 @@ function JobsView({ profile, sources, onSources, goToProfile }) {
     <div className="harbor-results-grid">
       <section aria-label="Matched jobs" className="harbor-results">
         {!result && !error && <Loading label="Finding jobs that fit you…" />}
-        {result && <p className="harbor-count" role="status">{result.jobs.length} of {result.totalJobs} postings match your filters, best fit first.</p>}
-        {result?.jobs.map(item => <JobCard key={item.job.id} item={item} onTrack={track} />)}
-        {result && !result.jobs.length && <div className="panel harbor-card"><h3>No postings match these filters.</h3><p>Try “Any” for visa, or widen the country.</p></div>}
+        {result && <p className="harbor-count" role="status">{resultCountText({ shown: jobs.length, matched, total: result.totalJobs })}</p>}
+        {jobs.map(item => <JobCard key={item.job.id} item={item} onTrack={track} />)}
+        {result && jobs.length < matched && <button type="button" className="secondary harbor-more" disabled={more.busy} onClick={showMore}>
+          {more.busy ? 'Loading…' : `Show ${Math.min(100, matched - jobs.length)} more`}</button>}
+        {result && !matched && <div className="panel harbor-card">
+          <h3>No postings match these filters{chosenCountry ? ` in ${chosenCountry}` : ''}.</h3>
+          {filters.visa !== 'ANY'
+            ? <p>The visa filter may be hiding them: most employers do not say in the posting whether they sponsor a work permit, so ask the recruiter. <button type="button" className="link" onClick={() => set('visa', 'ANY')}>Show postings whatever they say about visas</button></p>
+            : <p>Try another keyword, or widen the country.</p>}
+        </div>}
       </section>
       <aside className="panel harbor-card harbor-guides" aria-label="Work permit guide">
         <p className="eyebrow">WORK PERMITS</p>
@@ -230,31 +273,84 @@ function JobsView({ profile, sources, onSources, goToProfile }) {
 
 function Badge({ kind, children }) { return <span className={`harbor-badge ${kind}`}>{children}</span>; }
 
+/** The employers Harbor follows, side by side: tap one to see only its jobs. */
+function CompanyStrip({ companies, country, counts, selected, onSelect }) {
+  const sorted = [...companies].sort((a, b) => Number(b.connected) - Number(a.connected) || (counts?.[b.id] || 0) - (counts?.[a.id] || 0));
+  return <section className="harbor-companies" aria-label="Employers">
+    <div className="harbor-companies-head">
+      <h3>{country ? `Employers with jobs in ${country}` : 'Employers in Harbor'}</h3>
+      <small>{companies.filter(c => c.connected).length} with live postings · {companies.filter(c => !c.connected).length} with a careers link only</small>
+    </div>
+    <div className="harbor-company-strip">
+      {sorted.map(company => company.connected
+        ? <button type="button" key={company.id} className="harbor-company" aria-pressed={selected === company.id} onClick={() => onSelect(company.id)}>
+            <CompanyLogo companyId={company.id} name={company.name} small />
+            <b>{company.name}</b>
+            <small>{counts ? `${counts[company.id] || 0} open roles` : `${company.jobs} roles`} · {company.homeName}</small>
+          </button>
+        : <div key={company.id} className="harbor-company">
+            <CompanyLogo companyId={company.id} name={company.name} small />
+            <b>{company.name}</b>
+            <small>No public job feed yet</small>
+            <a href={company.careersUrl} target="_blank" rel="noreferrer">Careers page ↗</a>
+          </div>)}
+    </div>
+  </section>;
+}
+
+/** The hiring steps, only as the posting itself describes them. */
+function HiringSteps({ process, company }) {
+  if (!process) return <div className="harbor-process unknown">
+    <p><b>Hiring process:</b> {company} does not describe its interview steps in this posting. Ask the recruiter in your first call how many rounds there are.</p>
+  </div>;
+  const others = process.steps.length - process.interviews;
+  return <div className="harbor-process">
+    <div className="harbor-process-head">
+      <b>Hiring process</b>
+      <Badge kind="accent">{process.steps.length} steps</Badge>
+      <Badge kind="good">{process.interviews} {process.interviews === 1 ? 'interview or call' : 'interviews or calls'}</Badge>
+      {others > 0 && <Badge kind="muted">{others} {others === 1 ? 'task or other step' : 'tasks or other steps'}</Badge>}
+      <small>as written in the posting</small>
+    </div>
+    <ol>{process.steps.map((step, index) => <li key={index} className={step.interview ? 'interview' : ''}><span>{step.name}{step.detail && <small>{step.detail}</small>}</span></li>)}</ol>
+  </div>;
+}
+
+function postedLabel(postedAt) {
+  if (!postedAt) return '';
+  const days = Math.floor((Date.now() - new Date(postedAt).getTime()) / 86400000);
+  return days <= 0 ? 'Posted today' : days === 1 ? 'Posted yesterday' : days < 60 ? `Posted ${days} days ago` : `Posted ${new Date(postedAt).toLocaleDateString()}`;
+}
+
 function JobCard({ item, onTrack }) {
   const { job, match, applicationStatus } = item;
   const [visaKind, visaLabel] = VISA_BADGE[job.visaSignal] || VISA_BADGE.UNKNOWN;
   const [permitKind, permitLabel] = PERMIT_BADGE[match.workPermit] || PERMIT_BADGE.CHECK;
   const sample = job.source === 'SAMPLE';
+  const [sourceKind, sourceLabel] = SOURCE_BADGE[job.source] || SOURCE_BADGE.ARBEITNOW;
   return <article className="panel harbor-job">
     <div className="harbor-job-head">
-      <div className="harbor-score" style={{ '--score': match.score }} aria-label={`Match ${match.score} percent`}><b>{match.score}%</b><small>match</small></div>
+      <CompanyLogo companyId={job.companyId} name={job.company} />
       <div className="harbor-job-title">
         <h3>{job.title}</h3>
-        <p>{job.company} · {job.location || job.countryName || 'Location not given'}{job.remote ? ' · Remote' : ''}</p>
+        <p>{job.company} · {job.location || job.countryName || 'Location not given'}{job.countryName && job.location && !job.location.includes(job.countryName) ? `, ${job.countryName}` : ''}{job.remote ? ' · Remote' : ''}</p>
+        {job.postedAt && <small className="harbor-posted">{postedLabel(job.postedAt)}</small>}
         <div className="harbor-badges">
-          {sample ? <Badge kind="sample">Sample posting</Badge> : <Badge kind="muted">Arbeitnow</Badge>}
+          <Badge kind={sourceKind}>{sourceLabel}</Badge>
           <Badge kind={visaKind}>{visaLabel}</Badge>
           <Badge kind={permitKind}>{permitLabel}</Badge>
           {LANGUAGE_BADGE[job.languageNeed] && <Badge kind={LANGUAGE_BADGE[job.languageNeed][0]}>{LANGUAGE_BADGE[job.languageNeed][1](job.localLanguage)}</Badge>}
           {applicationStatus && <Badge kind="accent">{STATUS_LABELS[applicationStatus]}</Badge>}
         </div>
       </div>
+      <div className="harbor-score" style={{ '--score': match.score }} aria-label={`Match ${match.score} percent`}><b>{match.score}%</b><small>match</small></div>
     </div>
+    {!sample && <HiringSteps process={job.hiringProcess} company={job.company} />}
     <ul className="harbor-reasons">{match.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
     {job.languageNeed !== 'ENGLISH_OK' && ['Danish', 'German'].includes(job.localLanguage) && <p className="harbor-hint">{job.localLanguage} {job.languageNeed === 'REQUIRED' ? 'is required here' : 'helps here'}: practise it in Echo, a few minutes a day.</p>}
     <details><summary>Read the posting</summary><p className="harbor-description">{job.description}</p>{job.tags.length > 0 && <small>Tags: {job.tags.join(', ')}</small>}</details>
     <div className="harbor-actions">
-      {job.url && <a className="harbor-apply" href={job.url} target="_blank" rel="noreferrer" onClick={() => { if (!applicationStatus) onTrack(job, 'SAVED'); }}>Apply on the original posting ↗</a>}
+      {job.url && <a className="harbor-apply" href={job.url} target="_blank" rel="noreferrer" onClick={() => { if (!applicationStatus) onTrack(job, 'SAVED'); }}>{job.source === 'COMPANY' ? `Apply on ${job.company}’s site ↗` : 'Apply on the original posting ↗'}</a>}
       {!applicationStatus && <button type="button" className="secondary" onClick={() => onTrack(job, 'SAVED')}>Save</button>}
       {applicationStatus !== 'APPLIED' && <button type="button" className={job.url ? 'secondary' : ''} onClick={() => onTrack(job, 'APPLIED')}>{sample ? 'Mark as applied' : 'I have applied'}</button>}
     </div>

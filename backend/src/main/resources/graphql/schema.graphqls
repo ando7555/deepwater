@@ -1,6 +1,8 @@
 type Query {
   echoHome: EchoHome!
   teacherLessons: [TeacherLesson!]!
+  "True when the signed-in account is the course owner (the configured teacher account)."
+  echoCourseOwner: Boolean!
   "The signed-in learner's phrase cards for their current language, due cards first."
   echoCards: [EchoCard!]!
   "The signed-in person's own details. Shared by all Deepwater products; never shown to other people."
@@ -15,6 +17,10 @@ type Mutation {
   saveEchoLessonDraft(input: LessonDraftInput!): TeacherLesson!
   publishEchoLesson(lessonId: ID!): TeacherLesson!
   unpublishEchoLesson(lessonId: ID!): TeacherLesson!
+  "Publishes every draft in one level (band: A1, A2, B1, PD3 …) of one language at once."
+  publishEchoLevel(languageCode: String!, band: String!): LevelPublished!
+  "Saves the lessons in a lesson file (JSON: one lesson, a list, or {lessons:[…]}) as drafts. All or nothing."
+  importEchoLessonFile(content: String!): LessonImport!
   saveEchoCard(front: String!, back: String!, lessonId: ID): EchoCard!
   "Saves a pasted list of 1–100 cards at once; one invalid pair saves nothing."
   saveEchoCards(cards: [EchoCardInput!]!): [EchoCard!]!
@@ -246,7 +252,27 @@ type PersonProfile {
   city: String
   country: String
   nativeLanguage: String
+  "Why the person is learning. Private."
   about: String
+  "The first name other people see where a product shows the profile (Amber)."
+  publicName: String
+  "ISO date, for example 1994-05-27."
+  birthDate: String
+  "Whole years from birthDate."
+  age: Int
+  "A short public bio."
+  bio: String
+  languages: [KnownLanguage!]!
+  photos: [ProfilePhoto!]!
+}
+type KnownLanguage {
+  language: String!
+  "NATIVE, FLUENT, GOOD or BASIC"
+  level: String!
+}
+type ProfilePhoto {
+  id: ID!
+  position: Int!
 }
 input PersonProfileInput {
   name: String!
@@ -255,4 +281,24 @@ input PersonProfileInput {
   country: String
   nativeLanguage: String
   about: String
+  publicName: String
+  birthDate: String
+  bio: String
+  "Leave out to keep the saved list."
+  languages: [KnownLanguageInput!]
+}
+input KnownLanguageInput {
+  language: String!
+  level: String!
+}
+
+type LevelPublished {
+  band: String!
+  published: Int!
+  titles: [String!]!
+}
+
+type LessonImport {
+  saved: Int!
+  titles: [String!]!
 }

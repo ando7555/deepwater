@@ -1,0 +1,280 @@
+{
+  "country": "DK",
+  "countryName": "Denmark",
+  "checkedOn": "2026-12-02",
+  "disclaimer": "A plain checklist built from the official Danish sites linked on each step, checked on 2 December 2026. It is not legal advice: rules, amounts and fees change, and the official page decides.",
+  "phases": [
+    {
+      "id": "before",
+      "title": "Before you move"
+    },
+    {
+      "id": "arrive",
+      "title": "First weeks in Denmark"
+    },
+    {
+      "id": "settle",
+      "title": "Settle in"
+    }
+  ],
+  "steps": [
+    {
+      "id": "job",
+      "phase": "before",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [],
+      "title": "Get a job offer in Denmark",
+      "why": "Your work permit (if you need one) and your tax card both start from a job offer.",
+      "how": [
+        "Search matched jobs in Harbor and filter to Denmark.",
+        "Track each application; when you mark one as Offer, this step can be ticked."
+      ],
+      "app": "jobs"
+    },
+    {
+      "id": "permit-scheme",
+      "phase": "before",
+      "tracks": [
+        "NON_EU"
+      ],
+      "after": [],
+      "title": "Check which work-permit scheme fits your offer",
+      "why": "Citizens outside the EU/EEA and Switzerland need a residence and work permit before they start work.",
+      "how": [
+        "Pay Limit Scheme: the job must pay at least the yearly minimum (SIRI lists DKK 552,000 for 2026; it changes every 1 January) for at least 30 hours a week.",
+        "Supplementary Pay Limit Scheme: a lower minimum (SIRI lists DKK 446,000 for 2026), and the job must have been posted on Jobnet and EURES for at least two weeks.",
+        "Fast-Track Scheme: the employer must be certified by SIRI."
+      ],
+      "source": {
+        "name": "New to Denmark (SIRI): work schemes",
+        "url": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme"
+      }
+    },
+    {
+      "id": "permit-apply",
+      "phase": "before",
+      "tracks": [
+        "NON_EU"
+      ],
+      "after": [
+        "job",
+        "permit-scheme"
+      ],
+      "title": "Apply for the residence and work permit",
+      "why": "You may only start work once the permit is granted.",
+      "how": [
+        "Create a case order ID and pay the fee before you apply (SIRI lists DKK 6,810).",
+        "Your employer fills in its part of the application form (AR1) first; SIRI emails you when it is your turn.",
+        "Have your biometrics recorded no later than 14 days after you apply, at a Danish mission or application centre where you live.",
+        "Normal processing time is about one month, up to three if SIRI needs more information."
+      ],
+      "source": {
+        "name": "New to Denmark (SIRI): Pay Limit Scheme",
+        "url": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme"
+      }
+    },
+    {
+      "id": "tax-number",
+      "phase": "before",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [
+        "job"
+      ],
+      "title": "Apply for a personal tax number and tax card",
+      "why": "Your tax card tells your employer how much tax to take from your pay.",
+      "how": [
+        "You can apply up to one month before you start working in Denmark.",
+        "With the form complete and the documents attached, the Tax Agency says you get a preliminary income assessment within two weeks."
+      ],
+      "source": {
+        "name": "Danish Tax Agency: first steps when you move",
+        "url": "https://skat.dk/en-us/individuals/cross-border-tax-matters/first-steps"
+      }
+    },
+    {
+      "id": "home",
+      "phase": "before",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [],
+      "title": "Find a home where you can register",
+      "why": "You cannot get a CPR number before you have found a place to live and actually live there.",
+      "how": [
+        "Make sure the contract lets you register your address there.",
+        "Keep the rental contract: it is your proof of accommodation."
+      ],
+      "source": {
+        "name": "International House Copenhagen: CPR step by step",
+        "url": "https://ihcph.kk.dk/registration-guidance/step-by-step-guide-eu-citizens"
+      }
+    },
+    {
+      "id": "danish-start",
+      "phase": "before",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [],
+      "title": "Start Danish now, before you arrive",
+      "why": "Harbor shows which postings ask for Danish; starting before you arrive gives you a head start.",
+      "how": [
+        "Do a few minutes of the Danish course in Echo every day."
+      ],
+      "app": "echo"
+    },
+    {
+      "id": "eu-residence",
+      "phase": "arrive",
+      "tracks": [
+        "EU"
+      ],
+      "after": [],
+      "title": "Get your EU residence document from SIRI",
+      "why": "EU/EEA and Swiss citizens staying longer than three months need it, and it must be valid on the day of your CPR appointment.",
+      "how": [
+        "Book an appointment with SIRI and fill in form OD1A beforehand.",
+        "The document must be no older than 6 months on the day of your CPR appointment."
+      ],
+      "source": {
+        "name": "Life in Denmark: residence for EU/EEA/Swiss citizens",
+        "url": "https://lifeindenmark.borger.dk/settle-in-denmark/residence-in-denmark/residence-in-denmark-for-eu-eea-swiss-citizens"
+      }
+    },
+    {
+      "id": "cpr",
+      "phase": "arrive",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [
+        "home",
+        "eu-residence",
+        "permit-apply"
+      ],
+      "title": "Register your address and get a CPR number",
+      "why": "You need it for MitID, the health insurance card and free Danish lessons.",
+      "how": [
+        "Bring your passport or national ID and proof of your Danish address; foreign certificates may need a translation into Danish, English or a Nordic language.",
+        "Apply online, then book the in-person appointment from the link you are emailed; processing can take 2 to 3 weeks.",
+        "Everyone in the same case must come to the appointment together."
+      ],
+      "source": {
+        "name": "International House Copenhagen: CPR step by step",
+        "url": "https://ihcph.kk.dk/registration-guidance/step-by-step-guide-eu-citizens"
+      }
+    },
+    {
+      "id": "health-card",
+      "phase": "arrive",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [
+        "cpr"
+      ],
+      "title": "Receive your yellow health insurance card",
+      "why": "It is part of your CPR registration and carries your CPR number.",
+      "how": [
+        "It is issued as part of CPR registration and usually arrives 2 to 3 weeks later."
+      ],
+      "source": {
+        "name": "Life in Denmark: when you arrive",
+        "url": "https://lifeindenmark.borger.dk/theme/when-you-arrive"
+      }
+    },
+    {
+      "id": "mitid",
+      "phase": "arrive",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [
+        "cpr"
+      ],
+      "title": "Get MitID, your digital ID",
+      "why": "You need it to log in to the Tax Agency's E-tax (TastSelv), among other public services.",
+      "how": [
+        "Get it at your bank, or in person at a Citizen Service Centre (Borgerservice)."
+      ],
+      "source": {
+        "name": "Danish Tax Agency: first steps when you move",
+        "url": "https://skat.dk/en-us/individuals/cross-border-tax-matters/first-steps"
+      }
+    },
+    {
+      "id": "bank",
+      "phase": "arrive",
+      "tracks": [
+        "NON_EU"
+      ],
+      "after": [
+        "permit-apply"
+      ],
+      "title": "Open a Danish bank account",
+      "why": "On the Pay Limit schemes it is a condition: open it within 180 days of the permit being granted.",
+      "how": [
+        "Ask the bank which documents it needs from a newcomer."
+      ],
+      "source": {
+        "name": "New to Denmark (SIRI): Pay Limit Scheme",
+        "url": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme"
+      }
+    },
+    {
+      "id": "tax-card",
+      "phase": "arrive",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [
+        "mitid",
+        "tax-number"
+      ],
+      "title": "Check your tax card in E-tax (TastSelv)",
+      "why": "Your tax card sits at the top of your preliminary income assessment; wrong numbers mean wrong tax.",
+      "how": [
+        "Log in to TastSelv with MitID and complete your preliminary income assessment (forskudsopgørelse).",
+        "Have your expected pay, other income and deductions ready."
+      ],
+      "source": {
+        "name": "Danish Tax Agency: preliminary income assessment",
+        "url": "https://skat.dk/en-us/individuals/preliminary-income-assessment/preliminary-income-assessment-forskudsopgoerelse"
+      }
+    },
+    {
+      "id": "danish-course",
+      "phase": "settle",
+      "tracks": [
+        "EU",
+        "NON_EU"
+      ],
+      "after": [
+        "cpr"
+      ],
+      "title": "Sign up for Danish lessons at a language centre",
+      "why": "Life in Denmark says foreign workers and their partners have free access to Danish courses for up to 3 years.",
+      "how": [
+        "You need a CPR number and an address registered in your municipality.",
+        "Contact your municipality for the language centre near you; keep practising in Echo between lessons."
+      ],
+      "source": {
+        "name": "Life in Denmark: Danish language training",
+        "url": "https://lifeindenmark.borger.dk/leisure-and-networking/Danish-language-training"
+      },
+      "app": "echo"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "pl-c1-02-argument",
+  "languageCode": "pl",
+  "title": "Wprawdzie…, jednak…: arguing with nuance",
+  "level": "C1 · argumentacja",
+  "topic": "Advanced linking",
+  "objective": "Concede, contrast and add arguments like an advanced writer.",
+  "explanation": "Concede then contrast: “Wprawdzie praca zdalna jest wygodna, jednak może izolować.” Add: “Co więcej, …”, “Ponadto …”. Contrast: “Niemniej jednak …”, “Z drugiej strony …”. Cause and result: “W związku z tym …”, “Zważywszy na to, że …”. Stance: “Trudno się nie zgodzić z tezą, że …”, “Należy jednak podkreślić, że …”.",
+  "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
+  "skillKey": "polish.writing.argument-c1",
+  "sortOrder": 51,
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Completes “Wprawdzie to drogie, …”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: wprawdzie … jednak.",
+      "feedbackIncorrect": "Wprawdzie pairs with jednak.",
+      "options": [
+        {
+          "key": "A",
+          "text": "jednak warto to kupić."
+        },
+        {
+          "key": "B",
+          "text": "co więcej, tanie."
+        },
+        {
+          "key": "C",
+          "text": "ponadto drogie."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Moreover” in formal Polish: ___ więcej",
+      "expectedAnswer": "Co",
+      "feedbackCorrect": "Correct: co więcej.",
+      "feedbackIncorrect": "Co więcej = moreover.",
+      "acceptedAnswers": [
+        "co"
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "“Nevertheless”: niemniej ___",
+      "expectedAnswer": "jednak",
+      "feedbackCorrect": "Correct.",
+      "feedbackIncorrect": "Niemniej jednak."
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "“Considering that …”",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right.",
+      "feedbackIncorrect": "Zważywszy na to, że …",
+      "options": [
+        {
+          "key": "A",
+          "text": "Zważywszy na to, że …"
+        },
+        {
+          "key": "B",
+          "text": "Na przykład, że …"
+        },
+        {
+          "key": "C",
+          "text": "Po pierwsze, że …"
+        }
+      ]
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write a paragraph (about 100 words) on remote work, using wprawdzie … jednak, co więcej and niemniej jednak."
+    }
+  ]
+}
