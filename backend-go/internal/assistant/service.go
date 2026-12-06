@@ -2,7 +2,6 @@ package assistant
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -299,7 +298,7 @@ func finished(step *Step, emit Emit) bool {
 }
 
 func (s *Service) runTool(ctx context.Context, accountID string, call ToolCall, p Profile, emit Emit) ToolResult {
-	args, _ := json.Marshal(orEmpty(call.Input))
+	args, _ := store.Marshal(orEmpty(call.Input))
 	emit(event("TOOL_CALL_START", "toolCallId", call.ID, "toolCallName", call.Name))
 	emit(event("TOOL_CALL_ARGS", "toolCallId", call.ID, "delta", string(args)))
 	emit(event("TOOL_CALL_END", "toolCallId", call.ID))

@@ -3,6 +3,7 @@ package exam
 import (
 	"net/http"
 
+	"github.com/ando7555/deepwater/backend-go/internal/store"
 	"github.com/ando7555/deepwater/backend-go/internal/web"
 )
 
@@ -13,7 +14,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		return web.JSON(w, map[string]any{"exam": e, "passPercent": s.Pass(), "aiExaminer": s.AIExaminer()})
+		return web.JSON(w, (&store.Ordered{}).Set("exam", e).Set("passPercent", s.Pass()).Set("aiExaminer", s.AIExaminer()))
 	}))
 	mux.Handle("POST /api/v1/exam/{examId}/attempts", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		var body *struct {

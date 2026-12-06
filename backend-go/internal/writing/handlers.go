@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/ando7555/deepwater/backend-go/internal/store"
 	"github.com/ando7555/deepwater/backend-go/internal/web"
 )
 
@@ -18,7 +19,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 		if s.Checker != nil {
 			shares = s.Checker.SharesWith()
 		}
-		return web.JSON(w, map[string]any{"tasks": s.ForLanguage(r.URL.Query().Get("language")), "aiCheck": s.Checker != nil, "aiSharesWith": shares})
+		return web.JSON(w, (&store.Ordered{}).Set("tasks", s.ForLanguage(r.URL.Query().Get("language"))).Set("aiCheck", s.Checker != nil).Set("aiSharesWith", shares))
 	}))
 	mux.Handle("POST /api/v1/writing/tasks/{taskId}/submissions", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		r.Body = http.MaxBytesReader(w, r.Body, 16<<20)

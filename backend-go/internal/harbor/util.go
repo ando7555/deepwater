@@ -1,15 +1,15 @@
 package harbor
 
 import (
-	"encoding/json"
 	"time"
 	"unicode/utf16"
 
+	"github.com/ando7555/deepwater/backend-go/internal/store"
 	"github.com/ando7555/deepwater/backend-go/internal/text"
 )
 
 func quote(s string) string {
-	b, _ := json.Marshal(s)
+	b, _ := store.Marshal(s)
 	return string(b)
 }
 

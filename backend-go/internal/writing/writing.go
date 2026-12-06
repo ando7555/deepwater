@@ -181,7 +181,7 @@ func (s *Service) Submit(ctx context.Context, accountID, taskID string, uploads 
 			slog.WarnContext(ctx, "handwriting AI check failed", "task", taskID, "error", err)
 			note = text.Ptr("The AI check did not work this time. Your teacher will check the text by hand.")
 		} else {
-			raw, _ := json.Marshal(c)
+			raw, _ := store.Marshal(c)
 			aiCheck = text.Ptr(string(raw))
 		}
 	} else {
@@ -283,7 +283,7 @@ func (s *Service) Verify(ctx context.Context, teacherID, id string, v *Verificat
 	check := Check{Transcript: text.Deref(transcript), Words: words, MinWords: task.MinWords, MaxWords: task.MaxWords, PenaltyPercent: penalty,
 		Marks: marks, MissingPoints: missing, Criteria: criteria, ScorePercent: score, Level: level, Comment: Cut(text.Deref(v.Comment), 500),
 		CommentEnglish: Cut(text.Deref(v.CommentEnglish), 500), Legibility: Cut(text.Deref(v.Legibility), 300), MarkedBy: "TEACHER"}
-	raw, _ := json.Marshal(check)
+	raw, _ := store.Marshal(check)
 	err = s.DB.Tx(ctx, func(q store.Q) error {
 		if _, err := q.Exec(ctx, "update writing_submissions set status=$1,final_check=$2,verified_by=$3,verified_at=current_timestamp where id=$4",
 			verified, string(raw), teacherID, id); err != nil {

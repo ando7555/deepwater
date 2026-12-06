@@ -70,7 +70,7 @@ func (p *Profiles) ImportCV(ctx context.Context, accountID, fileName string, doc
 	next := &TalentProfile{Headline: d.headline, Summary: d.summary, Skills: d.skills, YearsExperience: d.years, Languages: d.languages,
 		Citizenship: current.Citizenship, TargetCountries: current.TargetCountries, RemotePreference: current.RemotePreference,
 		CVFileName: &fileName, HasCV: true}
-	check, _ := json.Marshal(checkCV(doc.text, doc.layout))
+	check, _ := store.Marshal(checkCV(doc.text, doc.layout))
 	err = p.DB.Tx(ctx, func(q store.Q) error {
 		if err := save(ctx, q, accountID, next, &doc.text); err != nil {
 			return err

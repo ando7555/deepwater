@@ -61,10 +61,25 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 		e = &Error{http.StatusInternalServerError,
 			"Something went wrong on our side. Try again, and quote the request id if it keeps happening."}
 	}
-	Problem(w, r, e.Status, e.Detail)
+	// Java's ProblemDetailsAdvice writes these fields in alphabetical order (Jackson sorts ProblemDetail's
+	// properties) and leaves out the default type, so the Go answer does the same.
+	body := adviceProblem{Detail: e.Detail, Instance: r.URL.Path, Status: e.Status, Title: http.StatusText(e.Status),
+		RequestID: RequestID(r.Context())}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(e.Status)
+	_ = json.NewEncoder(w).Encode(body)
 }
 
-// Problem writes one problem detail: type, title, status, detail, instance and requestId, in Spring's order.
+type adviceProblem struct {
+	Detail    string `json:"detail"`
+	Instance  string `json:"instance"`
+	Status    int    `json:"status"`
+	Title     string `json:"title"`
+	RequestID string `json:"requestId,omitempty"`
+}
+
+// Problem writes the sign-in problem the way the Java security entry point does: type, title, status, detail,
+// instance and requestId.
 func Problem(w http.ResponseWriter, r *http.Request, status int, detail string) {
 	body := orderedProblem{Type: "about:blank", Title: http.StatusText(status), Status: status, Detail: detail,
 		Instance: r.URL.Path, RequestID: RequestID(r.Context())}
@@ -89,7 +104,9 @@ func JSON(w http.ResponseWriter, v any) error { return JSONStatus(w, http.Status
 func JSONStatus(w http.ResponseWriter, status int, v any) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	return json.NewEncoder(w).Encode(v)
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false) // "&" stays "&", as Jackson writes it
+	return enc.Encode(v)
 }
 
 // NoContent answers 204.

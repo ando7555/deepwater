@@ -2,7 +2,6 @@ package assistant
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -149,7 +148,7 @@ func (s *SSE) Send(event *store.Ordered) {
 	if s.closed {
 		return
 	}
-	b, err := json.Marshal(event)
+	b, err := store.Marshal(event)
 	if err == nil {
 		_, err = fmt.Fprintf(s.w, "data:%s\n\n", b)
 	}

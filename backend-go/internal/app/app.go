@@ -6,6 +6,7 @@ import (
 	"context"
 	"net/http"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql/playground"
@@ -139,6 +140,19 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 		return web.JSON(w, map[string]string{"status": "UP"})
 	}))
 	mux.Handle("/", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
+		// The catch-all also gets known paths called with the wrong method; Spring answers those with 405.
+		var allowed []string
+		for _, m := range []string{"GET", "POST", "PUT", "DELETE", "PATCH"} {
+			probe := r.Clone(r.Context())
+			probe.Method = m
+			if _, pattern := mux.Handler(probe); pattern != "/" && pattern != "" {
+				allowed = append(allowed, m)
+			}
+		}
+		if len(allowed) > 0 {
+			w.Header().Set("Allow", strings.Join(allowed, ", "))
+			return web.Errorf(http.StatusMethodNotAllowed, "Method '%s' is not supported.", r.Method)
+		}
 		return web.NotFound("No static resource " + r.URL.Path[1:] + ".")
 	}))
 

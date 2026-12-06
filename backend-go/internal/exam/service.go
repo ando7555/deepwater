@@ -156,7 +156,7 @@ func (s *Service) Submit(ctx context.Context, accountID, examID string, given ma
 	r := &Result{ID: web.NewUUID(), ExamID: e.ID, CreatedAt: text.Instant(time.Now()), Parts: parts, AveragePercent: average,
 		PassPercent: pass, Ready: ready, TargetLevel: e.Level, LevelEstimate: level, ExaminerLevel: review.OverallLevel,
 		ExaminerSummary: review.OverallSummary, Verdict: verdict, MarkedBy: review.MarkedBy}
-	raw, _ := json.Marshal(r)
+	raw, _ := store.Marshal(r)
 	_, err = s.DB.Exec(ctx, "insert into exam_attempts(id,account_id,exam_id,eligible,level_estimate,average_percent,result) values($1,$2,$3,$4,$5,$6,$7)",
 		r.ID, accountID, e.ID, ready, level, average, string(raw))
 	return r, err

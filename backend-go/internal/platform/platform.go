@@ -13,6 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/ando7555/deepwater/backend-go/internal/store"
+	"github.com/ando7555/deepwater/backend-go/internal/text"
 	"github.com/ando7555/deepwater/backend-go/internal/web"
 )
 
@@ -43,8 +44,8 @@ const sessionTTL = 7 * 24 * time.Hour
 
 // Register creates a password account and signs it in.
 func (s *Service) Register(ctx context.Context, name, email, password string) (*Session, error) {
-	if strings.TrimSpace(name) == "" || len([]rune(name)) > 160 || !emailPattern.MatchString(email) || len(email) > 320 ||
-		len([]rune(password)) < 12 || len([]rune(password)) > 72 {
+	if strings.TrimSpace(name) == "" || text.Len(name) > 160 || !emailPattern.MatchString(email) || len(email) > 320 ||
+		text.Len(password) < 12 || text.Len(password) > 72 {
 		return nil, web.BadRequest("Enter a name, valid email, and password of 12 to 72 characters.")
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), 10)

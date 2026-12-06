@@ -4,7 +4,6 @@ package tools
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -13,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ando7555/deepwater/backend-go/internal/store"
 	"github.com/ando7555/deepwater/backend-go/internal/web"
 )
 
@@ -149,7 +149,7 @@ func (r *Registry) Call(ctx context.Context, accountID string, t *Tool, args map
 		slog.Warn("tool failed", "tool", t.Name, "error", err)
 		return Outcome{"The tool failed on the Deepwater side. Try again later.", true}
 	}
-	b, err := json.Marshal(result)
+	b, err := store.Marshal(result)
 	if err != nil {
 		return Outcome{"The tool failed on the Deepwater side. Try again later.", true}
 	}
