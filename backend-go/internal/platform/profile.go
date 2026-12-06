@@ -59,9 +59,14 @@ const MaxLanguages = 10
 var levels = map[string]bool{"NATIVE": true, "FLUENT": true, "GOOD": true, "BASIC": true}
 
 func (p *Profiles) Profile(ctx context.Context, accountID string) (*PersonProfile, error) {
+	return p.ProfileIn(ctx, p.DB, accountID)
+}
+
+// ProfileIn reads the profile through q, so a transaction sees its own uncommitted changes.
+func (p *Profiles) ProfileIn(ctx context.Context, q store.Q, accountID string) (*PersonProfile, error) {
 	var out PersonProfile
 	var birth *time.Time
-	err := p.DB.QueryRow(ctx, `select a.name,a.email,a.email_verified,p.phone,p.city,p.country,p.native_language,p.about,
+	err := q.QueryRow(ctx, `select a.name,a.email,a.email_verified,p.phone,p.city,p.country,p.native_language,p.about,
 		p.public_name,p.birth_date,p.bio from accounts a left join person_profiles p on p.account_id=a.id where a.id=$1`, accountID).
 		Scan(&out.Name, &out.Email, &out.EmailVerified, &out.Phone, &out.City, &out.Country, &out.NativeLanguage, &out.About,
 			&out.PublicName, &birth, &out.Bio)
