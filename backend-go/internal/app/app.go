@@ -7,7 +7,11 @@ import (
 	"net/http"
 	"path/filepath"
 
+	"github.com/99designs/gqlgen/graphql/playground"
+
 	"github.com/ando7555/deepwater/backend-go/internal/config"
+	"github.com/ando7555/deepwater/backend-go/internal/echo"
+	"github.com/ando7555/deepwater/backend-go/internal/graph"
 	"github.com/ando7555/deepwater/backend-go/internal/mail"
 	"github.com/ando7555/deepwater/backend-go/internal/notify"
 	"github.com/ando7555/deepwater/backend-go/internal/platform"
@@ -60,6 +64,16 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 		Verification: &platform.Verification{DB: db, Mail: mailer, FrontendURL: c.FrontendBaseURL},
 		Profiles:     profiles, Photos: photos, Accounts: &platform.Accounts{DB: db},
 		FrontendURL: c.FrontendBaseURL, StateCookiePath: c.StateCookiePath}).Routes(mux)
+
+	// Echo, served over GraphQL with the Java backend's schema file
+	echoService := &echo.Service{DB: db}
+	if err := echo.ImportCatalog(ctx, db, filepath.Join(c.ResourcesDir, "echo", "catalog")); err != nil {
+		return nil, err
+	}
+	gql := graph.Handler(&graph.Resolver{Echo: echoService, Cards: &echo.Cards{DB: db},
+		Course: &echo.Course{DB: db, Echo: echoService}, Platform: plat, Profiles: profiles})
+	mux.Handle("/graphql", gql)
+	mux.Handle("GET /graphiql", playground.Handler("Deepwater GraphQL", "/graphql"))
 
 	mux.Handle("GET /actuator/health", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		if err := db.Ping(r.Context()); err != nil {

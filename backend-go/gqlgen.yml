@@ -1,0 +1,46 @@
+# gqlgen generates the GraphQL plumbing from the SAME schema file the Java backend uses.
+# Regenerate after a schema change: go run github.com/99designs/gqlgen generate
+schema:
+  - ../backend/src/main/resources/graphql/schema.graphqls
+exec:
+  filename: internal/graph/generated.go
+  package: graph
+model:
+  filename: internal/graph/models_gen.go
+  package: graph
+resolver:
+  layout: single-file
+  filename: internal/graph/resolver.go
+  package: graph
+  type: Resolver
+struct_tag: json
+omit_slice_element_pointers: true
+models:
+  ID:
+    model: github.com/99designs/gqlgen/graphql.ID
+  Int:
+    model: github.com/99designs/gqlgen/graphql.Int
+  EchoHome: {model: github.com/ando7555/deepwater/backend-go/internal/echo.EchoHome}
+  EchoLearnerProfile: {model: github.com/ando7555/deepwater/backend-go/internal/echo.LearnerProfile}
+  EchoLesson: {model: github.com/ando7555/deepwater/backend-go/internal/echo.LessonCard}
+  EchoAudioLesson: {model: github.com/ando7555/deepwater/backend-go/internal/echo.AudioLessonContent}
+  TeacherAudioLesson: {model: github.com/ando7555/deepwater/backend-go/internal/echo.AudioLessonContent}
+  EchoExercise: {model: github.com/ando7555/deepwater/backend-go/internal/echo.Exercise}
+  EchoExerciseOption: {model: github.com/ando7555/deepwater/backend-go/internal/echo.ExerciseOption}
+  ExerciseOptionInput: {model: github.com/ando7555/deepwater/backend-go/internal/echo.ExerciseOption}
+  TeacherLesson: {model: github.com/ando7555/deepwater/backend-go/internal/echo.TeacherLesson}
+  TeacherExercise: {model: github.com/ando7555/deepwater/backend-go/internal/echo.TeacherExercise}
+  LessonDraftInput: {model: github.com/ando7555/deepwater/backend-go/internal/echo.LessonDraft}
+  ExerciseDraftInput: {model: github.com/ando7555/deepwater/backend-go/internal/echo.ExerciseDraft}
+  AudioLessonDraftInput: {model: github.com/ando7555/deepwater/backend-go/internal/echo.AudioLessonDraft}
+  PracticeResult: {model: github.com/ando7555/deepwater/backend-go/internal/echo.PracticeResult}
+  AudioPracticeResult: {model: github.com/ando7555/deepwater/backend-go/internal/echo.AudioPracticeResult}
+  EchoCard: {model: github.com/ando7555/deepwater/backend-go/internal/echo.EchoCard}
+  EchoCardInput: {model: github.com/ando7555/deepwater/backend-go/internal/echo.CardInput}
+  LevelPublished: {model: github.com/ando7555/deepwater/backend-go/internal/echo.LevelPublished}
+  LessonImport: {model: github.com/ando7555/deepwater/backend-go/internal/echo.LessonImport}
+  PersonProfile: {model: github.com/ando7555/deepwater/backend-go/internal/platform.PersonProfile}
+  PersonProfileInput: {model: github.com/ando7555/deepwater/backend-go/internal/platform.PersonProfileInput}
+  KnownLanguage: {model: github.com/ando7555/deepwater/backend-go/internal/platform.KnownLanguage}
+  KnownLanguageInput: {model: github.com/ando7555/deepwater/backend-go/internal/platform.KnownLanguage}
+  ProfilePhoto: {model: github.com/ando7555/deepwater/backend-go/internal/platform.Photo}

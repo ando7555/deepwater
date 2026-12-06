@@ -45,7 +45,7 @@ type PersonProfileInput struct {
 	PublicName     *string
 	BirthDate      *string
 	Bio            *string
-	Languages      *[]KnownLanguage
+	Languages      []KnownLanguage // nil = keep the saved list
 }
 
 // Profiles is PersonProfileService.
@@ -108,7 +108,7 @@ func (p *Profiles) Update(ctx context.Context, accountID string, in PersonProfil
 	}
 	var langs []KnownLanguage
 	if in.Languages != nil {
-		if langs, err = CleanLanguages(*in.Languages); err != nil {
+		if langs, err = CleanLanguages(in.Languages); err != nil {
 			return nil, err
 		}
 	}
