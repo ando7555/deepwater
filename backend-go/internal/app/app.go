@@ -6,17 +6,22 @@ import (
 	"context"
 	"net/http"
 	"path/filepath"
+	"time"
 
 	"github.com/99designs/gqlgen/graphql/playground"
 
+	"github.com/ando7555/deepwater/backend-go/internal/ai"
 	"github.com/ando7555/deepwater/backend-go/internal/config"
 	"github.com/ando7555/deepwater/backend-go/internal/echo"
+	"github.com/ando7555/deepwater/backend-go/internal/exam"
 	"github.com/ando7555/deepwater/backend-go/internal/graph"
 	"github.com/ando7555/deepwater/backend-go/internal/mail"
 	"github.com/ando7555/deepwater/backend-go/internal/notify"
 	"github.com/ando7555/deepwater/backend-go/internal/platform"
+	"github.com/ando7555/deepwater/backend-go/internal/pricing"
 	"github.com/ando7555/deepwater/backend-go/internal/store"
 	"github.com/ando7555/deepwater/backend-go/internal/web"
+	"github.com/ando7555/deepwater/backend-go/internal/writing"
 )
 
 // App is the running backend.
@@ -75,6 +80,27 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 	mux.Handle("/graphql", gql)
 	mux.Handle("GET /graphiql", playground.Handler("Deepwater GraphQL", "/graphql"))
 
+	// exams: Claude marks open answers when ANTHROPIC_API_KEY is set, otherwise the fixed rubric does
+	content, err := exam.LoadContent(filepath.Join(c.ResourcesDir, "exam"))
+	if err != nil {
+		return nil, err
+	}
+	var assessor exam.Assessor = exam.Rules{}
+	if c.AnthropicKey != "" {
+		assessor = exam.NewClaude(c.AnthropicKey, c.ExamAIModel)
+	}
+	(&exam.Service{Content: content, Assessor: assessor, DB: db, PassPercent: c.ExamPassPct}).Routes(mux)
+
+	// handwriting check
+	tasks, err := writing.LoadTasks(filepath.Join(c.ResourcesDir, "writing", "tasks.json"))
+	if err != nil {
+		return nil, err
+	}
+	(&writing.Service{DB: db, Tasks: tasks, Checker: writingChecker(c)}).Routes(mux)
+
+	// pricing
+	(&pricing.Handler{Links: c.PaymentLinks}).Routes(mux)
+
 	mux.Handle("GET /actuator/health", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		if err := db.Ping(r.Context()); err != nil {
 			return web.JSONStatus(w, http.StatusServiceUnavailable, map[string]string{"status": "DOWN"})
@@ -96,4 +122,30 @@ func (a *App) Close() {
 		f()
 	}
 	a.DB.Close()
+}
+
+// writingChecker mirrors WritingConfiguration: the AI check is on only with a Gemini or OpenAI-compatible provider
+// and a key; otherwise submissions wait for a teacher.
+func writingChecker(c config.Config) writing.Checker {
+	gemini := c.AssistantProv == "gemini"
+	if (!gemini && c.AssistantProv != "openai-compatible") || c.CompatKey == "" {
+		return nil
+	}
+	url, model, company := c.CompatURL, c.WritingModel, c.CompatCompany
+	if url == "" && gemini {
+		url = ai.GeminiURL
+	}
+	if model == "" {
+		model = c.CompatModel
+	}
+	if model == "" {
+		model = ai.GeminiModel
+	}
+	if company == "" {
+		company = "the AI provider"
+		if gemini {
+			company = "Google"
+		}
+	}
+	return &writing.Vision{Client: ai.NewCompat(url, c.CompatKey, model, company, 120*time.Second)}
 }
