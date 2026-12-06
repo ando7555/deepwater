@@ -11,6 +11,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/playground"
 
 	"github.com/ando7555/deepwater/backend-go/internal/ai"
+	"github.com/ando7555/deepwater/backend-go/internal/amber"
 	"github.com/ando7555/deepwater/backend-go/internal/config"
 	"github.com/ando7555/deepwater/backend-go/internal/echo"
 	"github.com/ando7555/deepwater/backend-go/internal/exam"
@@ -97,6 +98,18 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 		return nil, err
 	}
 	(&writing.Service{DB: db, Tasks: tasks, Checker: writingChecker(c)}).Routes(mux)
+
+	// Amber: reports reach the owner; exam estimates feed "what I learn" when the member shows it
+	amberService := &amber.Service{DB: db, Profiles: profiles, Photos: photos, OnReport: owner.AmberReport,
+		ExamLanguage: func(id string) string {
+			if e, err := content.Exam(id); err == nil {
+				return e.Language
+			}
+			return ""
+		}}
+	conns := &amber.Connections{DB: db, Amber: amberService}
+	(&amber.Handlers{Amber: amberService, Connections: conns,
+		Meetings: &amber.Meetings{DB: db, Amber: amberService, Connections: conns}}).Routes(mux)
 
 	// pricing
 	(&pricing.Handler{Links: c.PaymentLinks}).Routes(mux)
