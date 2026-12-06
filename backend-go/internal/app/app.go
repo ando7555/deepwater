@@ -16,6 +16,7 @@ import (
 	"github.com/ando7555/deepwater/backend-go/internal/echo"
 	"github.com/ando7555/deepwater/backend-go/internal/exam"
 	"github.com/ando7555/deepwater/backend-go/internal/graph"
+	"github.com/ando7555/deepwater/backend-go/internal/harbor"
 	"github.com/ando7555/deepwater/backend-go/internal/mail"
 	"github.com/ando7555/deepwater/backend-go/internal/notify"
 	"github.com/ando7555/deepwater/backend-go/internal/platform"
@@ -111,6 +112,11 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 	(&amber.Handlers{Amber: amberService, Connections: conns,
 		Meetings: &amber.Meetings{DB: db, Amber: amberService, Connections: conns}}).Routes(mux)
 
+	// Harbor: sample postings at start, company job boards refreshed in the background
+	if err := harborModule(ctx, a, c, db, mux); err != nil {
+		return nil, err
+	}
+
 	// pricing
 	(&pricing.Handler{Links: c.PaymentLinks}).Routes(mux)
 
@@ -161,4 +167,33 @@ func writingChecker(c config.Config) writing.Checker {
 		}
 	}
 	return &writing.Vision{Client: ai.NewCompat(url, c.CompatKey, model, company, 120*time.Second)}
+}
+
+func harborModule(ctx context.Context, a *App, c config.Config, db *store.DB, mux *http.ServeMux) error {
+	dir := filepath.Join(c.ResourcesDir, "harbor")
+	catalog := &harbor.Catalog{DB: db}
+	if err := catalog.LoadSamples(ctx, filepath.Join(dir, "sample-jobs.json")); err != nil {
+		return err
+	}
+	companies, err := harbor.LoadCompanies(filepath.Join(dir, "companies.json"))
+	if err != nil {
+		return err
+	}
+	guide, err := harbor.LoadGuide(filepath.Join(dir, "move-denmark.json"))
+	if err != nil {
+		return err
+	}
+	client := &http.Client{Timeout: 30 * time.Second}
+	profiles := &harbor.Profiles{DB: db}
+	apps := &harbor.Applications{DB: db, Catalog: catalog}
+	boards := &harbor.CompanyJobs{Enabled: c.CompanyJobsOn, Registry: companies, Catalog: catalog, HTTP: client}
+	bg, cancel := context.WithCancel(context.Background())
+	a.stop = append(a.stop, cancel)
+	boards.Schedule(bg)
+	(&harbor.Handlers{Profiles: profiles, Applications: apps, Catalog: catalog, Companies: companies, CompanyJobs: boards,
+		Search:    &harbor.Search{Catalog: catalog, Profiles: profiles, Applications: apps},
+		Arbeitnow: &harbor.Arbeitnow{Enabled: c.ArbeitnowOn, BaseURL: c.ArbeitnowURL, Catalog: catalog, HTTP: client},
+		Logos:     &harbor.Logos{Registry: companies, IconURL: "https://www.google.com/s2/favicons?sz=128&domain=", HTTP: client},
+		Move:      &harbor.Move{DB: db, Guide: guide, Profiles: profiles, Applications: apps}}).Routes(mux)
+	return nil
 }
