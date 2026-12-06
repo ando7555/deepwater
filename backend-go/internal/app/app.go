@@ -1,0 +1,85 @@
+// Package app wires the modules together: the Go version of Spring's component scan and @Bean methods, written by
+// hand. Every dependency is visible here, in one file, in the order it is built.
+package app
+
+import (
+	"context"
+	"net/http"
+	"path/filepath"
+
+	"github.com/ando7555/deepwater/backend-go/internal/config"
+	"github.com/ando7555/deepwater/backend-go/internal/mail"
+	"github.com/ando7555/deepwater/backend-go/internal/notify"
+	"github.com/ando7555/deepwater/backend-go/internal/platform"
+	"github.com/ando7555/deepwater/backend-go/internal/store"
+	"github.com/ando7555/deepwater/backend-go/internal/web"
+)
+
+// App is the running backend.
+type App struct {
+	Config   config.Config
+	DB       *store.DB
+	Handler  http.Handler
+	Platform *platform.Service
+	stop     []func()
+}
+
+// New connects to the database, runs schema.sql and builds every module.
+func New(ctx context.Context, c config.Config) (*App, error) {
+	db, err := store.Open(ctx, c.DBURL, c.DBUser, c.DBPass)
+	if err != nil {
+		return nil, err
+	}
+	if err := db.Migrate(ctx, filepath.Join(c.ResourcesDir, "schema.sql")); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return Build(ctx, c, db)
+}
+
+// Build creates the modules on an open, migrated database (tests call it directly).
+func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
+	mailer, err := mail.New(c)
+	if err != nil {
+		return nil, err
+	}
+	owner, err := notify.New(c)
+	if err != nil {
+		return nil, err
+	}
+	a := &App{Config: c, DB: db}
+	mux := http.NewServeMux()
+
+	// platform
+	photos := &platform.Photos{DB: db}
+	profiles := &platform.Profiles{DB: db, Photos: photos}
+	plat := &platform.Service{DB: db, TeacherEmail: c.TeacherEmail, OwnerEmail: c.OwnerEmail,
+		Throttle: platform.NewLoginThrottle(), OnRegistered: owner.AccountRegistered}
+	a.Platform = plat
+	(&platform.Handlers{Platform: plat, Google: platform.NewGoogle(c.GoogleClientID, c.GoogleSecret, c.GoogleRedirectURI),
+		Verification: &platform.Verification{DB: db, Mail: mailer, FrontendURL: c.FrontendBaseURL},
+		Profiles:     profiles, Photos: photos, Accounts: &platform.Accounts{DB: db},
+		FrontendURL: c.FrontendBaseURL, StateCookiePath: c.StateCookiePath}).Routes(mux)
+
+	mux.Handle("GET /actuator/health", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
+		if err := db.Ping(r.Context()); err != nil {
+			return web.JSONStatus(w, http.StatusServiceUnavailable, map[string]string{"status": "DOWN"})
+		}
+		return web.JSON(w, map[string]string{"status": "UP"})
+	}))
+	mux.Handle("/", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
+		return web.NotFound("No static resource " + r.URL.Path[1:] + ".")
+	}))
+
+	// Outermost first: request id, then CORS, then the sign-in check, then the routes.
+	a.Handler = web.WithRequestID(web.WithCORS(c.CORSOrigins, web.WithAccount(plat.Resolve, mux)))
+	return a, nil
+}
+
+// Close stops background work and the database pool.
+func (a *App) Close() {
+	for _, f := range a.stop {
+		f()
+	}
+	a.DB.Close()
+}
