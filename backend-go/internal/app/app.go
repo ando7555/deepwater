@@ -12,17 +12,21 @@ import (
 
 	"github.com/ando7555/deepwater/backend-go/internal/ai"
 	"github.com/ando7555/deepwater/backend-go/internal/amber"
+	"github.com/ando7555/deepwater/backend-go/internal/assistant"
 	"github.com/ando7555/deepwater/backend-go/internal/config"
 	"github.com/ando7555/deepwater/backend-go/internal/echo"
 	"github.com/ando7555/deepwater/backend-go/internal/exam"
 	"github.com/ando7555/deepwater/backend-go/internal/graph"
 	"github.com/ando7555/deepwater/backend-go/internal/harbor"
 	"github.com/ando7555/deepwater/backend-go/internal/mail"
+	"github.com/ando7555/deepwater/backend-go/internal/mcp"
 	"github.com/ando7555/deepwater/backend-go/internal/notify"
 	"github.com/ando7555/deepwater/backend-go/internal/platform"
 	"github.com/ando7555/deepwater/backend-go/internal/pricing"
 	"github.com/ando7555/deepwater/backend-go/internal/store"
+	"github.com/ando7555/deepwater/backend-go/internal/tools"
 	"github.com/ando7555/deepwater/backend-go/internal/web"
+	"github.com/ando7555/deepwater/backend-go/internal/workspace"
 	"github.com/ando7555/deepwater/backend-go/internal/writing"
 )
 
@@ -91,7 +95,8 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 	if c.AnthropicKey != "" {
 		assessor = exam.NewClaude(c.AnthropicKey, c.ExamAIModel)
 	}
-	(&exam.Service{Content: content, Assessor: assessor, DB: db, PassPercent: c.ExamPassPct}).Routes(mux)
+	exams := &exam.Service{Content: content, Assessor: assessor, DB: db, PassPercent: c.ExamPassPct}
+	exams.Routes(mux)
 
 	// handwriting check
 	tasks, err := writing.LoadTasks(filepath.Join(c.ResourcesDir, "writing", "tasks.json"))
@@ -113,7 +118,14 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 		Meetings: &amber.Meetings{DB: db, Amber: amberService, Connections: conns}}).Routes(mux)
 
 	// Harbor: sample postings at start, company job boards refreshed in the background
-	if err := harborModule(ctx, a, c, db, mux); err != nil {
+	jobs, applications, err := harborModule(ctx, a, c, db, mux)
+	if err != nil {
+		return nil, err
+	}
+
+	// shared tools, the MCP server, Ask Deepwater and the owner's AI workspace
+	if err := aiModules(c, db, mux, tools.Modules{Echo: echoService, Cards: &echo.Cards{DB: db}, Jobs: jobs,
+		Applications: applications, Exams: exams, Amber: amberService}); err != nil {
 		return nil, err
 	}
 
@@ -169,19 +181,19 @@ func writingChecker(c config.Config) writing.Checker {
 	return &writing.Vision{Client: ai.NewCompat(url, c.CompatKey, model, company, 120*time.Second)}
 }
 
-func harborModule(ctx context.Context, a *App, c config.Config, db *store.DB, mux *http.ServeMux) error {
+func harborModule(ctx context.Context, a *App, c config.Config, db *store.DB, mux *http.ServeMux) (*harbor.Search, *harbor.Applications, error) {
 	dir := filepath.Join(c.ResourcesDir, "harbor")
 	catalog := &harbor.Catalog{DB: db}
 	if err := catalog.LoadSamples(ctx, filepath.Join(dir, "sample-jobs.json")); err != nil {
-		return err
+		return nil, nil, err
 	}
 	companies, err := harbor.LoadCompanies(filepath.Join(dir, "companies.json"))
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	guide, err := harbor.LoadGuide(filepath.Join(dir, "move-denmark.json"))
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	client := &http.Client{Timeout: 30 * time.Second}
 	profiles := &harbor.Profiles{DB: db}
@@ -190,10 +202,43 @@ func harborModule(ctx context.Context, a *App, c config.Config, db *store.DB, mu
 	bg, cancel := context.WithCancel(context.Background())
 	a.stop = append(a.stop, cancel)
 	boards.Schedule(bg)
+	search := &harbor.Search{Catalog: catalog, Profiles: profiles, Applications: apps}
 	(&harbor.Handlers{Profiles: profiles, Applications: apps, Catalog: catalog, Companies: companies, CompanyJobs: boards,
-		Search:    &harbor.Search{Catalog: catalog, Profiles: profiles, Applications: apps},
+		Search:    search,
 		Arbeitnow: &harbor.Arbeitnow{Enabled: c.ArbeitnowOn, BaseURL: c.ArbeitnowURL, Catalog: catalog, HTTP: client},
 		Logos:     &harbor.Logos{Registry: companies, IconURL: "https://www.google.com/s2/favicons?sz=128&domain=", HTTP: client},
 		Move:      &harbor.Move{DB: db, Guide: guide, Profiles: profiles, Applications: apps}}).Routes(mux)
+	return search, apps, nil
+}
+
+// aiModules builds the tool registry (member tools plus the workspace's), then the MCP server, the assistant and the
+// workspace. Java wired the same graph with @Component scanning and the ToolProvider SPI.
+func aiModules(c config.Config, db *store.DB, mux *http.ServeMux, m tools.Modules) error {
+	roles, err := workspace.LoadRoles(c.WorkspaceRoles)
+	if err != nil {
+		return err
+	}
+	ws := &workspace.Service{DB: db, Roles: roles, OwnerEmail: c.OwnerEmail}
+	registry, err := tools.NewRegistry(tools.BuiltIn(m), []tools.Provider{workspace.NewTools(ws)}, c.ToolsEnabled)
+	if err != nil {
+		return err
+	}
+	(&mcp.Server{Tools: registry, Version: c.MCPVersion}).Routes(mux)
+
+	model, err := assistant.ChooseModel(assistant.ModelSettings{Provider: c.AssistantProv, AnthropicKey: c.AnthropicKey,
+		Model: c.AssistantModel, Effort: c.AssistantEffort, OllamaURL: c.OllamaURL, OllamaModel: c.OllamaModel,
+		CompatURL: c.CompatURL, CompatKey: c.CompatKey, CompatModel: c.CompatModel, Company: c.CompatCompany,
+		Timeout: time.Duration(c.AssistantTimeoutSec) * time.Second})
+	if err != nil {
+		return err
+	}
+	ask, err := assistant.NewService(model, registry, assistant.Settings{MaxSteps: c.MaxSteps, MaxHistory: c.MaxHistory,
+		MaxMessageChars: c.MaxMessageChars, RunsPerHour: c.RunsPerHour, SystemPrompt: c.SystemPrompt,
+		Suggestions: c.Suggestions}, c.ResourcesDir)
+	if err != nil {
+		return err
+	}
+	(assistant.Handler{Assistant: ask, Consent: assistant.Consent{DB: db}}).Routes(mux)
+	(workspace.Handler{Workspace: ws, Voice: &workspace.Voice{Workspace: ws, Assistant: ask, Tools: registry}}).Routes(mux)
 	return nil
 }

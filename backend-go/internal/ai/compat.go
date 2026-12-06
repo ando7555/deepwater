@@ -37,7 +37,10 @@ type ChatResponse struct {
 		} `json:"message"`
 		FinishReason string `json:"finish_reason"`
 	} `json:"choices"`
-	Usage struct {
+	// RawMessage is the first choice's message exactly as it came, so a tool-using conversation can send it back
+	// unchanged (Gemini 3 needs each tool call's thought signature returned).
+	RawMessage map[string]any `json:"-"`
+	Usage      struct {
 		PromptTokens     int64 `json:"prompt_tokens"`
 		CompletionTokens int64 `json:"completion_tokens"`
 	} `json:"usage"`
@@ -74,7 +77,18 @@ func (c *Compat) Chat(ctx context.Context, feature string, body map[string]any) 
 			return nil, &StatusError{Status: res.StatusCode, Body: string(raw)}
 		}
 		var out ChatResponse
-		return &out, json.Unmarshal(raw, &out)
+		if err := json.Unmarshal(raw, &out); err != nil {
+			return nil, err
+		}
+		var aux struct {
+			Choices []struct {
+				Message map[string]any `json:"message"`
+			} `json:"choices"`
+		}
+		if json.Unmarshal(raw, &aux) == nil && len(aux.Choices) > 0 {
+			out.RawMessage = aux.Choices[0].Message
+		}
+		return &out, nil
 	})
 	if err != nil {
 		return nil, err

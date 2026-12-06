@@ -69,6 +69,7 @@ type Config struct {
 	Suggestions         []string
 	ToolsEnabled        []string
 	MCPVersion          string
+	WorkspaceRoles      string // DEEPWATER_WORKSPACE_ROLES: the AI roles' contracts (Java read them from the classpath)
 }
 
 // Load reads the environment. Defaults match application.properties.
@@ -134,6 +135,7 @@ func Load() Config {
 		Suggestions:         List(env("ASSISTANT_SUGGESTIONS", "Which cards should I review today?,Find jobs in Denmark that are open to me,Am I ready for Polish B1?")),
 		ToolsEnabled:        List(env("DEEPWATER_TOOLS_ENABLED", "")),
 		MCPVersion:          env("MCP_SERVER_VERSION", "0.2.0"),
+		WorkspaceRoles:      env("DEEPWATER_WORKSPACE_ROLES", "../ai-workspace/roles.json"),
 	}
 	return c
 }
