@@ -6,6 +6,9 @@ import { COMING_SOON, PRODUCTS } from './app/config.js';
 import { API, request } from './app/http.js';
 import { Notice } from './ui/index.jsx';
 
+/** Google sign-in can be hidden on a deployment that has no Google client (VITE_GOOGLE_SIGN_IN=off), such as a test copy. */
+const GOOGLE_SIGN_IN = (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_GOOGLE_SIGN_IN : undefined) !== 'off';
+
 /**
  * The welcome page: the headline and what Deepwater offers on the left, create account or sign in on the right.
  * On a phone the form comes right after the headline, so nobody scrolls past every product card to sign up.
@@ -68,8 +71,10 @@ export default function Auth({ onLogin, message, onChooseProduct }) {
     </form>
     {error && <Notice tone="error">{error}</Notice>}
     {message && <Notice tone="good">{message}</Notice>}
-    <div className="auth-divider"><span>or</span></div>
-    <a href={`${API}/api/v1/auth/google`} className="google-btn">Continue with Google</a>
+    {GOOGLE_SIGN_IN && <>
+      <div className="auth-divider"><span>or</span></div>
+      <a href={`${API}/api/v1/auth/google`} className="google-btn">Continue with Google</a>
+    </>}
     <button className="link" onClick={() => { setError(''); setMode(mode === 'register' ? 'login' : 'register'); }}>{mode === 'register' ? 'Already have an account? Sign in' : 'Create an account'}</button>
   </section>
     <section className="pitch pitch-more" aria-label="Products">
