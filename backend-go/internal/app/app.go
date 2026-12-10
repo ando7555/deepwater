@@ -137,7 +137,7 @@ func Build(ctx context.Context, c config.Config, db *store.DB) (*App, error) {
 		if err := db.Ping(r.Context()); err != nil {
 			return web.JSONStatus(w, http.StatusServiceUnavailable, map[string]string{"status": "DOWN"})
 		}
-		return web.JSON(w, map[string]string{"status": "UP"})
+		return web.JSON(w, map[string]any{"groups": []string{"liveness", "readiness"}, "status": "UP"})
 	}))
 	mux.Handle("/", web.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		// The catch-all also gets known paths called with the wrong method; Spring answers those with 405.
