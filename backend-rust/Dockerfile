@@ -3,7 +3,7 @@
 # At start it runs the shared schema.sql and stores the sample jobs, so an empty database works.
 # Not built in the cloud sandbox (no Docker daemon there).
 
-FROM rust:1.97 AS build
+FROM rust:1.97-bookworm AS build
 WORKDIR /src
 COPY backend-rust/ ./
 RUN cargo build --release --locked && strip target/release/deepwater
