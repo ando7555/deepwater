@@ -29,6 +29,7 @@ pub struct AppState {
     pub teacher_email: Arc<str>,
     pub payment_links: Arc<HashMap<String, String>>,
     pub google: Arc<google::Google>,
+    pub job_facts: Arc<harbor::facts::FactsCache>,
 }
 
 fn var(key: &str, fallback: &str) -> String {
@@ -138,6 +139,7 @@ async fn main() {
         throttle: Arc::default(),
         teacher_email: var("DEEPWATER_TEACHER_EMAIL", "").into(),
         payment_links: Arc::new(links),
+        job_facts: Arc::default(),
         google: Arc::new(google::Google::new(
             var("GOOGLE_CLIENT_ID", ""),
             var("GOOGLE_CLIENT_SECRET", ""),

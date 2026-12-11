@@ -11,6 +11,7 @@ type Search struct {
 	Catalog      *Catalog
 	Profiles     *Profiles
 	Applications *Applications
+	facts        factsCache
 }
 
 // Filters: visa ANY | SPONSORED | NO_PERMIT_NEEDED | OPEN_TO_ME | NOT_RULED_OUT; remote ANY | REMOTE | ONSITE;
@@ -51,11 +52,14 @@ func (s *Search) Search(ctx context.Context, accountID string, f Filters, offset
 	if err != nil {
 		return nil, err
 	}
+	facts := s.facts.factsFor(jobs)
+	mine := skillsOf(profile)
 	all := make([]JobMatch, 0, len(jobs))
 	realJobs := false
 	byID := map[string]*Job{}
 	for _, j := range jobs {
-		m := JobMatch{Job: view(j), Match: matchJob(profile, j)}
+		f := facts[j.ID]
+		m := JobMatch{Job: viewWith(j, f.category, f.language), Match: matchWith(profile, mine, j, f)}
 		if st, ok := statuses[j.ID]; ok {
 			m.ApplicationStatus = &st
 		}
@@ -85,7 +89,7 @@ func (s *Search) Search(ctx context.Context, accountID string, f Filters, offset
 		if len(shown) == f.limit() {
 			break
 		}
-		m.Job.HiringProcess = readHiringProcess(m.Job.Description) // read only for the postings shown
+		m.Job.HiringProcess = facts[m.Job.ID].hiring
 		shown = append(shown, m)
 	}
 	countries := map[string]int{}

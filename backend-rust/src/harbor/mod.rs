@@ -3,6 +3,7 @@
 
 pub mod categories;
 pub mod countries;
+pub mod facts;
 pub mod hiring;
 pub mod matching;
 pub mod search;
@@ -101,8 +102,7 @@ pub struct JobView {
     pub hiring_process: Option<hiring::HiringProcess>,
 }
 
-pub fn view(j: &Job) -> JobView {
-    let (need, language) = categories::language_need(&j.description);
+pub fn view(j: &Job, f: &facts::JobFacts) -> JobView {
     JobView {
         id: j.id.clone(),
         source: j.source.clone(),
@@ -117,9 +117,9 @@ pub fn view(j: &Job) -> JobView {
         tags: j.tags.clone(),
         url: j.url.clone(),
         posted_at: j.posted_at.as_ref().map(instant),
-        category: categories::category(&j.title, &j.tags),
-        language_need: need,
-        local_language: language,
+        category: f.category,
+        language_need: f.language_need,
+        local_language: f.local_language.clone(),
         company_id: j.company_id.clone(),
         hiring_process: None,
     }

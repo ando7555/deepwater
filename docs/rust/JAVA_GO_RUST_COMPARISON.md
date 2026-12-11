@@ -2,7 +2,7 @@
 
 This report goes with the Rust benchmark slice in `backend-rust/`, the Go backend in `backend-go/` and the live Java backend in `backend/`. It follows the [Go for Java developers](../go/GO_FOR_JAVA_DEVELOPERS.md) guide and adds Rust: what Rust is, how the same Deepwater code looks in all three languages, how many lines each needs, what we measured on the same machine, and what each choice would mean for Deepwater's cost, maintenance and roadmap.
 
-Status: an experiment on a draft pull request. The Java backend stays live, and nothing here changes production. The Rust code is a **benchmark slice**, not a full backend: it has sign-up, sign-in, pricing, the Harbor talent profile and the ranked Harbor job search, with the same HTTP contract as Java and Go. Everything else (Echo, Amber, exams, the assistant, MCP, the AI workspace) exists in Java and Go only.
+Status: an experiment on a draft pull request. Section 7 adds a second round (2026-12-11) in which Java was optimised and everything was measured again. The Java backend stays live, and nothing here changes production. The Rust code is a **benchmark slice**, not a full backend: it has sign-up, sign-in, pricing, the Harbor talent profile and the ranked Harbor job search, with the same HTTP contract as Java and Go. Everything else (Echo, Amber, exams, the assistant, MCP, the AI workspace) exists in Java and Go only.
 
 ## 1. What Rust is
 
@@ -298,7 +298,75 @@ Cold start, job search in the first 15 seconds after start: Java 8 req/s with p9
 3. **Sign-in:** about the same in all three (Java 10% slower), because bcrypt is deliberately slow and costs the same in any language.
 4. **The biggest win does not need a new language.** Ranking re-reads every posting on every request. Reading each posting's skills, family and language need once, when it is imported, and storing the result, would make job search faster in Java, Go and Rust alike, likely by more than the language switch.
 
-## 7. Impact on Deepwater
+## 7. Round two: making Java faster (2026-12-11)
+
+The owner asked to improve Java and measure again. Two changes, both on the draft branch only; live Java is untouched.
+
+### What was slow
+
+Java Flight Recorder during job search showed where the time went: **about 75% in regular expressions**, mostly Harbor's
+skill catalog and language rules re-reading all 1,218 postings on every search. Half of that was the lookbehind
+`(?<![\p{L}\p{N}+#.])`, which Java tries at every character of every description.
+
+### Change 1: read each posting once (code)
+
+The skills, job family, language need and hiring steps of a posting depend only on its text, not on who searches. A new
+`JobFacts` record holds them, and `JobSearchService` keeps one per posting until the posting changes (same id with new
+text is read again; postings that leave the catalog are dropped). The person's skills are looked up in the catalog once
+per search instead of once per posting. The score rule did not change, and a skill the catalog does not know still uses
+its own regular expression.
+
+The same change went into Go and Rust, so the comparison stays fair. Answers are still identical in all three (16 of 16
+requests, plus two profiles with skills outside the catalog, 200 postings each).
+
+### Change 2: tune the JVM for a small container (settings)
+
+| Setting | What it does |
+|---|---|
+| `-XX:AOTCache=app.aot` | Java 25's ahead-of-time cache: classes Spring loads at start-up are stored once in a training run and mapped at start. Needs the jar extracted with `java -Djarmode=tools -jar app.jar extract` and one training run with `-XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh`. |
+| `-XX:+UseSerialGC` | One-thread garbage collector: less memory and fewer threads than the default G1, the right choice for 1 to 2 CPUs. |
+| `-Xmx256m` | Caps the heap; without it the JVM takes up to a quarter of the machine's RAM. |
+| `-Xss512k` | Smaller thread stacks. |
+
+### Results, same machine and method as section 6
+
+| | Java before | Java, change 1 | Java, changes 1 + 2 | Go, change 1 | Rust, change 1 |
+|---|---|---|---|---|---|
+| Start-up | 5.75 s | 6.6 s | **3.2 s** | 0.07 s | 0.06 s |
+| Idle memory | 307 MB | 303 MB | 299 MB | 32 MB | 10 MB |
+| Peak memory under load | 735 MB | 1,105 MB | **375 MB** | 59 MB | 54 MB |
+| Job search, req/s | 10 | 177 | **176** | 122 | 150 |
+| Job search, p50 / p99 | 429 / 556 ms | 22 / 45 ms | **22 / 45 ms** | 32 / 58 ms | 24 / 61 ms |
+| Job search, CPU per request | 209 ms | 9.4 ms | **8.5 ms** | 15 ms | 10 ms |
+| Job search, first 15 s after start | 8 req/s | 119 req/s | 97 req/s | 85 req/s | 164 req/s |
+| Pricing, req/s | 17,506 | 17,954 | 16,091 | 80,350 | 49,000 to 111,000 * |
+| Sign-in, req/s | 30 | 31 | 32 | 36 | 34 |
+
+\* Small, very fast endpoints vary a lot between runs on this shared cloud machine; Rust also gained a CORS layer for the
+test deploy since the first run (about 20% on this endpoint). The database-bound and CPU-bound rows are stable to within
+about 10% across repeated runs.
+
+### What round two says
+
+1. **Job search got 18 times faster in Java** (10 → 176 requests per second, 429 → 22 ms), from one algorithm change.
+   That is far more than switching language gave: before the change, Rust was 3 times faster than Java; after the change
+   in all three, Java, Go and Rust are within 1.5 times of each other, and **Java is now the fastest of the three** on
+   this endpoint, because its JIT and Jackson are very good at long-running hot loops.
+2. **Memory: tuning halves Java's footprint under load** (735 → 375 MB) at no cost in speed. Without a cap, the cache
+   change let the JVM grow to 1.1 GB, which on Railway is paid memory. Go and Rust still use 6 to 7 times less.
+3. **Start-up: the AOT cache cuts Java's start nearly in half** (5.75 → 3.2 s). Go and Rust still start 50 times faster.
+4. **What did not change:** sign-in is bcrypt and costs the same everywhere; pricing and profile are framework and
+   database overhead, where Go and Rust stay ahead.
+
+### How to turn the tuning on for live Java (not done)
+
+Railway builds the Java backend without a Dockerfile today. To use the tuning, the start command (or a Dockerfile) would
+extract the jar, run the training run once at build time, and start with
+`java -XX:AOTCache=app.aot -XX:+UseSerialGC -Xmx256m -Xss512k -jar app.jar`. The AOT cache file (about 100 MB) must be
+built with the same JDK and the same jar it is used with. This needs the owner's go-ahead because it changes how
+production starts.
+
+## 8. Impact on Deepwater
 
 ### Cost
 
@@ -307,14 +375,16 @@ Railway charges for what a service uses: about $10 per GB of memory per month an
 | | Java | Go | Rust |
 |---|---|---|---|
 | Idle memory cost per month | ~$3.00 to $3.50 | ~$0.30 | ~$0.06 |
-| CPU for 10,000 job searches a day, per month | ~$0.50 | ~$1.40 | ~$0.15 |
+| CPU for 10,000 job searches a day, per month (first run) | ~$0.50 | ~$1.40 | ~$0.15 |
+| The same after round two (section 7) | ~$0.02 | ~$0.04 | ~$0.02 |
+| Memory under load after round two, per month | ~$3.75 (tuned) | ~$0.60 | ~$0.55 |
 
 At Deepwater's size the language changes the bill by a few dollars a month. It would start to matter with many thousands of active users, or with several copies of the backend (test environments, the Go test copy, previews), where Java's idle memory is multiplied.
 
 ### Performance users can feel
 
 - **Restarts and deploys:** Java needs about 6 seconds to start and another minute to warm up; Go and Rust answer in a fraction of a second at full speed. This matters for scaling to zero and for fast deploys.
-- **Job search:** a person with a long CV against all postings waits about 0.4 s on Java, 1.2 s on Go and 0.13 s on Rust on this machine. Section 6 point 4 is the cheaper fix for all three.
+- **Job search:** in the first run a person waited about 0.4 s on Java, 1.2 s on Go and 0.13 s on Rust. After round two (section 7) it is about 0.02 s in all three.
 - **Everything else** (lessons, Amber, exams, the assistant) waits on the database or on the AI model, where the language makes no visible difference.
 
 ### Maintenance
@@ -332,11 +402,12 @@ At Deepwater's size the language changes the bill by a few dollars a month. It w
 ### For the project
 
 - **Keep Java live.** It is what the owner knows best, it has every feature, and the measured differences cost a few dollars at today's scale. The owner also chose Java/Spring for the AI workspace (2026-11-19).
-- **Use the numbers where they matter.** If one part becomes CPU-heavy (Harbor matching, future text or embedding work), it can move into its own small service. Rust is the strongest candidate for that kind of piece: 3x faster than Java on our ranking with 6 MB of memory.
-- **Fix the algorithm first.** Pre-computing each posting's skills and family at import time is a small Java change that helps more than any rewrite.
+- **Use the numbers where they matter.** If one part becomes CPU-heavy (Harbor matching, future text or embedding work), it can move into its own small service. Round two showed that the algorithm matters more than the language there; Rust's lasting advantages are memory and start-up.
+- **Fix the algorithm first.** Done in round two: reading each posting once made Java job search 18 times faster, more than any rewrite.
+- **Tune the JVM before thinking about a rewrite.** The AOT cache, Serial GC and a heap cap give Java half the memory and a 45% faster start (section 7).
 - **Go stays the middle option:** easy to learn and fast to start, but slow on our regex-heavy rules unless they are rewritten.
 
-## 8. What the Rust slice does not do yet
+## 9. What the Rust slice does not do yet
 
 - Only sign-up, sign-in, pricing, Harbor profile and job search. Echo phrase cards (GraphQL) were left out of the slice to keep the benchmark on REST; everything else stays Java and Go only.
 - It does not run `schema.sql`; it expects a database that Java or Go has set up.
@@ -344,7 +415,7 @@ At Deepwater's size the language changes the bill by a few dollars a month. It w
 - The Docker image (`backend-rust/Dockerfile`) was written but not built, because the cloud sandbox has no Docker daemon.
 - Not deployed anywhere.
 
-## 9. How to run it
+## 10. How to run it
 
 ```bash
 # A database set up by the Java or Go backend, then:

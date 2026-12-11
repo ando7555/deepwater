@@ -186,3 +186,11 @@ pub fn normalise(skills: &[String]) -> Vec<String> {
         .filter(|n| seen.insert(n.to_lowercase()))
         .collect()
 }
+
+/// Whether the catalog knows this skill by name or alias (then `mentions` uses the catalog's patterns).
+pub fn known(name: &str) -> bool {
+    !name.trim().is_empty() && {
+        let c = canonical(name);
+        CATALOG.iter().any(|s| s.name == c)
+    }
+}

@@ -7,7 +7,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use serde::Serialize;
 
-use super::{Job, TalentProfile, countries, skills};
+use super::{Job, TalentProfile, countries, facts::JobFacts, skills};
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -26,20 +26,42 @@ const TITLE_STOP_WORDS: &[&str] = &[
 
 static TITLE_SPLIT: Lazy<Regex> = Lazy::new(|| Regex::new(r"[^\p{L}\p{N}+#]+").unwrap());
 
-pub fn match_job(p: &TalentProfile, j: &Job) -> Match {
-    let tags = j.tags.join(" ");
-    let text = format!("{}\n{}\n{}", j.title, tags, j.description);
+/// The person's skills looked up once per search: each one's catalog name, or None when the catalog lacks it.
+pub struct Skills {
+    canonical: Vec<Option<String>>,
+    lower: HashSet<String>,
+}
+
+impl Skills {
+    pub fn of(p: &TalentProfile) -> Self {
+        Skills {
+            canonical: p
+                .skills
+                .iter()
+                .map(|s| skills::known(s).then(|| skills::canonical(s)))
+                .collect(),
+            lower: p.skills.iter().map(|s| s.to_lowercase()).collect(),
+        }
+    }
+}
+
+pub fn match_job(p: &TalentProfile, mine: &Skills, j: &Job, facts: &JobFacts) -> Match {
     let matched: Vec<String> = p
         .skills
         .iter()
-        .filter(|s| skills::mentions(&text, s))
-        .cloned()
+        .zip(&mine.canonical)
+        .filter(|(s, canonical)| match canonical {
+            Some(c) => facts.text_skills.contains(c),
+            None => skills::mentions(&format!("{}\n{}\n{}", j.title, j.tags.join(" "), j.description), s),
+        })
+        .map(|(s, _)| s.clone())
         .collect();
-    let mine: HashSet<String> = p.skills.iter().map(|s| s.to_lowercase()).collect();
-    let missing: Vec<String> = skills::find(&format!("{}\n{}", j.title, tags))
-        .into_iter()
-        .filter(|s| !mine.contains(&s.to_lowercase()))
+    let missing: Vec<String> = facts
+        .title_skills
+        .iter()
+        .filter(|s| !mine.lower.contains(&s.to_lowercase()))
         .take(4)
+        .cloned()
         .collect();
 
     let target = p.skills.len().clamp(1, 5);

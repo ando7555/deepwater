@@ -160,8 +160,9 @@ type JobView struct {
 	HiringProcess *HiringProcess `json:"hiringProcess"`
 }
 
-func view(j *Job) JobView {
-	need := languageNeedOf(j.Description)
+func view(j *Job) JobView { return viewWith(j, category(j), languageNeedOf(j.Description)) }
+
+func viewWith(j *Job, cat string, need languageNeed) JobView {
 	var posted *string
 	if j.PostedAt != nil {
 		s := instant(*j.PostedAt)
@@ -169,7 +170,7 @@ func view(j *Job) JobView {
 	}
 	return JobView{ID: j.ID, Source: j.Source, Title: j.Title, Company: j.Company, CountryCode: j.CountryCode,
 		CountryName: countryName(deref(j.CountryCode)), Location: j.Location, Remote: j.Remote, VisaSignal: j.VisaSignal,
-		Description: j.Description, Tags: orEmpty(j.Tags), URL: j.URL, PostedAt: posted, Category: category(j),
+		Description: j.Description, Tags: orEmpty(j.Tags), URL: j.URL, PostedAt: posted, Category: cat,
 		LanguageNeed: need.need, LocalLanguage: need.language, CompanyID: j.CompanyID}
 }
 

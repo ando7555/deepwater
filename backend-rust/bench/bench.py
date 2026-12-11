@@ -2,7 +2,9 @@ import json, os, subprocess, sys, time, urllib.request
 ROOT = '/home/user/deepwater'
 OHA = '/root/.cargo/bin/oha'
 SERVERS = {
-  'java': (8092, 'deepwater_java', ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', '-jar', 'backend/build/libs/backend-0.1.0-SNAPSHOT.jar'], 'jdbc:postgresql://localhost:5433/deepwater_java'),
+  # JAVA_OPTS adds JVM flags and JAVA_JAR picks the jar, so tuned Java runs can be compared with the defaults.
+  'java': (8092, 'deepwater_java', ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', *os.environ.get('JAVA_OPTS', '').split(), '-jar',
+           os.environ.get('JAVA_JAR', 'backend/build/libs/backend-0.1.0-SNAPSHOT.jar')], 'jdbc:postgresql://localhost:5433/deepwater_java'),
   'go':   (8091, 'deepwater_go', ['/tmp/dw'], 'jdbc:postgresql://localhost:5433/deepwater_go'),
   'rust': (8093, 'deepwater_rust', ['backend-rust/target/release/deepwater'], 'postgres://localhost:5433/deepwater_rust'),
 }
@@ -26,6 +28,7 @@ def summary(r):
     return {'rps': round(s['requestsPerSec']), 'p50_ms': round(p['p50'] * 1000, 2), 'p99_ms': round(p['p99'] * 1000, 2),
             'ok': s['successRate'], 'codes': codes}
 lang = sys.argv[1]
+label = sys.argv[2] if len(sys.argv) > 2 else lang
 port, db, cmd, url = SERVERS[lang]
 subprocess.run(['pkill', '-f', cmd[-1]]); time.sleep(1)
 env = dict(os.environ, DB_URL=url, DB_USER='postgres', DB_PASSWORD='postgres', PORT=str(port), HARBOR_COMPANY_JOBS_ENABLED='false',
@@ -37,7 +40,7 @@ while True:
     try:
         urllib.request.urlopen(f'http://127.0.0.1:{port}/actuator/health', timeout=1); break
     except Exception: time.sleep(0.01)
-res = {'lang': lang, 'startup_s': round(time.time() - t0, 2)}
+res = {'lang': label, 'startup_s': round(time.time() - t0, 2)}
 time.sleep(2)
 res['idle_rss_mb'] = proc(p.pid, 'VmRSS')
 # A fresh account with the same profile on every server.
@@ -66,9 +69,9 @@ for name, u, extra, c in cases:
     s['cpu_ms_per_1k_req'] = round(used * 1000 / max(1, r['summary']['requestsPerSec'] * RUN) * 1000, 1)
     s['rss_mb_after'] = proc(p.pid, 'VmRSS'); s['concurrency'] = c
     res[name] = s
-    print(lang, name, s, flush=True)
+    print(label, name, s, flush=True)
 res['peak_rss_mb'] = proc(p.pid, 'VmHWM')
 res['threads'] = proc(p.pid, 'Threads') if False else int(open(f'/proc/{p.pid}/status').read().split('Threads:')[1].split()[0])
 p.terminate(); p.wait()
-json.dump(res, open(f'/tmp/bench-{lang}.json', 'w'), indent=1)
+json.dump(res, open(f'/tmp/bench-{label}.json', 'w'), indent=1)
 print(json.dumps(res))

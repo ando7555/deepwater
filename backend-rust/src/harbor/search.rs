@@ -9,8 +9,12 @@ use axum::{
 use serde::Serialize;
 
 use super::{
-    JobView, categories::FAMILIES, hiring, load_profile, matching::Match, matching::match_job, recent_jobs,
-    statuses_by_job, view,
+    JobView,
+    categories::FAMILIES,
+    load_profile,
+    matching::Match,
+    matching::{Skills, match_job},
+    recent_jobs, statuses_by_job, view,
 };
 use crate::{
     AppState,
@@ -138,13 +142,18 @@ pub async fn search(s: &AppState, account_id: &str, f: Filters, offset: i32) -> 
     let statuses = statuses_by_job(&s.db, account_id).await?;
     let jobs = recent_jobs(&s.db).await?;
 
+    let facts = s.job_facts.facts_for(&jobs);
+    let mine = Skills::of(&profile);
     let real_jobs = jobs.iter().any(|j| j.source != "SAMPLE");
     let mut all: Vec<JobMatch> = jobs
         .iter()
-        .map(|j| JobMatch {
-            job: view(j),
-            matched: match_job(&profile, j),
-            application_status: statuses.get(&j.id).cloned(),
+        .map(|j| {
+            let f = &facts[&j.id];
+            JobMatch {
+                job: view(j, f),
+                matched: match_job(&profile, &mine, j, f),
+                application_status: statuses.get(&j.id).cloned(),
+            }
         })
         .collect();
     // Once real postings are in, the invented samples step aside unless someone asks for them.
@@ -165,7 +174,7 @@ pub async fn search(s: &AppState, account_id: &str, f: Filters, offset: i32) -> 
         .take(f.limit())
         .map(|m| {
             let mut m = (*m).clone();
-            m.job.hiring_process = hiring::read(&m.job.description); // read only for the postings shown
+            m.job.hiring_process = facts[&m.job.id].hiring_process.clone();
             m
         })
         .collect();

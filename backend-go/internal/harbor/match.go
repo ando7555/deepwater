@@ -64,18 +64,27 @@ var titleStopWords = map[string]bool{"and": true, "or": true, "the": true, "a": 
 	"junior": true, "mid": true, "level": true, "remote": true, "hybrid": true, "full": true, "time": true, "part": true}
 
 func matchJob(p *TalentProfile, j *Job) Match {
-	text := j.Title + "\n" + strings.Join(j.Tags, " ") + "\n" + j.Description
+	return matchWith(p, skillsOf(p), j, readFacts(j))
+}
+
+// matchWith is the same rule with the posting already read and the person's skills already looked up, so ranking
+// many postings runs no regular expression for catalog skills.
+func matchWith(p *TalentProfile, mine profileSkills, j *Job, f *jobFacts) Match {
 	matched := []string{}
-	mine := map[string]bool{}
-	for _, s := range p.Skills {
-		if mentionsSkill(text, s) {
+	for i, s := range p.Skills {
+		hit := false
+		if c := mine.canonical[i]; c != "" {
+			hit = f.textSkills[c]
+		} else {
+			hit = mentionsSkill(j.Title+"\n"+strings.Join(j.Tags, " ")+"\n"+j.Description, s)
+		}
+		if hit {
 			matched = append(matched, s)
 		}
-		mine[strings.ToLower(s)] = true
 	}
 	missing := []string{}
-	for _, s := range findSkills(j.Title + "\n" + strings.Join(j.Tags, " ")) {
-		if !mine[strings.ToLower(s)] && len(missing) < 4 {
+	for _, s := range f.titleSkills {
+		if !mine.lower[strings.ToLower(s)] && len(missing) < 4 {
 			missing = append(missing, s)
 		}
 	}
