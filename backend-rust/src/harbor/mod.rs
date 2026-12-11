@@ -23,7 +23,7 @@ use crate::{
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v1/harbor/profile", get(profile))
+        .route("/api/v1/harbor/profile", get(profile).put(update_profile))
         .route("/api/v1/harbor/jobs", get(search::jobs))
         .route("/api/v1/harbor/sources", get(sources))
 }
@@ -328,4 +328,102 @@ async fn sources(State(s): State<AppState>) -> Result<Response, Problem> {
         "countries": countries,
         "permitGuides": PERMIT_GUIDES,
     })))
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileInput {
+    headline: Option<String>,
+    summary: Option<String>,
+    #[serde(default)]
+    skills: Option<Vec<String>>,
+    years_experience: Option<i32>,
+    #[serde(default)]
+    languages: Option<Vec<String>>,
+    citizenship: Option<String>,
+    #[serde(default)]
+    target_countries: Option<Vec<String>>,
+    remote_preference: Option<String>,
+}
+
+fn optional(v: Option<String>, max: usize, label: &str) -> Result<Option<String>, Problem> {
+    let Some(c) = v.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()) else {
+        return Ok(None);
+    };
+    if crate::text::len(&c) > max {
+        return Err(Problem::bad_request(format!(
+            "{label} can be at most {max} characters."
+        )));
+    }
+    Ok(Some(c))
+}
+
+fn clean(values: Option<Vec<String>>, max_items: usize, max_length: usize) -> Result<Vec<String>, Problem> {
+    let mut out: Vec<String> = Vec::new();
+    for v in values.unwrap_or_default().iter().filter(|v| !v.trim().is_empty()) {
+        let v = v.trim().replace(',', " ");
+        if !out.contains(&v) {
+            out.push(v);
+        }
+    }
+    if out.len() > max_items || out.iter().any(|v| crate::text::len(v) > max_length) {
+        return Err(Problem::bad_request(format!(
+            "Keep lists short: at most {max_items} items of {max_length} characters."
+        )));
+    }
+    Ok(out)
+}
+
+/// PUT /api/v1/harbor/profile: the person corrects what Harbor read from their CV.
+async fn update_profile(State(s): State<AppState>, me: Account, body: axum::body::Bytes) -> Result<Response, Problem> {
+    let input: ProfileInput = crate::web::decode(&body)?;
+    let current = load_profile(&s.db, &me.id).await?;
+    let headline = optional(input.headline, 200, "Headline")?;
+    let summary = optional(input.summary, 2000, "Summary")?;
+    let skills = skills::normalise(&input.skills.unwrap_or_default());
+    if skills.len() > 60 {
+        return Err(Problem::bad_request("Keep your profile to 60 skills or fewer."));
+    }
+    if input.years_experience.is_some_and(|y| !(0..=60).contains(&y)) {
+        return Err(Problem::bad_request("Years of experience must be between 0 and 60."));
+    }
+    let languages = clean(input.languages, 20, 40)?;
+    let citizen = input.citizenship.unwrap_or_else(|| "UNKNOWN".into());
+    if !["EU_EEA", "SWISS", "OTHER", "UNKNOWN"].contains(&citizen.as_str()) {
+        return Err(Problem::bad_request(
+            "Choose EU/EEA, Swiss, another citizenship, or prefer not to say.",
+        ));
+    }
+    let mut countries = clean(input.target_countries, 30, 2)?;
+    for c in &mut countries {
+        *c = c.to_uppercase();
+        if c.len() != 2 || !c.bytes().all(|b| b.is_ascii_uppercase()) {
+            return Err(Problem::bad_request("Use two-letter country codes such as DK or CH."));
+        }
+    }
+    let remote = input.remote_preference.unwrap_or_else(|| "ANY".into());
+    if !["ANY", "REMOTE_ONLY", "ONSITE"].contains(&remote.as_str()) {
+        return Err(Problem::bad_request("Choose any, remote only, or on-site."));
+    }
+    sqlx::query(
+        "insert into harbor_profiles(headline,summary,skills,years_experience,languages,citizenship,target_countries,\
+         remote_preference,cv_file_name,account_id) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) \
+         on conflict (account_id) do update set headline=excluded.headline,summary=excluded.summary,skills=excluded.skills,\
+         years_experience=excluded.years_experience,languages=excluded.languages,citizenship=excluded.citizenship,\
+         target_countries=excluded.target_countries,remote_preference=excluded.remote_preference,\
+         cv_file_name=excluded.cv_file_name,updated_at=current_timestamp",
+    )
+    .bind(headline)
+    .bind(summary)
+    .bind(skills.join(","))
+    .bind(input.years_experience)
+    .bind(languages.join(","))
+    .bind(&citizen)
+    .bind(countries.join(","))
+    .bind(&remote)
+    .bind(current.cv_file_name)
+    .bind(&me.id)
+    .execute(&s.db)
+    .await?;
+    Ok(json(&load_profile(&s.db, &me.id).await?))
 }

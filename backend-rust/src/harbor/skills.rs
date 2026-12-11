@@ -175,3 +175,14 @@ pub fn canonical(name: &str) -> String {
     }
     clean.to_owned()
 }
+
+/// The catalog spelling of each skill, at most 60 characters, without duplicates (any case).
+pub fn normalise(skills: &[String]) -> Vec<String> {
+    let mut seen = std::collections::HashSet::new();
+    skills
+        .iter()
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| crate::text::truncate(&canonical(s), 60).to_owned())
+        .filter(|n| seen.insert(n.to_lowercase()))
+        .collect()
+}
