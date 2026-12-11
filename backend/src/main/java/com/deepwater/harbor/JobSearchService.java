@@ -130,7 +130,7 @@ public class JobSearchService {
      * (same id, new text) is read again; postings that left the catalog are dropped from the cache.
      */
     private Map<String, JobFacts> factsFor(List<Job> jobs) {
-        Map<String, JobFacts> out = new java.util.HashMap<>(jobs.size() * 2);
+        Map<String, JobFacts> out = java.util.HashMap.newHashMap(jobs.size());
         for (Job job : jobs) {
             Read cached = read.get(job.id());
             if (cached == null || !cached.job().equals(job)) {

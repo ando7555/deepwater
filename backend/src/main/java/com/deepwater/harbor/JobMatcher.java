@@ -32,16 +32,7 @@ public final class JobMatcher {
      */
     static Match match(Skills skills, Job job, JobFacts facts) {
         TalentProfile profile = skills.profile();
-        List<String> matched = new ArrayList<>();
-        for (int i = 0; i < profile.skills().size(); i++) {
-            String canonical = skills.canonical().get(i);
-            boolean mentioned = canonical != null
-                    ? facts.textSkills().contains(canonical)
-                    : SkillCatalog.mentions(
-                            job.title() + "\n" + String.join(" ", job.tags()) + "\n" + job.description(),
-                            profile.skills().get(i));
-            if (mentioned) matched.add(profile.skills().get(i));
-        }
+        List<String> matched = matchedSkills(skills, job, facts);
         List<String> missing = facts.titleSkills().stream()
                 .filter(skill -> !skills.lowerCase().contains(skill.toLowerCase(Locale.ROOT)))
                 .limit(4)
@@ -86,6 +77,21 @@ public final class JobMatcher {
         return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}+#]+"))
                 .filter(word -> word.length() > 1 && !TITLE_STOP_WORDS.contains(word))
                 .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+    }
+
+    /** The person's skills that the posting mentions, in the person's order. */
+    private static List<String> matchedSkills(Skills skills, Job job, JobFacts facts) {
+        List<String> own = skills.profile().skills();
+        List<String> matched = new ArrayList<>();
+        for (int i = 0; i < own.size(); i++) {
+            String canonical = skills.canonical().get(i);
+            boolean mentioned = canonical != null
+                    ? facts.textSkills().contains(canonical)
+                    : SkillCatalog.mentions(
+                            job.title() + "\n" + String.join(" ", job.tags()) + "\n" + job.description(), own.get(i));
+            if (mentioned) matched.add(own.get(i));
+        }
+        return matched;
     }
 
     /** The person's skills, looked up once per search: the catalog name of each (null when the catalog lacks it). */
