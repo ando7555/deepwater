@@ -25,6 +25,7 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/v1/harbor/profile", get(profile))
         .route("/api/v1/harbor/jobs", get(search::jobs))
+        .route("/api/v1/harbor/sources", get(sources))
 }
 
 /// One posting as stored in harbor_jobs.
@@ -211,4 +212,120 @@ pub async fn statuses_by_job(db: &PgPool, account_id: &str) -> Result<HashMap<St
 
 async fn profile(State(s): State<AppState>, me: Account) -> Result<Response, Problem> {
     Ok(json(&load_profile(&s.db, &me.id).await?))
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SampleJob {
+    id: String,
+    title: String,
+    company: String,
+    country_code: Option<String>,
+    location: Option<String>,
+    #[serde(default)]
+    remote: bool,
+    #[serde(default)]
+    tags: Vec<String>,
+    description: String,
+}
+
+/// Stores the invented sample postings at start-up, like Java's ApplicationRunner and Go's LoadSamples.
+pub async fn load_samples(db: &PgPool, path: &std::path::Path) -> Result<usize, Box<dyn std::error::Error>> {
+    let samples: Vec<SampleJob> = serde_json::from_slice(&std::fs::read(path)?)?;
+    for s in &samples {
+        let tags: Vec<String> = s
+            .tags
+            .iter()
+            .map(|t| t.replace(',', " ").trim().to_owned())
+            .filter(|t| !t.is_empty())
+            .collect();
+        let visa = countries::visa_signal(&format!("{}\n{}", s.title, s.description));
+        sqlx::query(
+            "insert into harbor_jobs(id,source,title,company,country_code,location,remote,visa_signal,description,tags) \
+             values($1,'SAMPLE',$2,$3,$4,$5,$6,$7,$8,$9) on conflict (id) do update set title=excluded.title, \
+             company=excluded.company, country_code=excluded.country_code, location=excluded.location, remote=excluded.remote, \
+             visa_signal=excluded.visa_signal, description=excluded.description, tags=excluded.tags, fetched_at=current_timestamp",
+        )
+        .bind(&s.id)
+        .bind(crate::text::truncate(&s.title, 300))
+        .bind(crate::text::truncate(&s.company, 200))
+        .bind(&s.country_code)
+        .bind(s.location.as_deref().map(|l| crate::text::truncate(l, 200)))
+        .bind(s.remote)
+        .bind(visa)
+        .bind(crate::text::truncate(&s.description, 20000))
+        .bind(crate::text::truncate(&tags.join(","), 1000))
+        .execute(db)
+        .await?;
+    }
+    Ok(samples.len())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CountryGuide {
+    code: &'static str,
+    name: &'static str,
+    non_eu_route: &'static str,
+    official_site: &'static str,
+    official_url: &'static str,
+}
+
+const PERMIT_GUIDES: &[CountryGuide] = &[
+    CountryGuide {
+        code: "DK",
+        name: "Denmark",
+        non_eu_route: "Citizens outside the EU/EEA and Switzerland need a residence and work permit before they start work. Common routes are tied to a job offer, such as the Pay Limit scheme and the Positive Lists.",
+        official_site: "New to Denmark (SIRI)",
+        official_url: "https://www.nyidanmark.dk/en-GB",
+    },
+    CountryGuide {
+        code: "SE",
+        name: "Sweden",
+        non_eu_route: "Citizens outside the EU/EEA and Switzerland need a work permit, usually applied for before travelling, based on a job offer whose pay and terms meet Swedish requirements.",
+        official_site: "Swedish Migration Agency",
+        official_url: "https://www.migrationsverket.se/English/Private-individuals/Working-in-Sweden.html",
+    },
+    CountryGuide {
+        code: "NO",
+        name: "Norway",
+        non_eu_route: "Citizens outside the EU/EEA and Switzerland need a residence permit for work, most often as a skilled worker with a job offer.",
+        official_site: "Norwegian Directorate of Immigration (UDI)",
+        official_url: "https://www.udi.no/en/want-to-apply/work-immigration/",
+    },
+    CountryGuide {
+        code: "CH",
+        name: "Switzerland",
+        non_eu_route: "Citizens outside the EU/EFTA can be hired only in limited numbers, mostly for highly qualified roles, and the employer usually has to show no suitable Swiss or EU/EFTA candidate was found. The employer applies.",
+        official_site: "State Secretariat for Migration (SEM)",
+        official_url: "https://www.sem.admin.ch/sem/en/home/themen/arbeit.html",
+    },
+];
+
+async fn count(db: &PgPool, source: &str) -> i64 {
+    sqlx::query_scalar("select count(*) from harbor_jobs where source=$1")
+        .bind(source)
+        .fetch_one(db)
+        .await
+        .unwrap_or(0)
+}
+
+/// GET /api/v1/harbor/sources. The Rust slice fetches no live job boards, so those are reported as off.
+async fn sources(State(s): State<AppState>) -> Result<Response, Problem> {
+    let mut countries = serde_json::Map::new();
+    for (code, name) in countries::COUNTRIES {
+        countries.insert((*code).into(), (*name).into());
+    }
+    Ok(json(&serde_json::json!({
+        "sampleJobs": count(&s.db, "SAMPLE").await,
+        "liveJobs": count(&s.db, "ARBEITNOW").await,
+        "liveEnabled": false,
+        "lastRefreshedAt": null,
+        "companyJobs": count(&s.db, "COMPANY").await,
+        "companyBoardsEnabled": false,
+        "companyBoardsRefreshing": false,
+        "companyBoardsRefreshedAt": null,
+        "countries": countries,
+        "permitGuides": PERMIT_GUIDES,
+    })))
 }

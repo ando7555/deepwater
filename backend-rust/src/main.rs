@@ -71,6 +71,30 @@ async fn health(State(s): State<AppState>) -> Response {
     }
 }
 
+/// The local Vite dev servers plus DEEPWATER_CORS_ALLOWED_ORIGINS (comma-separated), like Java and Go.
+fn cors_origins() -> Arc<Vec<String>> {
+    let mut list: Vec<String> = [
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        "http://127.0.0.1:5174",
+        "http://localhost:5174",
+    ]
+    .map(String::from)
+    .to_vec();
+    let extra = var(
+        "DEEPWATER_CORS_ALLOWEDORIGINS",
+        &var("DEEPWATER_CORS_ALLOWED_ORIGINS", ""),
+    );
+    list.extend(
+        extra
+            .split(',')
+            .map(str::trim)
+            .filter(|o| !o.is_empty())
+            .map(String::from),
+    );
+    Arc::new(list)
+}
+
 #[tokio::main]
 async fn main() {
     let started = Instant::now();
@@ -81,6 +105,21 @@ async fn main() {
         .connect(&database_url())
         .await
         .expect("cannot reach PostgreSQL");
+
+    // With DEEPWATER_RESOURCES set (the Java resources folder), set up an empty database like Java and Go do:
+    // run the shared, idempotent schema.sql and store the sample job postings.
+    if let Ok(dir) = env::var("DEEPWATER_RESOURCES") {
+        let dir = std::path::Path::new(&dir);
+        let schema = std::fs::read_to_string(dir.join("schema.sql")).expect("cannot read schema.sql");
+        sqlx::raw_sql(sqlx::AssertSqlSafe(schema))
+            .execute(&db)
+            .await
+            .expect("schema.sql failed");
+        let n = harbor::load_samples(&db, &dir.join("harbor/sample-jobs.json"))
+            .await
+            .expect("sample jobs failed");
+        tracing::info!("schema ready, {n} sample jobs stored");
+    }
 
     let links = [
         ("exam-pl", "EXAM_PL"),
@@ -107,6 +146,7 @@ async fn main() {
         .merge(harbor::routes())
         .layer(middleware::from_fn_with_state(state.clone(), web::with_account))
         .layer(middleware::from_fn(web::request_id))
+        .layer(middleware::from_fn_with_state(cors_origins(), web::cors))
         .with_state(state);
 
     let address = format!("{}:{}", var("SERVER_ADDRESS", "127.0.0.1"), var("PORT", "8081"));

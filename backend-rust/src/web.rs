@@ -205,3 +205,41 @@ pub fn json<T: Serialize>(v: &T) -> Response {
         .insert("content-type", HeaderValue::from_static("application/json"));
     res
 }
+
+/// CORS for the allowed origins: any method and header, preflight answered here, other origins refused.
+pub async fn cors(State(allowed): State<std::sync::Arc<Vec<String>>>, req: Request, next: Next) -> Response {
+    let origin = req
+        .headers()
+        .get("origin")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    let preflight = req.method() == "OPTIONS" && req.headers().contains_key("access-control-request-method");
+    let Some(origin) = origin else {
+        return next.run(req).await;
+    };
+    if !allowed.contains(&origin) {
+        if preflight {
+            return (StatusCode::FORBIDDEN, "Invalid CORS request").into_response();
+        }
+        return next.run(req).await;
+    }
+    let mut res = if preflight {
+        let mut res = StatusCode::OK.into_response();
+        let h = res.headers_mut();
+        if let Some(m) = req.headers().get("access-control-request-method") {
+            h.insert("access-control-allow-methods", m.clone());
+        }
+        if let Some(hd) = req.headers().get("access-control-request-headers") {
+            h.insert("access-control-allow-headers", hd.clone());
+        }
+        h.insert("access-control-max-age", HeaderValue::from_static("1800"));
+        res
+    } else {
+        next.run(req).await
+    };
+    if let Ok(v) = HeaderValue::from_str(&origin) {
+        res.headers_mut().insert("access-control-allow-origin", v);
+        res.headers_mut().append("vary", HeaderValue::from_static("Origin"));
+    }
+    res
+}
