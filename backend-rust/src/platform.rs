@@ -126,7 +126,7 @@ pub async fn login(State(s): State<AppState>, body: Bytes) -> Result<Response, P
     Ok(web::json(&session(&s, &id, &name, &mail).await?))
 }
 
-async fn session(s: &AppState, id: &str, name: &str, email: &str) -> Result<Session, Problem> {
+pub async fn session(s: &AppState, id: &str, name: &str, email: &str) -> Result<Session, Problem> {
     let token = uuid::Uuid::new_v4().to_string();
     sqlx::query("insert into user_sessions(token,account_id,expires_at) values($1,$2,$3)")
         .bind(&token)

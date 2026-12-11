@@ -2,6 +2,7 @@
 //! contract: health, sign-up, sign-in, pricing, the Harbor profile and the ranked Harbor job search.
 //! Reads the same environment variables and the same PostgreSQL schema.
 
+mod google;
 mod harbor;
 mod platform;
 mod pricing;
@@ -27,6 +28,7 @@ pub struct AppState {
     pub throttle: Arc<platform::LoginThrottle>,
     pub teacher_email: Arc<str>,
     pub payment_links: Arc<HashMap<String, String>>,
+    pub google: Arc<google::Google>,
 }
 
 fn var(key: &str, fallback: &str) -> String {
@@ -136,12 +138,25 @@ async fn main() {
         throttle: Arc::default(),
         teacher_email: var("DEEPWATER_TEACHER_EMAIL", "").into(),
         payment_links: Arc::new(links),
+        google: Arc::new(google::Google::new(
+            var("GOOGLE_CLIENT_ID", ""),
+            var("GOOGLE_CLIENT_SECRET", ""),
+            var(
+                "GOOGLE_REDIRECT_URI",
+                "http://localhost:8081/api/v1/auth/google/callback",
+            ),
+            var("FRONTEND_BASE_URL", "http://localhost:5173"),
+            var("DEEPWATER_AUTH_STATE_COOKIE_PATH", "/api/v1/auth/google"),
+        )),
     };
 
     let app = Router::new()
         .route("/actuator/health", get(health))
         .route("/api/v1/auth/register", post(platform::register))
         .route("/api/v1/auth/login", post(platform::login))
+        .route("/api/v1/auth/google", get(google::start))
+        .route("/api/v1/auth/google/callback", get(google::callback))
+        .route("/api/v1/auth/google/exchange", post(google::exchange))
         .route("/api/v1/pricing", get(pricing::pricing))
         .merge(harbor::routes())
         .layer(middleware::from_fn_with_state(state.clone(), web::with_account))
