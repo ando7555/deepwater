@@ -102,16 +102,20 @@ public final class SkillCatalog {
     private static final Map<String, List<Pattern>> PATTERNS = new LinkedHashMap<>();
 
     static {
-        SKILLS.forEach((name, aliases) -> PATTERNS.put(name, aliases.stream().map(SkillCatalog::wordPattern).toList()));
+        SKILLS.forEach((name, aliases) -> PATTERNS.put(
+                name, aliases.stream().map(SkillCatalog::wordPattern).toList()));
     }
 
     private SkillCatalog() {}
 
-    private static void add(String name, String... aliases) { SKILLS.put(name, List.of(aliases)); }
+    private static void add(String name, String... aliases) {
+        SKILLS.put(name, List.of(aliases));
+    }
 
     /** Matches an alias only when it is not glued to other letters, digits, '+' or '#'. */
     private static Pattern wordPattern(String alias) {
-        return Pattern.compile("(?<![\\p{L}\\p{N}+#.])" + Pattern.quote(alias) + "(?![\\p{L}\\p{N}+#])",
+        return Pattern.compile(
+                "(?<![\\p{L}\\p{N}+#.])" + Pattern.quote(alias) + "(?![\\p{L}\\p{N}+#])",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     }
 
@@ -132,8 +136,14 @@ public final class SkillCatalog {
     public static boolean mentions(String text, String skill) {
         if (text == null || skill == null || skill.isBlank()) return false;
         var patterns = PATTERNS.get(canonical(skill));
-        if (patterns != null) return patterns.stream().anyMatch(pattern -> pattern.matcher(text).find());
+        if (patterns != null)
+            return patterns.stream().anyMatch(pattern -> pattern.matcher(text).find());
         return wordPattern(skill.strip()).matcher(text).find();
+    }
+
+    /** Whether the catalog knows this skill by its name or one of its aliases (then {@link #mentions} uses its patterns). */
+    public static boolean known(String skill) {
+        return skill != null && !skill.isBlank() && PATTERNS.containsKey(canonical(skill));
     }
 
     /** The catalog's spelling of a skill, or the person's own spelling when the catalog does not know it. */
