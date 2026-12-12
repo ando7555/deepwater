@@ -323,14 +323,14 @@ At Deepwater's size the language changes the bill by a few dollars a month. It m
 ### Recommendation
 
 1. **Keep Java live.** It has every feature and the owner knows it; the measured differences cost a few dollars today.
-2. **Bring the job-search fix (`JobFacts`) to live Java** as its own pull request: 18 times faster search, no rule change.
-3. **Turn on the JVM tuning on Railway:** half the memory and a 45% faster start. Railway builds Java without a
-   Dockerfile today, so this needs a start command or Dockerfile that extracts the jar, runs the training run once at
-   build time, and starts with `java -XX:AOTCache=app.aot -XX:+UseSerialGC -Xmx256m -Xss512k -jar app.jar`.
+2. **Bring the job-search fix (`JobFacts`) to live Java:** 18 times faster search, no rule change. Moved to PR #144
+   (2026-12-12); the Java changes are no longer in this PR.
+3. **Size the JVM for the container:** PR #144 sets Serial GC, a 384 MB heap cap and exit on out-of-memory in the
+   Dockerfile. The AOT cache is left out there, because its training run needs a database during the Docker build.
 4. **Use Rust only for a separate CPU-heavy or always-small service** if one appears (embeddings, text processing,
    a tiny edge service). Round two showed the algorithm matters more than the language.
 
-Items 2 and 3 change production and wait for the owner's go-ahead.
+Items 2 and 3 reach production only when PR #144 is merged and deployed.
 
 ## 10. What the Rust slice does and does not do
 
