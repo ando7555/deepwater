@@ -5,7 +5,6 @@ SERVERS = {
   # JAVA_OPTS adds JVM flags and JAVA_JAR picks the jar, so tuned Java runs can be compared with the defaults.
   'java': (8092, 'deepwater_java', ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', *os.environ.get('JAVA_OPTS', '').split(), '-jar',
            os.environ.get('JAVA_JAR', 'backend/build/libs/backend-0.1.0-SNAPSHOT.jar')], 'jdbc:postgresql://localhost:5433/deepwater_java'),
-  'go':   (8091, 'deepwater_go', ['/tmp/dw'], 'jdbc:postgresql://localhost:5433/deepwater_go'),
   'rust': (8093, 'deepwater_rust', ['backend-rust/target/release/deepwater'], 'postgres://localhost:5433/deepwater_rust'),
 }
 WARM, RUN, C = int(os.environ.get('WARM', 10)), int(os.environ.get('RUN', 20)), 32

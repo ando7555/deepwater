@@ -14,7 +14,7 @@ def norm(s):
     s = UUID.sub('<id>', s.strip()); s = TS.sub('<ts>', s)
     s = re.sub(r'"token":"[^"]+"', '"token":"<t>"', s); s = re.sub(r'p\d+x@example.com', '<email>', s)
     return s
-PORTS = {'java': 8092, 'go': 8091, 'rust': 8093}
+PORTS = {'java': 8092, 'rust': 8093}
 n = random.randint(1000, 9999)
 cases = [
  ('GET', '/actuator/health', None, False),
@@ -40,7 +40,7 @@ for k, port in PORTS.items():
     toks[k] = json.loads(b)['token']
     logins[k] = call(port, 'POST', '/api/v1/auth/login', body={"email":email.upper(),"password":"correct horse battery"})
     import subprocess
-    db = {'java': 'deepwater_java', 'go': 'deepwater_go', 'rust': 'deepwater_rust'}[k]
+    db = {'java': 'deepwater_java', 'rust': 'deepwater_rust'}[k]
     subprocess.run(['psql', '-h', 'localhost', '-p', '5433', '-U', 'postgres', '-d', db, '-qAtc',
         "insert into harbor_profiles (account_id, headline, skills, years_experience, languages, citizenship, target_countries, remote_preference) "
         "select id, 'Senior Java Backend Engineer', 'Java,Spring,Kotlin,PostgreSQL,Docker,Kubernetes', 8, 'English,Polish', 'OTHER', 'DK,SE', 'ANY' "
@@ -62,4 +62,4 @@ same += show('login', {k: (v[0], norm(v[1])) for k, v in logins.items()})
 for m, p, body, auth in cases:
     outs = {k: call(port, m, p, toks[k] if auth else None, body) for k, port in PORTS.items()}
     same += show(f'{m} {p}', {k: (s, norm(b)) for k, (s, b) in outs.items()})
-print(same, 'of', len(cases) + 1, 'identical in all three')
+print(same, 'of', len(cases) + 1, 'identical in Java and Rust')
