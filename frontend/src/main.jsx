@@ -11,7 +11,7 @@ import DailyReview from './DailyReview.jsx';
 import ProfilePage from './ProfilePage.jsx';
 import SafetyCheck from './amber/SafetyCheck.jsx';
 import Harbor from './Harbor.jsx';
-import AskDeepwater, { openAskDeepwater } from './AskDeepwater.jsx';
+import AskDeepwater from './AskDeepwater.jsx';
 import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
@@ -342,11 +342,11 @@ function App() {
   const echoDue = cards.filter(card => card.due).length;
 
   return <main className="app-shell">
-    <AppHeader product={screen} onProduct={chooseProduct} productLabel={productName(screen)} owner={isOwner} user={user}
+    <AppHeader product={screen} onProduct={chooseProduct} productLabel={screen === 'ask' ? 'Ask AI' : productName(screen)} owner={isOwner} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
       accountExtras={<>
-        <button type="button" className="ask-header" aria-label="Ask AI" onClick={openAskDeepwater}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
+        <button type="button" className="ask-header" aria-label="Ask AI" aria-pressed={screen === 'ask'} onClick={() => chooseProduct('ask')}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
       onCourse={courseOwner ? openCourse : null} courseOpen={courseOpen} />
 
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
@@ -357,6 +357,7 @@ function App() {
     {!courseOpen && <ErrorBoundary name={productName(screen) || 'Home'} resetKey={screen}>
     {screen === 'home' && <Home user={user} owner={isOwner} onOpen={chooseProduct}
       status={{ echo: echoDue ? `${echoDue} to review` : '', workspace: 'Owner' }} />}
+    {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
     {screen === 'savour' && SAVOUR && <SAVOUR user={user} />}
     {screen === 'echo' && <>
@@ -494,8 +495,7 @@ function App() {
     {screen === 'amber' && <Amber onOpenProfile={openProfile} />}
     </ErrorBoundary>}
     {!courseOpen && screen === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
-    <AskDeepwater />
-    <footer>{productName(product)} by {BRAND.name} · {BRAND.tagline}</footer>
+    <footer>{productName(screen) ? `${productName(screen)} by ${BRAND.name}` : BRAND.name} · {BRAND.tagline}</footer>
   </main>;
 }
 

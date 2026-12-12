@@ -66,7 +66,7 @@ const SCREENS = [
   { id: '12-amber-my-profile', product: 'amber', tab: /^My profile/ },
   { id: '13-profile', product: 'echo', profile: true },
   { id: '14-account-menu', product: 'echo', menu: true },
-  { id: '15-ask-ai', product: 'echo', ask: true },
+  { id: '15-ask-ai', product: 'ask' },
   
   { id: '17-ai-workspace', product: 'workspace', owner: true },
 ];
