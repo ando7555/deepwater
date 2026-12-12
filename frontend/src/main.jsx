@@ -397,7 +397,7 @@ function App() {
           <DeepwaterMark3D size={170} depth={lesson.mastery} label={`Depth gauge: ${percent}% mastered in ${lesson.title}`} />
           <figcaption>{percent}% deep in this lesson</figcaption>
         </figure>}</div>
-        <p className="route-note"><b>{startingRoute?.toLowerCase()} route</b><span>{ROUTE_COPY}</span></p>
+        <p className="route-note"><b>{startingRoute ? `${startingRoute[0]}${startingRoute.slice(1).toLowerCase()} route` : ''}</b><span>{ROUTE_COPY}</span></p>
       </section>
 
       <Tabs label="Echo sections" value={tab} onChange={setTab} items={[

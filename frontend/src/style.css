@@ -1200,7 +1200,7 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .welcome{margin:var(--space-5) 0 var(--space-4)}
 .welcome h1{font-size:clamp(30px,4.2vw,44px);margin:10px 0}
 .route-note{display:block;margin:10px 0 0;padding:0;border:0;background:none;font-size:var(--fs-sm);color:var(--text-3)}
-.route-note b{margin-right:8px;text-transform:capitalize}
+.route-note b{margin-right:8px}
 /* The header's Ask AI button is the one way in; no second floating button over the content. */
 .ask-launcher{display:none}
 
