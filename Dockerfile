@@ -11,9 +11,17 @@ ENV PATH="/opt/gradle-9.1.0/bin:$PATH"
 COPY . .
 RUN gradle :backend:bootJar --no-daemon -q
 
+# Unpack the Spring Boot jar once at build time: classes load from plain jars, which starts faster.
+RUN java -Djarmode=tools -jar backend/build/libs/backend-*-SNAPSHOT.jar extract --destination /app/extracted --application-filename app.jar
+
 FROM eclipse-temurin:25
 WORKDIR /app
-COPY --from=build /app/backend/build/libs/backend-*.jar app.jar
+COPY --from=build /app/extracted/ ./
 ENV SERVER_ADDRESS=0.0.0.0
+# JVM sized for a small container (measured in docs/operations/jvm-tuning.md):
+# Serial GC uses less memory and fewer threads on 1-2 CPUs, the heap cap stops the JVM from taking
+# a quarter of the host's RAM, and an out-of-memory error restarts the service instead of hanging it.
+# Override on Railway by setting JAVA_OPTS.
+ENV JAVA_OPTS="-XX:+UseSerialGC -Xmx384m -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
