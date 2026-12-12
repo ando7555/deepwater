@@ -76,7 +76,7 @@ public class WorkspaceNews {
         if (!dailyIdeas || !news.enabled()) return;
         scheduler = Executors.newSingleThreadScheduledExecutor(
                 Thread.ofVirtual().name("workspace-daily-ideas").factory());
-        scheduler.scheduleWithFixedDelay(this::dailyIdeas, 20 * 60, 24L * 60 * 60, TimeUnit.SECONDS);
+        scheduler.scheduleWithFixedDelay(this::dailyIdeas, 20L * 60, 24L * 60 * 60, TimeUnit.SECONDS);
     }
 
     public Overview overview(String accountId, String topic, String product) {
