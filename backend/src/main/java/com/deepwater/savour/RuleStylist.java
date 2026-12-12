@@ -102,15 +102,16 @@ final class RuleStylist {
         Scored accessory = top(best, Category.ACCESSORY);
         if (dressy && accessory != null) add(pieces, why, accessory);
 
+        // At most three piece reasons, so the colour note still shows.
+        List<String> reasons = new ArrayList<>(why.stream().distinct().limit(3).toList());
         String harmony = harmony(pieces);
-        if (harmony != null) why.add(harmony);
+        if (harmony != null) reasons.add(harmony);
         String title = request.mood().label + " " + request.occasion().label.toLowerCase(Locale.ROOT)
                 + (number == 0 ? "" : " · option " + (number + 1));
         String tip = request.occasion().tip;
         if (pieces.stream().noneMatch(Piece::owned))
             tip = "Add the clothes you own under Wardrobe and the looks will be built from them.";
-        return new Look(
-                keyOf(pieces), title, pieces, why.stream().distinct().limit(5).toList(), tip, "RULES");
+        return new Look(keyOf(pieces), title, pieces, reasons, tip, "RULES");
     }
 
     private static Scored top(Map<Category, List<Scored>> best, Category category) {
