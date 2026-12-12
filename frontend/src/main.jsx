@@ -16,6 +16,7 @@ import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
 import Home from './Home.jsx';
+import Savour from './savour/Savour.jsx';
 import CourseManager from './course/CourseManager.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
@@ -63,8 +64,7 @@ function readProduct() {
   return readChoice(KEYS.product, SCREEN_IDS, 'home');
 }
 
-// Product screens other work adds as their own files (Savour, the AI Fashion product); shown once they exist.
-const SAVOUR = Object.values(import.meta.glob('./savour/Savour.jsx', { eager: true }))[0]?.default;
+
 
 const HOME_QUERY = `query EchoHome { echoHome { ${ECHO_HOME_FIELDS} } }`;
 
@@ -359,7 +359,7 @@ function App() {
       status={{ echo: echoDue ? `${echoDue} to review` : '', workspace: 'Owner' }} />}
     {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
-    {screen === 'savour' && SAVOUR && <SAVOUR user={user} />}
+    {screen === 'savour' && <Savour user={user} />}
     {screen === 'echo' && <>
     {!home && (homeError ? <ErrorState title="Echo didn’t load" error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
     {home && tab !== 'profile' && <div className="echo-toolbar">
