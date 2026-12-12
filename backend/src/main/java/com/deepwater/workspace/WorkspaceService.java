@@ -36,7 +36,8 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class WorkspaceService {
-    public static final Set<String> PRODUCTS = Set.of("ECHO", "AMBER", "HARBOR", "ASK_DEEPWATER", "AI_FASHION", "PLATFORM");
+    public static final Set<String> PRODUCTS =
+            Set.of("ECHO", "AMBER", "HARBOR", "ASK_DEEPWATER", "AI_FASHION", "PLATFORM");
     static final String OWNER = "owner";
     private static final int MAX_CRITERIA = 12;
     private static final int MAX_LIST = 200;
@@ -44,29 +45,64 @@ public class WorkspaceService {
 
     /** Who is acting: the owner in the workspace screen, or one of the AI roles through MCP. */
     public record Actor(String name, String roleId) {
-        public static Actor owner() { return new Actor(OWNER, null); }
-        public static Actor agent(String roleId) { return new Actor("agent:" + roleId, roleId); }
-        boolean isOwner() { return roleId == null; }
+        public static Actor owner() {
+            return new Actor(OWNER, null);
+        }
+
+        public static Actor agent(String roleId) {
+            return new Actor("agent:" + roleId, roleId);
+        }
+
+        boolean isOwner() {
+            return roleId == null;
+        }
     }
 
-    public record TaskInput(String title, String product, String roleId, String objective, List<String> acceptanceCriteria) {}
+    public record TaskInput(
+            String title, String product, String roleId, String objective, List<String> acceptanceCriteria) {}
 
     public record Event(String actor, String action, String detail, Instant at) {}
 
-    public record TaskView(String id, String title, String product, String roleId, String roleName, String objective,
-                           List<String> acceptanceCriteria, TaskStatus status, String proposedBy, Instant approvedAt,
-                           String evidence, int version, Instant createdAt, Instant updatedAt, String handoff,
-                           List<Event> events) {}
+    public record TaskView(
+            String id,
+            String title,
+            String product,
+            String roleId,
+            String roleName,
+            String objective,
+            List<String> acceptanceCriteria,
+            TaskStatus status,
+            String proposedBy,
+            Instant approvedAt,
+            String evidence,
+            int version,
+            Instant createdAt,
+            Instant updatedAt,
+            String handoff,
+            List<Event> events) {}
 
-    private record Row(String id, String title, String product, String roleId, String objective, List<String> criteria,
-                       TaskStatus status, String proposedBy, String approvedHash, Instant approvedAt, String evidence,
-                       int version, Instant createdAt, Instant updatedAt) {}
+    private record Row(
+            String id,
+            String title,
+            String product,
+            String roleId,
+            String objective,
+            List<String> criteria,
+            TaskStatus status,
+            String proposedBy,
+            String approvedHash,
+            Instant approvedAt,
+            String evidence,
+            int version,
+            Instant createdAt,
+            Instant updatedAt) {}
 
     private final JdbcTemplate db;
     private final AgentRoles roles;
     private final String ownerEmail;
 
-    public WorkspaceService(JdbcTemplate db, AgentRoles roles, @Value("${deepwater.workspace.owner-email:}") String ownerEmail) {
+    public WorkspaceService(
+            JdbcTemplate db, AgentRoles roles, @Value("${deepwater.workspace.owner-email:}") String ownerEmail) {
         this.db = db;
         this.roles = roles;
         this.ownerEmail = ownerEmail == null ? "" : ownerEmail.strip();
@@ -80,9 +116,17 @@ public class WorkspaceService {
         return !emails.isEmpty() && ownerEmail.equalsIgnoreCase(emails.getFirst());
     }
 
+    /** The owner's account id, for work the workspace starts on its own (the daily news ideas). */
+    public java.util.Optional<String> ownerAccountId() {
+        if (ownerEmail.isEmpty()) return java.util.Optional.empty();
+        return db.queryForList("select id from accounts where lower(email)=lower(?)", String.class, ownerEmail).stream()
+                .findFirst();
+    }
+
     public void requireOwner(String accountId) {
         if (!isOwner(accountId))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The AI workspace is only open to the owner account.");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "The AI workspace is only open to the owner account.");
     }
 
     // ---------------------------------------------------------------- reading
@@ -91,7 +135,10 @@ public class WorkspaceService {
         requireOwner(accountId);
         List<Row> rows = status == null || status.isBlank()
                 ? db.query(SELECT + " order by updated_at desc limit " + MAX_LIST, this::row)
-                : db.query(SELECT + " where status=? order by updated_at desc limit " + MAX_LIST, this::row, parseStatus(status).name());
+                : db.query(
+                        SELECT + " where status=? order by updated_at desc limit " + MAX_LIST,
+                        this::row,
+                        parseStatus(status).name());
         return rows.stream().map(r -> view(r, List.of())).toList();
     }
 
@@ -109,9 +156,19 @@ public class WorkspaceService {
         TaskInput clean = validate(in);
         String id = UUID.randomUUID().toString();
         Timestamp now = Timestamp.from(Instant.now());
-        db.update("insert into workspace_tasks(id,title,product,role_id,objective,acceptance_criteria,status,proposed_by,created_at,updated_at)"
-                        + " values (?,?,?,?,?,?,?,?,?,?)", id, clean.title(), clean.product(), clean.roleId(), clean.objective(),
-                String.join("\n", clean.acceptanceCriteria()), TaskStatus.PROPOSED.name(), actor.name(), now, now);
+        db.update(
+                "insert into workspace_tasks(id,title,product,role_id,objective,acceptance_criteria,status,proposed_by,created_at,updated_at)"
+                        + " values (?,?,?,?,?,?,?,?,?,?)",
+                id,
+                clean.title(),
+                clean.product(),
+                clean.roleId(),
+                clean.objective(),
+                String.join("\n", clean.acceptanceCriteria()),
+                TaskStatus.PROPOSED.name(),
+                actor.name(),
+                now,
+                now);
         log(id, actor, "PROPOSED", null);
         return task(accountId, id);
     }
@@ -127,12 +184,19 @@ public class WorkspaceService {
         TaskInput clean = validate(in);
         boolean changed = !hash(clean).equals(hash(row));
         TaskStatus next = changed && row.status() == TaskStatus.APPROVED ? TaskStatus.PROPOSED : row.status();
-        db.update("update workspace_tasks set title=?,product=?,role_id=?,objective=?,acceptance_criteria=?,status=?,"
+        db.update(
+                "update workspace_tasks set title=?,product=?,role_id=?,objective=?,acceptance_criteria=?,status=?,"
                         + "approved_hash=?,approved_at=?,version=version+1,updated_at=? where id=?",
-                clean.title(), clean.product(), clean.roleId(), clean.objective(), String.join("\n", clean.acceptanceCriteria()),
-                next.name(), next == TaskStatus.PROPOSED ? null : row.approvedHash(),
+                clean.title(),
+                clean.product(),
+                clean.roleId(),
+                clean.objective(),
+                String.join("\n", clean.acceptanceCriteria()),
+                next.name(),
+                next == TaskStatus.PROPOSED ? null : row.approvedHash(),
                 next == TaskStatus.PROPOSED || row.approvedAt() == null ? null : Timestamp.from(row.approvedAt()),
-                Timestamp.from(Instant.now()), id);
+                Timestamp.from(Instant.now()),
+                id);
         log(id, Actor.owner(), "EDITED", next != row.status() ? "Approval removed: the text changed." : null);
         return task(accountId, id);
     }
@@ -144,7 +208,11 @@ public class WorkspaceService {
         if (row.status() == TaskStatus.APPROVED) return view(row, events(id));
         checkVersion(row, version);
         move(row, TaskStatus.APPROVED, Actor.owner(), "APPROVED", null);
-        db.update("update workspace_tasks set approved_hash=?, approved_at=? where id=?", hash(row), Timestamp.from(Instant.now()), id);
+        db.update(
+                "update workspace_tasks set approved_hash=?, approved_at=? where id=?",
+                hash(row),
+                Timestamp.from(Instant.now()),
+                id);
         return task(accountId, id);
     }
 
@@ -193,7 +261,8 @@ public class WorkspaceService {
 
     // ---------------------------------------------------------------- helpers
 
-    private TaskView ownerMove(String accountId, String id, int version, TaskStatus target, String action, String detail) {
+    private TaskView ownerMove(
+            String accountId, String id, int version, TaskStatus target, String action, String detail) {
         requireOwner(accountId);
         Row row = load(id);
         if (row.status() == target) return view(row, events(id));
@@ -206,8 +275,12 @@ public class WorkspaceService {
         if (!row.status().canMoveTo(target))
             throw conflict("A " + row.status().name().toLowerCase().replace('_', ' ') + " task cannot move to "
                     + target.name().toLowerCase().replace('_', ' ') + ".");
-        int updated = db.update("update workspace_tasks set status=?, version=version+1, updated_at=? where id=? and version=?",
-                target.name(), Timestamp.from(Instant.now()), row.id(), row.version());
+        int updated = db.update(
+                "update workspace_tasks set status=?, version=version+1, updated_at=? where id=? and version=?",
+                target.name(),
+                Timestamp.from(Instant.now()),
+                row.id(),
+                row.version());
         if (updated == 0) throw conflict("Someone changed this task a moment ago. Reload it and try again.");
         log(row.id(), actor, action, detail);
     }
@@ -215,17 +288,20 @@ public class WorkspaceService {
     private void requireTool(Actor actor, String tool) {
         if (roles.find(actor.roleId()).isEmpty()) throw bad("Unknown role: " + actor.roleId() + ".");
         if (!roles.allows(actor.roleId(), tool))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The " + actor.roleId() + " role may not use " + tool + ".");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "The " + actor.roleId() + " role may not use " + tool + ".");
     }
 
     private void requireOwnTask(Actor actor, Row row, String tool) {
         requireTool(actor, tool);
         if (!row.roleId().equals(actor.roleId()))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This task belongs to the " + row.roleId() + " role.");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "This task belongs to the " + row.roleId() + " role.");
     }
 
     private void checkVersion(Row row, int version) {
-        if (row.version() != version) throw conflict("Someone changed this task a moment ago. Reload it and try again.");
+        if (row.version() != version)
+            throw conflict("Someone changed this task a moment ago. Reload it and try again.");
     }
 
     private TaskInput validate(TaskInput in) {
@@ -233,17 +309,26 @@ public class WorkspaceService {
         String title = trim(in.title(), 120);
         if (title == null) throw bad("Give the task a title.");
         String product = in.product() == null ? "" : in.product().strip().toUpperCase();
-        if (!PRODUCTS.contains(product)) throw bad("Product must be one of " + String.join(", ", PRODUCTS.stream().sorted().toList()) + ".");
+        if (!PRODUCTS.contains(product))
+            throw bad("Product must be one of "
+                    + String.join(", ", PRODUCTS.stream().sorted().toList()) + ".");
         String roleId = in.roleId() == null ? "" : in.roleId().strip();
-        if (roles.find(roleId).isEmpty()) throw bad("Pick one of the roles: "
-                + String.join(", ", roles.all().stream().map(AgentRoles.AgentRole::id).toList()) + ".");
+        if (roles.find(roleId).isEmpty())
+            throw bad("Pick one of the roles: "
+                    + String.join(
+                            ", ",
+                            roles.all().stream().map(AgentRoles.AgentRole::id).toList()) + ".");
         String objective = trim(in.objective(), 2000);
         if (objective == null) throw bad("Say what the task should achieve.");
-        List<String> criteria = in.acceptanceCriteria() == null ? List.of()
-                : in.acceptanceCriteria().stream().map(c -> trim(c == null ? null : c.replace('\n', ' '), 500))
-                        .filter(c -> c != null).toList();
+        List<String> criteria = in.acceptanceCriteria() == null
+                ? List.of()
+                : in.acceptanceCriteria().stream()
+                        .map(c -> trim(c == null ? null : c.replace('\n', ' '), 500))
+                        .filter(c -> c != null)
+                        .toList();
         if (criteria.isEmpty()) throw bad("Add at least one acceptance criterion.");
-        if (criteria.size() > MAX_CRITERIA) throw bad("Keep it to " + MAX_CRITERIA + " acceptance criteria or split the task.");
+        if (criteria.size() > MAX_CRITERIA)
+            throw bad("Keep it to " + MAX_CRITERIA + " acceptance criteria or split the task.");
         if (title.length() > 120) throw bad("Keep the title under 120 characters.");
         return new TaskInput(title, product, roleId, objective, criteria);
     }
@@ -256,21 +341,51 @@ public class WorkspaceService {
 
     private TaskView view(Row r, List<Event> events) {
         String roleName = roles.find(r.roleId()).map(AgentRoles.AgentRole::name).orElse(r.roleId());
-        String handoff = r.status() == TaskStatus.APPROVED || r.status() == TaskStatus.IN_PROGRESS ? handoff(r, roleName) : null;
-        return new TaskView(r.id(), r.title(), r.product(), r.roleId(), roleName, r.objective(), r.criteria(), r.status(),
-                r.proposedBy(), r.approvedAt(), r.evidence(), r.version(), r.createdAt(), r.updatedAt(), handoff, events);
+        String handoff =
+                r.status() == TaskStatus.APPROVED || r.status() == TaskStatus.IN_PROGRESS ? handoff(r, roleName) : null;
+        return new TaskView(
+                r.id(),
+                r.title(),
+                r.product(),
+                r.roleId(),
+                roleName,
+                r.objective(),
+                r.criteria(),
+                r.status(),
+                r.proposedBy(),
+                r.approvedAt(),
+                r.evidence(),
+                r.version(),
+                r.createdAt(),
+                r.updatedAt(),
+                handoff,
+                events);
     }
 
     /** The text the owner pastes into Claude Code: the deepwater-developer feature command with the whole task. */
     static String handoff(Row r, String roleName) {
-        StringBuilder out = new StringBuilder("/deepwater-developer:feature ").append(r.title()).append("\n\n")
-                .append("Workspace task ").append(r.id()).append(" (").append(r.product()).append("), working as the ")
-                .append(roleName).append(" agent (").append(r.roleId()).append(").\n")
-                .append("Objective: ").append(r.objective()).append("\n")
+        StringBuilder out = new StringBuilder("/deepwater-developer:feature ")
+                .append(r.title())
+                .append("\n\n")
+                .append("Workspace task ")
+                .append(r.id())
+                .append(" (")
+                .append(r.product())
+                .append("), working as the ")
+                .append(roleName)
+                .append(" agent (")
+                .append(r.roleId())
+                .append(").\n")
+                .append("Objective: ")
+                .append(r.objective())
+                .append("\n")
                 .append("Acceptance criteria:\n");
         for (String c : r.criteria()) out.append("- ").append(c).append("\n");
-        out.append("\nBefore you change code, call the Deepwater MCP tool workspace_start_task with taskId ").append(r.id())
-                .append(" and roleId ").append(r.roleId()).append(". When the pull request is open, call workspace_submit_evidence ")
+        out.append("\nBefore you change code, call the Deepwater MCP tool workspace_start_task with taskId ")
+                .append(r.id())
+                .append(" and roleId ")
+                .append(r.roleId())
+                .append(". When the pull request is open, call workspace_submit_evidence ")
                 .append("with the pull request link and the test result lines. Do not merge or deploy.");
         return out.toString();
     }
@@ -282,22 +397,44 @@ public class WorkspaceService {
     }
 
     private List<Event> events(String taskId) {
-        return db.query("select actor, action, detail, created_at from workspace_events where task_id=? order by created_at, id",
-                (rs, n) -> new Event(rs.getString(1), rs.getString(2), rs.getString(3), rs.getTimestamp(4).toInstant()), taskId);
+        return db.query(
+                "select actor, action, detail, created_at from workspace_events where task_id=? order by created_at, id",
+                (rs, n) -> new Event(
+                        rs.getString(1),
+                        rs.getString(2),
+                        rs.getString(3),
+                        rs.getTimestamp(4).toInstant()),
+                taskId);
     }
 
     private void log(String taskId, Actor actor, String action, String detail) {
-        db.update("insert into workspace_events(id, task_id, actor, action, detail, created_at) values (?,?,?,?,?,?)",
-                UUID.randomUUID().toString(), taskId, actor.name(), action, detail, Timestamp.from(Instant.now()));
+        db.update(
+                "insert into workspace_events(id, task_id, actor, action, detail, created_at) values (?,?,?,?,?,?)",
+                UUID.randomUUID().toString(),
+                taskId,
+                actor.name(),
+                action,
+                detail,
+                Timestamp.from(Instant.now()));
     }
 
     private Row row(ResultSet rs, int n) throws SQLException {
         Timestamp approved = rs.getTimestamp("approved_at");
-        return new Row(rs.getString("id"), rs.getString("title"), rs.getString("product"), rs.getString("role_id"),
-                rs.getString("objective"), Arrays.stream(rs.getString("acceptance_criteria").split("\n")).toList(),
-                TaskStatus.valueOf(rs.getString("status")), rs.getString("proposed_by"), rs.getString("approved_hash"),
-                approved == null ? null : approved.toInstant(), rs.getString("evidence"), rs.getInt("version"),
-                rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant());
+        return new Row(
+                rs.getString("id"),
+                rs.getString("title"),
+                rs.getString("product"),
+                rs.getString("role_id"),
+                rs.getString("objective"),
+                Arrays.stream(rs.getString("acceptance_criteria").split("\n")).toList(),
+                TaskStatus.valueOf(rs.getString("status")),
+                rs.getString("proposed_by"),
+                rs.getString("approved_hash"),
+                approved == null ? null : approved.toInstant(),
+                rs.getString("evidence"),
+                rs.getInt("version"),
+                rs.getTimestamp("created_at").toInstant(),
+                rs.getTimestamp("updated_at").toInstant());
     }
 
     private static String hash(Row r) {
@@ -308,7 +445,8 @@ public class WorkspaceService {
         List<String> parts = new ArrayList<>(List.of(t.title(), t.product(), t.roleId(), t.objective()));
         parts.addAll(t.acceptanceCriteria());
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(String.join("\u0000", parts).getBytes(StandardCharsets.UTF_8));
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(String.join("\u0000", parts).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);

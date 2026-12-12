@@ -1223,3 +1223,22 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   .exam-parts{grid-template-columns:1fr}
   .pitch .mark-3d{margin-left:-8px}
 }
+
+/* News: the AI news feed (Home and full page) and the workspace's news room. */
+.ai-news{display:grid;gap:14px}
+.ai-news-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ai-news-card{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:var(--surface-glass);min-width:0}
+.ai-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--text-3);font-size:var(--fs-xs)}
+.ai-news-title{color:var(--text);font-weight:650;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+a.ai-news-title:hover,a.ai-news-title:focus-visible{color:var(--accent);text-decoration:underline}
+.ai-news-card p{margin:0;color:var(--text-2);overflow-wrap:anywhere}
+.ai-news-products{display:flex;flex-wrap:wrap;gap:6px}
+.ai-news.compact .ai-news-card{padding:10px 12px}
+.ai-news .segmented,.workspace-news .segmented{flex-wrap:wrap}
+.workspace-news{display:grid;gap:14px;margin-top:18px}
+.workspace-news-recombine{padding:22px;display:grid;gap:12px}
+.workspace-news-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.workspace-news-controls .ui-field{min-width:200px;max-width:260px}
+.workspace-news-result{display:grid;gap:8px;padding:14px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-soft)}
+.workspace-news-result p{margin:0;white-space:pre-wrap}
+.workspace-news-pick{display:inline-flex;align-items:center;gap:8px;color:var(--text-2);font-size:var(--fs-xs);min-height:44px;cursor:pointer}

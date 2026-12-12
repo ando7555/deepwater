@@ -410,6 +410,23 @@ create table if not exists workspace_talk (
 );
 create index if not exists workspace_talk_role on workspace_talk(account_id, role_id, created_at);
 
+-- AI news knowledge base: the latest AI news for software engineering from free public RSS/Atom feeds, sorted by
+-- topic and by the Deepwater products it touches. Members read it on Home; the AI workspace recombines it into task
+-- proposals. url is the item's identity; used_at marks items already recombined.
+create table if not exists ai_news (
+  id varchar(36) primary key,
+  source varchar(80) not null,
+  title varchar(300) not null,
+  url varchar(1000) not null unique,
+  summary varchar(1000),
+  topic varchar(20) not null,
+  products varchar(120) not null,
+  published_at timestamp with time zone not null,
+  fetched_at timestamp with time zone not null,
+  used_at timestamp with time zone
+);
+create index if not exists ai_news_published on ai_news(published_at);
+
 -- Handwritten writing practice: the learner hands in photos of a page written by hand; the AI checks it like a
 -- teacher (word count, marked mistakes, missing task points, comment), then the teacher verifies before the learner
 -- sees the result. status: WAITING_FOR_TEACHER (AI checked or AI unavailable) or VERIFIED.

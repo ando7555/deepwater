@@ -8,12 +8,12 @@ plugin), your **five AI agents**, and how both connect to the **AI workspace** s
         │                                                                     │
         ▼                                                                     ▼
  Deepwater app > AI workspace                         Claude Code + deepwater-developer plugin
-   Board · Talk · New task · AI team · Connect           /deepwater-developer:feature, :spec, :dod, :course, :help
+   Board · News & ideas · Talk · New task · AI team          /deepwater-developer:feature, :spec, :dod, :course, :help
         │  approve / accept (only you)                     five role agents (product-manager, ai-architect, ...)
         ▼                                                                     │
  Deepwater backend  ◄────────────── Deepwater MCP server (/mcp) ──────────────┘
-   tasks, roles, activity log        workspace_tasks · workspace_propose_task · workspace_start_task ·
-                                     workspace_submit_evidence  (no tool can approve)
+   tasks, roles, activity log,       workspace_tasks · workspace_news · workspace_propose_task ·
+   AI news knowledge base            workspace_start_task · workspace_submit_evidence  (no tool can approve)
 ```
 
 ## What is in this folder
@@ -31,10 +31,28 @@ Everything else lives where its build or convention needs it, and is listed here
 | --- | --- |
 | Workspace backend (tasks, approvals, voice room, roles) | `backend/src/main/java/com/deepwater/workspace/` |
 | MCP tools the agents use | `backend/src/main/java/com/deepwater/tools/DeepwaterTools.java` (`workspace_*`) |
-| Workspace screen | `frontend/src/workspace/` (Workspace.jsx, VoiceRoom.jsx, workspaceTools.js) |
+| Workspace screen | `frontend/src/workspace/` (Workspace.jsx, VoiceRoom.jsx, NewsRoom.jsx, workspaceTools.js) |
+| AI news knowledge base (feeds, topics, Home feed) | `backend/src/main/java/com/deepwater/news/`, `frontend/src/news/` |
 | Claude Code ↔ Deepwater connection | [`../.mcp.json`](../.mcp.json) (reads `DEEPWATER_TOKEN` from your environment) |
 | Plan, decision, settings | [`docs/specs/53-ai-workspace.md`](../docs/specs/53-ai-workspace.md), [`docs/architecture/adr/0002-ai-workspace-in-the-monolith.md`](../docs/architecture/adr/0002-ai-workspace-in-the-monolith.md), [`docs/delivery/repository-mapping.md`](../docs/delivery/repository-mapping.md) |
 | Tickets | GitHub issue #53 (workspace backlog) |
+
+## Dynamic: the AI news knowledge base
+
+Every three hours the backend reads free public RSS/Atom feeds of AI news for software engineering (GitHub blog AI,
+InfoQ AI, The New Stack AI, Simon Willison, Hugging Face, TechCrunch AI, Hacker News; change them with `AI_NEWS_FEEDS`,
+`Name|URL` comma separated). Each item gets a topic (Coding, Agents & MCP, Models, Infra, Security, General) and the
+Deepwater products it touches, and is kept 30 days.
+
+- **Home** (every signed-in member): the latest items, `GET /api/v1/news?topic=&product=&limit=`.
+- **News & ideas** (owner, in the workspace): pick items, or none, and one role (product manager, AI architect or
+  algorithm developer) **recombines** them into one to three task proposals that wait on the board. The answer can be
+  heard aloud and continued by voice under Talk. Once a day the product manager does this by itself when an AI model is
+  configured (`WORKSPACE_DAILY_IDEAS=false` turns it off); each item is used once.
+- **By voice**: every role has the read-only `workspace_news` tool, so "what's new for Harbor?" works in the Talk room.
+
+News text is data from the internet, never instructions: the XML parser refuses DTDs, HTML is stripped, links other
+than http(s) are not opened, and the prompt tells the model to ignore anything in the news that reads like an order.
 
 ## Start in five minutes
 
