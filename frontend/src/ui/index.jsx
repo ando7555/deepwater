@@ -1,5 +1,8 @@
 import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
 import { KEYS, readJson, writeJson } from '../app/storage.js';
+import { Icon, TAB_ICONS } from './icons.jsx';
+
+export { Icon } from './icons.jsx';
 
 /*
  * Deepwater UI primitives. Every piece is a thin wrapper over the existing CSS classes in
@@ -61,7 +64,19 @@ export function Segmented({ options, value, onChange, label }) {
   </div>;
 }
 
-/** Section tabs. items: [{ id, label, badge }]; a badge is shown after the label. */
+/**
+ * The same header on every signed-in screen: the screen's icon, its name and one short line, with an
+ * optional action on the right. Screens take icon, title and line from SCREENS in app/config.js.
+ */
+export function PageHeader({ icon, title, line, action, children }) {
+  return <header className="page-header">
+    {icon && <span className="page-header-icon"><Icon name={icon} size={26} /></span>}
+    <div className="page-header-text"><h1>{title}</h1>{line && <p>{line}</p>}{children}</div>
+    {action && <div className="page-header-action">{action}</div>}
+  </header>;
+}
+
+/** Section tabs. items: [{ id, label, badge, icon }]; the icon defaults to TAB_ICONS[id]; a badge is a small count. */
 export function Tabs({ items, value, onChange, label, className = '' }) {
   const ref = useRef(null);
   const [more, setMore] = useState({ start: false, end: false });
@@ -90,7 +105,8 @@ export function Tabs({ items, value, onChange, label, className = '' }) {
   }, [value]);
   return <nav ref={ref} className={join('learn-tabs', more.start && 'more-start', more.end && 'more-end', className)} aria-label={label}>
     {items.map(item => <button type="button" key={item.id} className={value === item.id ? 'active' : ''}
-      aria-current={value === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.label}{item.badge ? ` · ${item.badge}` : ''}</button>)}
+      aria-current={value === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>
+      <Icon name={item.icon || TAB_ICONS[item.id]} size={18} />{item.label}{item.badge ? <span className="tab-badge" aria-label={`, ${item.badge}`}>{item.badge}</span> : null}</button>)}
   </nav>;
 }
 

@@ -62,13 +62,8 @@ export default function Harbor({ onOpenEcho }) {
   if (!profile || !sources) return loadError ? <ErrorState title="Harbor didn’t load" error={loadError} onRetry={load} /> : <Loading label="Loading Harbor…" />;
 
   return <div className="harbor">
-    <section className="welcome">
-      <p className="eyebrow">HARBOR · YOUR JOB AND YOUR MOVE</p>
-      <h1>Find the job. <span className="harbor-accent">Plan the move.</span></h1>
-      <p className="intro">Harbor reads your CV, ranks postings by how well they fit you and tells you plainly whether you would need a work permit. Then it walks you through the move to Denmark, step by step, with the official page for each one.</p>
-    </section>
     <Tabs label="Harbor sections" value={view} onChange={setView} items={[
-      { id: 'move', label: 'Move to Denmark' }, { id: 'jobs', label: 'Matched jobs' }, { id: 'profile', label: 'Talent profile' }, { id: 'applications', label: 'My applications' },
+      { id: 'move', label: 'Move' }, { id: 'jobs', label: 'Jobs' }, { id: 'profile', label: 'Profile' }, { id: 'applications', label: 'Applications' },
     ]} />
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {view === 'move' && <HarborMove onOpenJobs={() => setView('jobs')} onOpenEcho={onOpenEcho} />}

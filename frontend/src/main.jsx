@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import DeepwaterMark3D from './DeepwaterMark3D.jsx';
 import ExerciseCard from './ExerciseCard.jsx';
 import PracticeHub from './PracticeHub.jsx';
 import PhraseCards, { MatchingWarmUp } from './PhraseCards.jsx';
@@ -25,9 +24,9 @@ import Auth from './Auth.jsx';
 import AppHeader from './AppHeader.jsx';
 import DeleteAccount from './DeleteAccount.jsx';
 import { BRAND } from './brand.jsx';
-import { ErrorBoundary, ErrorState, Loading, Notice, Segmented, Tabs, useDraft } from './ui/index.jsx';
+import { ErrorBoundary, ErrorState, Icon, Loading, Notice, PageHeader, Segmented, Tabs, useDraft } from './ui/index.jsx';
 import { BAND_LABELS } from './constants.js';
-import { ECHO_LANGUAGES, EXAM_IDS, SCREEN_IDS, languageName, languageOfExam, productName } from './app/config.js';
+import { ECHO_LANGUAGES, EXAM_IDS, SCREEN_IDS, languageName, languageOfExam, productName, screenOf } from './app/config.js';
 import { SESSION_EXPIRED, gql, request } from './app/http.js';
 import { KEYS, read, readChoice, session, write } from './app/storage.js';
 import { formatDate } from './api.js';
@@ -69,7 +68,6 @@ function readProduct() {
 
 const HOME_QUERY = `query EchoHome { echoHome { ${ECHO_HOME_FIELDS} } }`;
 
-const ROUTE_COPY = 'We’ll begin with the experience level you chose and adjust as you practise.';
 
 function App() {
   // A trusted friend's Amber safety link (?safe=<token>) opens its own page, with no sign-in.
@@ -343,7 +341,7 @@ function App() {
   const echoDue = cards.filter(card => card.due).length;
 
   return <main className="app-shell">
-    <AppHeader product={screen} onProduct={chooseProduct} productLabel={screen === 'ask' ? 'Ask AI' : screen === 'news' ? 'AI news' : productName(screen)} owner={isOwner} user={user}
+    <AppHeader product={screen} onProduct={chooseProduct} owner={isOwner} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
       accountExtras={<>
@@ -355,11 +353,14 @@ function App() {
     {verifyMessage && <Notice tone="good" onDismiss={() => setVerifyMessage('')}>{verifyMessage}</Notice>}
     {user.emailVerified === 'false' && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
     {courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
+    {!courseOpen && screen !== 'home' && (screen === 'echo' && tab === 'profile'
+      ? <PageHeader icon="profile" title="Your profile" line="One profile for Echo, Harbor and Amber." />
+      : <PageHeader icon={screenOf(screen).icon} title={screenOf(screen).name}
+        line={screen === 'echo' && home?.onboarded && !examId ? home.nextAction : screenOf(screen).tag} />)}
     {!courseOpen && <ErrorBoundary name={productName(screen) || 'Home'} resetKey={screen}>
     {screen === 'home' && <Home user={user} owner={isOwner} onOpen={chooseProduct}
       status={{ echo: echoDue ? `${echoDue} to review` : '', workspace: 'Owner' }} />}
-    {screen === 'news' && <section className="news-page"><p className="eyebrow">Deepwater · AI news</p><h1>Latest in AI for software engineering</h1>
-      <button type="button" className="link back-link" onClick={() => chooseProduct('home')}>← Back to Home</button><AiNewsFeed /></section>}
+    {screen === 'news' && <AiNewsFeed />}
     {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
     {screen === 'savour' && <Savour user={user} />}
@@ -394,25 +395,16 @@ function App() {
     </>}
 
     {home?.onboarded && !examId && tab !== 'profile' && <>
-      <section className="welcome">
-        <div className="welcome-row"><div><p className="eyebrow">ECHO · {languageName(home.profile.languageCode).toUpperCase()} · LEARN THROUGH EXPRESSION</p>
-        <h1>Make the pattern yours.</h1>
-        <p className="intro">{home.nextAction}</p></div>{lesson && <figure className="depth-mark">
-          <DeepwaterMark3D size={170} depth={lesson.mastery} label={`Depth gauge: ${percent}% mastered in ${lesson.title}`} />
-          <figcaption>{percent}% deep in this lesson</figcaption>
-        </figure>}</div>
-        <p className="route-note"><b>{startingRoute ? `${startingRoute[0]}${startingRoute.slice(1).toLowerCase()} route` : ''}</b><span>{ROUTE_COPY}</span></p>
-      </section>
 
       <Tabs label="Echo sections" value={tab} onChange={setTab} items={[
         { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' }, { id: 'writing', label: 'Writing' },
-        { id: 'cards', label: 'My cards', badge: cards.filter(card => card.due).length || '' }, { id: 'progress', label: 'Progress' },
+        { id: 'cards', label: 'Cards', badge: cards.filter(card => card.due).length || '' }, { id: 'progress', label: 'Progress' },
       ]} />
 
       {!reviewing && <div className="review-launch">
-        <div><b>{dueCount ? `${dueCount} ${dueCount === 1 ? 'thing is' : 'things are'} ready to review` : 'Your memory is up to date'}</b>
-          <span>{dueCount ? 'A short mixed session of cards and exercises. About five minutes.' : 'Practise anyway, or add a card from something you heard today.'}</span></div>
-        <button type="button" onClick={() => setReviewing(true)}>Start daily review</button>
+        <Icon name="review" size={22} />
+        <div><b>{dueCount ? `${dueCount} to review` : 'All caught up'}</b><span>{dueCount ? 'About 5 min' : 'Practise anyway'}</span></div>
+        <button type="button" onClick={() => setReviewing(true)}>Review</button>
       </div>}
 
       {reviewing && <DailyReview lessons={home.lessons} cards={cards} languageCode={home.profile.languageCode} results={results}
@@ -498,7 +490,7 @@ function App() {
     {screen === 'amber' && <Amber onOpenProfile={openProfile} />}
     </ErrorBoundary>}
     {!courseOpen && screen === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
-    <footer>{productName(screen) ? `${productName(screen)} by ${BRAND.name}` : BRAND.name} · {BRAND.tagline}</footer>
+    <footer>{BRAND.name} · {BRAND.tagline}</footer>
   </main>;
 }
 

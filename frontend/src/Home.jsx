@@ -1,6 +1,6 @@
 import React from 'react';
-import { byCategory } from './app/config.js';
-
+import { byCategory, screenOf } from './app/config.js';
+import { Icon, PageHeader } from './ui/index.jsx';
 import AiNewsFeed from './news/AiNewsFeed.jsx';
 
 function firstName(name) {
@@ -8,36 +8,33 @@ function firstName(name) {
 }
 
 /**
- * The page you land on after signing in: every product, grouped by category, with one line of status
- * where we have it, and the latest AI news for software engineering below.
+ * The page you land on after signing in. Two parts: every product as an icon tile, grouped by category
+ * (from CATEGORIES and PRODUCTS in app/config.js), and the Knowledge feed, the latest AI news that further
+ * work builds on. `status` adds a small count to a tile, e.g. { echo: '3 to review' }.
  */
 export default function Home({ user, owner, status = {}, onOpen }) {
-  const categories = byCategory({ owner });
+  const knowledge = screenOf('news');
   return <div className="home">
-    <section className="home-hero">
-      <p className="eyebrow">Deepwater · Home</p>
-      <h1>Hi {firstName(user.name)}. Where to today?</h1>
-      <p className="intro">Everything in one account, grouped by what it helps you with.</p>
-    </section>
+    <PageHeader icon="home" title={`Hi ${firstName(user.name)}`} line={screenOf('home').tag} />
 
     <div className="home-categories">
-      {categories.map(category => <section key={category.id} className={`home-category home-category-${category.id}`} aria-labelledby={`cat-${category.id}`}>
-        <header><h2 id={`cat-${category.id}`}>{category.name}</h2><p>{category.line}</p></header>
+      {byCategory({ owner }).map(category => <section key={category.id} className={`home-category home-category-${category.id}`} aria-labelledby={`cat-${category.id}`}>
+        <h2 id={`cat-${category.id}`}><Icon name={category.icon} size={16} />{category.name}</h2>
         <div className="home-tiles">
           {category.items.map(item => item.soon
-            ? <div key={item.id} className="home-tile soon"><div className="home-tile-top"><b>{item.name}</b><span className="pill muted">{item.tag}</span></div><p>{item.line}</p></div>
-            : <button key={item.id} type="button" className="home-tile" onClick={() => onOpen(item.id)}>
-              <div className="home-tile-top"><b>{item.name}</b>{status[item.id] && <span className="pill">{status[item.id]}</span>}</div>
-              <p>{item.line}</p>
-              <span className="home-tile-go" aria-hidden="true">Open →</span>
+            ? <div key={item.id} className="home-tile soon" title={item.line}><Icon name={item.icon} size={28} /><b>{item.name}</b><span>{item.tag}</span></div>
+            : <button key={item.id} type="button" className="home-tile" title={item.line} onClick={() => onOpen(item.id)}>
+              <span className="home-tile-icon"><Icon name={item.icon} size={28} /></span>
+              <b>{item.name}</b><span>{item.tag}</span>
+              {status[item.id] && <span className="pill home-tile-status">{status[item.id]}</span>}
             </button>)}
         </div>
       </section>)}
     </div>
 
     <section className="home-news" aria-labelledby="home-news-title">
-      <header><h2 id="home-news-title">Latest in AI for software engineering</h2>
-        <button type="button" className="ui-button-quiet" onClick={() => onOpen('news')}>See all news</button></header>
+      <header><h2 id="home-news-title"><Icon name={knowledge.icon} size={20} />{knowledge.name}</h2>
+        <button type="button" className="ui-button-quiet" onClick={() => onOpen('news')}>All <Icon name="arrow" size={16} /></button></header>
       <AiNewsFeed compact limit={6} />
     </section>
   </div>;

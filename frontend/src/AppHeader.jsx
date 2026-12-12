@@ -1,7 +1,7 @@
 import React from 'react';
 import { BRAND } from './brand.jsx';
-import { OWNER_TOOLS, PRODUCTS, initials } from './app/config.js';
-import { Menu, MenuSection } from './ui/index.jsx';
+import { initials, navScreens } from './app/config.js';
+import { Icon, Menu, MenuSection } from './ui/index.jsx';
 
 /** The brand lockup: the product name with "by Deepwater" under it, or just the parent brand. */
 export function Brand({ product }) {
@@ -11,14 +11,14 @@ export function Brand({ product }) {
 }
 
 /**
- * Where to go: Home, then each product with the word for what it is under its name, then (for the
- * owner only) the AI workspace. One quiet segmented control; on a phone it scrolls sideways.
+ * Where to go: every screen from SCREENS in app/config.js (Home, the products, Knowledge, and the owner's
+ * workspace), each as an icon and a short name. One quiet row; on a phone it scrolls sideways.
  */
 export function ProductSwitch({ value, onChange, owner = false }) {
-  const items = [{ id: 'home', name: 'Home', hint: 'All' }, ...PRODUCTS, ...(owner ? OWNER_TOOLS.map(tool => ({ ...tool, name: 'Workspace' })) : [])];
   return <nav className="product-switch" aria-label="Main">
-    {items.map(option => <button key={option.id} type="button" className={`nav-${option.id}`} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>
-      <b>{option.name}</b><small>{option.hint}</small></button>)}
+    {navScreens({ owner }).map(option => <button key={option.id} type="button" className={`nav-${option.id}`} title={option.tag} aria-label={option.name}
+      aria-pressed={value === option.id} aria-current={value === option.id ? 'page' : undefined} onClick={() => onChange(option.id)}>
+      <Icon name={option.icon} size={18} /><b>{option.short || option.name}</b></button>)}
   </nav>;
 }
 
@@ -47,9 +47,9 @@ export function AccountMenu({ user, profileOpen, onProfile, onSignOut, onCourse,
 }
 
 /** The signed-in header. */
-export default function AppHeader({ product, onProduct, productLabel, owner, user, profileOpen, onProfile, onSignOut, accountExtras, onCourse, courseOpen }) {
+export default function AppHeader({ product, onProduct, owner, user, profileOpen, onProfile, onSignOut, accountExtras, onCourse, courseOpen }) {
   return <header className="site-header">
-    <button type="button" className="brand-home" aria-label="Home" onClick={() => onProduct('home')}><Brand product={productLabel} /></button>
+    <button type="button" className="brand-home" aria-label="Deepwater home" onClick={() => onProduct('home')}><Brand /></button>
     <ProductSwitch value={product} onChange={onProduct} owner={owner} />
     <AccountMenu user={user} profileOpen={profileOpen} onProfile={onProfile} onSignOut={onSignOut} onCourse={onCourse} courseOpen={courseOpen}>{accountExtras}</AccountMenu>
   </header>;

@@ -1176,27 +1176,38 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .product-switch::-webkit-scrollbar{display:none}
 .product-switch button{flex:0 0 auto}
 .product-switch .nav-workspace{color:var(--accent-text)}
-.home{display:grid;gap:var(--space-6);margin-top:var(--space-6)}
-.home-hero h1{font-size:clamp(32px,4.6vw,48px);margin:10px 0 8px}
-.home-hero .intro{margin:0;color:var(--text-2)}
-.home-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4)}
-.home-category{display:grid;align-content:start;gap:12px;padding:18px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface-glass)}
-.home-category>header h2{margin:0;font:700 var(--fs-sm) 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
-.home-category>header p{margin:4px 0 0;font-size:var(--fs-sm);color:var(--text-3)}
-.home-category-build{border-style:dashed}
+/* One page header on every screen (icon, title, one line), icons in nav and tabs (2026-12-12 MVP: fewer words). */
+.icon{flex:0 0 auto;display:inline-block;vertical-align:middle}
+.page-header{display:flex;align-items:center;gap:16px;margin:var(--space-5) 0 var(--space-4)}
+.page-header-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--line)}
+.page-header-text{flex:1;min-width:0}
+.page-header h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.15}
+.page-header p{margin:4px 0 0;color:var(--text-3);font-size:var(--fs-md)}
+.product-switch button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px}
+.product-switch button b{letter-spacing:.04em;text-transform:none;font-size:var(--fs-sm)}
+.learn-tabs button{display:inline-flex;align-items:center;gap:8px}
+.tab-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--deep);font-size:var(--fs-2xs);font-weight:800}
+.review-launch{align-items:center}
+.review-launch>.icon{color:var(--accent-text)}
+.review-launch>div{flex:1}
+.home{display:grid;gap:var(--space-5)}
+@media(min-width:601px) and (max-width:1360px){.account-label,.account-caret{display:none}.account-chip{padding:5px}}
+@media(min-width:601px) and (max-width:1180px){.product-switch button:not([aria-pressed="true"]) b{display:none}.product-switch button{padding:9px 12px}}
+.home-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-4)}
+.home-category{display:grid;align-content:start;gap:10px}
+.home-category>h2{display:flex;align-items:center;gap:8px;margin:0;font:700 var(--fs-xs) 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
 .home-tiles{display:grid;gap:10px}
-.home-tile{display:grid;gap:6px;justify-items:start;text-align:left;padding:16px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);color:var(--text-2);font:inherit;box-shadow:none;cursor:pointer}
+.home-tile{position:relative;display:grid;gap:4px;justify-items:start;text-align:left;padding:18px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface-glass);color:var(--text-3);font:inherit;font-size:var(--fs-sm);box-shadow:none;cursor:pointer}
 .home-tile:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px);box-shadow:none;filter:none}
 .home-tile:focus-visible{outline:3px solid var(--accent-ring);outline-offset:2px}
-.home-tile-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
-.home-tile-top b{font:700 var(--fs-xl) 'Space Grotesk',sans-serif;color:var(--text)}
-.home-tile p{margin:0;font-size:var(--fs-md);line-height:1.5}
-.home-tile-go{font-weight:700;font-size:var(--fs-sm);color:var(--accent-text)}
+.home-tile-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:8px;border-radius:14px;background:var(--accent-soft);color:var(--accent-text)}
+.home-tile b{font:700 var(--fs-lg) 'Space Grotesk',sans-serif;color:var(--text)}
+.home-tile-status{position:absolute;top:14px;right:14px}
 .home-tile.soon{cursor:default;border-style:dashed;opacity:.85}
-.home-news>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
-.home-news>header h2{margin:0;font-size:var(--fs-xl)}
-.news-page{margin-top:var(--space-6)}
-.news-page h1{font-size:clamp(30px,4.2vw,44px);margin:10px 0}
+.home-category-build .home-tile{border-style:dashed}
+.home-news>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.home-news>header h2{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--fs-xl)}
+.home-news .ui-button-quiet{display:inline-flex;align-items:center;gap:6px}
 /* Echo: language, course or exam, in one compact bar instead of two loose rows; a smaller headline. */
 .echo-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:var(--space-5) 0 0}
 .echo-toolbar .echo-languages{margin:0}
@@ -1282,9 +1293,15 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   .ask-page-body{grid-template-columns:1fr}
   .ask-trace{position:static}
   .ask-page .ask-chat{padding:14px;min-height:0}
-  .home{gap:var(--space-5);margin-top:var(--space-4)}
-  .home-categories{grid-template-columns:1fr}
-  .home-category{padding:14px}
+  .home-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .home-tile{padding:14px}
+  .home-tile-icon{width:40px;height:40px}
+  .home-tile-status{position:static;margin-top:4px}
+  .page-header{gap:12px;margin:var(--space-4) 0 var(--space-3)}
+  .page-header-icon{width:44px;height:44px;border-radius:14px}
+  .product-switch button b{display:none}
+  .product-switch button{padding:10px 14px}
+  .product-switch button[aria-pressed="true"] b{display:inline}
   .echo-toolbar{gap:8px;margin-top:var(--space-4)}
   .echo-toolbar .echo-languages{width:100%}
   .product-switch button{padding:6px 12px}

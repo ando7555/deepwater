@@ -49,19 +49,13 @@ export default function Workspace({ onClose }) {
   const waiting = tasks.filter(t => t.status === 'PROPOSED' || t.status === 'IN_REVIEW').length;
 
   return <div className="workspace-app">
-    <section className="welcome workspace-welcome">
-      <p className="eyebrow">AI WORKSPACE · ONLY YOU SEE THIS</p>
-      <h1>Your AI team, <span className="workspace-accent">your decisions</span>.</h1>
-      <p className="intro">Talk with five AI roles by voice, let them turn the latest AI news into ideas, and let them propose and build work through Claude Code. Nothing starts until you approve it, and nothing is done until you accept the evidence.</p>
-      {onClose && <Button variant="quiet" onClick={onClose}>Back to the app</Button>}
-    </section>
     <Tabs label="Workspace sections" value={view} onChange={setView} items={[
       { id: 'board', label: 'Board', badge: waiting || undefined },
-      { id: 'news', label: 'News & ideas' },
+      { id: 'news', label: 'Ideas' },
       { id: 'voice', label: 'Talk' },
-      { id: 'new', label: 'New task' },
+      { id: 'new', label: 'New' },
       { id: 'team', label: 'AI team' },
-      { id: 'connect', label: 'Connect Claude Code' },
+      { id: 'connect', label: 'Claude Code' },
     ]} />
     {notice && <Notice tone="error" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {view === 'board' && <Board tasks={tasks} roles={roles} onOpen={openTask} onMove={move} />}

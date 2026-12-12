@@ -25,16 +25,11 @@ export default function Savour({ user }) {
   const tabs = [
     { id: 'looks', label: 'Get a look' },
     { id: 'wardrobe', label: 'Wardrobe', badge: closet.items.length || undefined },
-    { id: 'saved', label: 'Saved looks', badge: closet.saved.length || undefined },
-    { id: 'taste', label: 'Your taste' },
+    { id: 'saved', label: 'Saved', badge: closet.saved.length || undefined },
+    { id: 'taste', label: 'Taste' },
   ];
 
   return <section className="savour">
-    <div className="savour-hero">
-      <p className="eyebrow">SAVOUR · YOUR AI STYLIST</p>
-      <h1>Savour life{user?.name ? `, ${user.name.split(' ')[0]}` : ''}.</h1>
-      <p>Say where you are going, the weather and how you want to feel. Savour puts together looks from the clothes you own, tells you why, and learns from what you love.</p>
-    </div>
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     <Tabs items={tabs} value={view} onChange={setView} label="Savour sections" />
     {view === 'looks' && <LookMaker closet={closet} onSaved={saved => update({ saved })} onError={setError} onOpenWardrobe={() => setView('wardrobe')} />}

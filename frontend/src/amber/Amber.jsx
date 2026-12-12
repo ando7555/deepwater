@@ -32,10 +32,6 @@ export default function Amber({ onOpenProfile }) {
   </div>;
 
   return <div className="amber-app">
-    <section className="welcome amber-welcome">
-      <p className="eyebrow">AMBER · CONNECTION, BY CHOICE</p>
-      <h1 className="amber-hello">Hi {profile.displayName}. <span className="amber-accent">Nothing opens until you both say yes.</span></h1>
-    </section>
     <Tabs label="Amber sections" value={view} onChange={setView} items={[
       { id: 'discover', label: 'Discover' },
       { id: 'invitations', label: 'Invitations', badge: incoming || undefined },

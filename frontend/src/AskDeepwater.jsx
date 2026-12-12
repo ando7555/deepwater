@@ -12,7 +12,7 @@ export function openAskDeepwater() {
   window.dispatchEvent(new Event('deepwater-ask-open'));
 }
 
-export default function AskDeepwater({ page = false, onClose } = {}) {
+export default function AskDeepwater({ page = false } = {}) {
   const [open, setOpen] = useState(page);
   const [chat, setChat] = useState([]);
   const [question, setQuestion] = useState('');
@@ -85,12 +85,10 @@ export default function AskDeepwater({ page = false, onClose } = {}) {
   const steps = chat.filter(m => m.role === 'tool');
   const Shell = page ? 'section' : 'aside';
   return <Shell className={page ? 'ask-page' : 'ask-panel panel'} aria-label="Ask Deepwater">
-    <header className="ask-head">
-      <div><p className="eyebrow">{page ? 'Deepwater · AI agent' : 'AI ASSISTANT'}</p><h2>{page ? 'Ask Deepwater' : 'Ask Deepwater'}</h2>
-        {page && <p className="intro">Ask about your cards, exams, jobs or Amber. You see every step the agent takes and which of your data it read.</p>}</div>
-      {!page && <Button variant="quiet" onClick={() => setOpen(false)} aria-label="Close the assistant">Close</Button>}
-      {page && onClose && <Button variant="quiet" onClick={onClose}>Back to Home</Button>}
-    </header>
+    {!page && <header className="ask-head">
+      <div><p className="eyebrow">AI ASSISTANT</p><h2>Ask Deepwater</h2></div>
+      <Button variant="quiet" onClick={() => setOpen(false)} aria-label="Close the assistant">Close</Button>
+    </header>}
     <div className={page ? 'ask-page-body' : 'ask-panel-body'}>
     <div className="ask-chat panel">
     {status?.enabled === false && <Notice>The AI is switched off on this server for now. You can still try it: it will tell you so.</Notice>}
@@ -129,13 +127,13 @@ export default function AskDeepwater({ page = false, onClose } = {}) {
     </>}
     </div>
     {page && <aside className="ask-trace panel" aria-label="What the agent did">
-      <p className="eyebrow">What the agent did</p>
-      {steps.length === 0 && <p className="ask-trace-empty">{busy ? 'Starting…' : 'Each tool the agent uses shows here as it runs: what it looked up, and whether it worked.'}</p>}
+      <p className="eyebrow">Agent steps</p>
+      {steps.length === 0 && <p className="ask-trace-empty">{busy ? 'Starting…' : 'Each step shows here live.'}</p>}
       <ol className="ask-trace-steps">{steps.map(step => <li key={step.id} className={`ask-trace-step ${step.state}`}>
         <span className="ask-trace-dot" aria-hidden="true" /><div><b>{step.label}</b>{step.detail && <small>{step.detail}</small>}
           <span className="ask-trace-state">{step.state === 'running' ? 'Running' : step.state === 'error' ? 'Failed' : 'Done'}</span></div></li>)}</ol>
       {busy && <p className="ask-step running" role="status">Agent is working…</p>}
-      <p className="ask-trace-note">Streamed live with the open AG-UI protocol (agent-to-user events).</p>
+      <p className="ask-trace-note">AG-UI protocol</p>
     </aside>}
     </div>
   </Shell>;
