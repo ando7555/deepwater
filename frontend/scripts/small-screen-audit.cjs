@@ -51,6 +51,8 @@ async function setup() {
 // Each screen: who, which product, and the clicks that open it.
 const SCREENS = [
   { id: '01-signin', loggedOut: true },
+  { id: '00-home', product: 'home' },
+  { id: '00-home-owner', product: 'home', owner: true },
   { id: '02-echo-today', product: 'echo' },
   { id: '03-echo-practice', product: 'echo', tab: /^Practice/ },
   { id: '04-echo-writing', product: 'echo', tab: /^Writing/ },
@@ -64,9 +66,9 @@ const SCREENS = [
   { id: '12-amber-my-profile', product: 'amber', tab: /^My profile/ },
   { id: '13-profile', product: 'echo', profile: true },
   { id: '14-account-menu', product: 'echo', menu: true },
-  { id: '15-ask-ai', product: 'echo', ask: true },
+  { id: '15-ask-ai', product: 'ask' },
   
-  { id: '17-ai-workspace', product: 'echo', owner: true, menuItem: /AI workspace/ },
+  { id: '17-ai-workspace', product: 'workspace', owner: true },
 ];
 
 async function openMenu(page) {

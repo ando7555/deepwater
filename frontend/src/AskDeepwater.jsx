@@ -3,13 +3,17 @@ import { API } from './api.js';
 import { applyEvent, historyForServer, labelsFromStatus, parseSse } from './assistantTools.js';
 import { Button, Notice } from './ui/index.jsx';
 
-/** "Ask Deepwater": a chat panel that streams the assistant's steps and answer from /api/v1/assistant/runs. */
+/**
+ * "Ask Deepwater": a chat that streams the assistant's steps and answer from /api/v1/assistant/runs as AG-UI
+ * events (RUN_STARTED, TEXT_MESSAGE_*, TOOL_CALL_*, RUN_FINISHED, RUN_ERROR). With `page` it is a full screen of
+ * its own (the "Ask AI" nav item): the conversation on the left, and on the right what the agent did, step by step.
+ */
 export function openAskDeepwater() {
   window.dispatchEvent(new Event('deepwater-ask-open'));
 }
 
-export default function AskDeepwater() {
-  const [open, setOpen] = useState(false);
+export default function AskDeepwater({ page = false, onClose } = {}) {
+  const [open, setOpen] = useState(page);
   const [chat, setChat] = useState([]);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,14 +80,19 @@ export default function AskDeepwater() {
     } catch (askError) { setError(askError.message); } finally { setBusy(false); }
   }
 
-  if (!open) return <button type="button" className="ask-launcher" onClick={() => setOpen(true)} aria-label="Ask Deepwater">
-    <span aria-hidden="true">✦</span> Ask Deepwater</button>;
+  if (!open) return null;
 
-  return <aside className="ask-panel panel" aria-label="Ask Deepwater">
+  const steps = chat.filter(m => m.role === 'tool');
+  const Shell = page ? 'section' : 'aside';
+  return <Shell className={page ? 'ask-page' : 'ask-panel panel'} aria-label="Ask Deepwater">
     <header className="ask-head">
-      <div><p className="eyebrow">AI ASSISTANT</p><h2>Ask Deepwater</h2></div>
-      <Button variant="quiet" onClick={() => setOpen(false)} aria-label="Close the assistant">Close</Button>
+      <div><p className="eyebrow">{page ? 'Deepwater · AI agent' : 'AI ASSISTANT'}</p><h2>{page ? 'Ask Deepwater' : 'Ask Deepwater'}</h2>
+        {page && <p className="intro">Ask about your cards, exams, jobs or Amber. You see every step the agent takes and which of your data it read.</p>}</div>
+      {!page && <Button variant="quiet" onClick={() => setOpen(false)} aria-label="Close the assistant">Close</Button>}
+      {page && onClose && <Button variant="quiet" onClick={onClose}>Back to Home</Button>}
     </header>
+    <div className={page ? 'ask-page-body' : 'ask-panel-body'}>
+    <div className="ask-chat panel">
     {status?.enabled === false && <Notice>The AI is switched off on this server for now. You can still try it: it will tell you so.</Notice>}
     <p className="ask-privacy">It reads only your own Echo, Harbor and Amber data, and never other Amber members.</p>
     {needsConsent ? <div className="ask-consent">
@@ -118,5 +127,16 @@ export default function AskDeepwater() {
     {status?.sharesDataWith && <button type="button" className="ask-consent-link" onClick={() => setConsent(false)}>
       Stop sending my data to {status.sharesDataWith}</button>}
     </>}
-  </aside>;
+    </div>
+    {page && <aside className="ask-trace panel" aria-label="What the agent did">
+      <p className="eyebrow">What the agent did</p>
+      {steps.length === 0 && <p className="ask-trace-empty">{busy ? 'Starting…' : 'Each tool the agent uses shows here as it runs: what it looked up, and whether it worked.'}</p>}
+      <ol className="ask-trace-steps">{steps.map(step => <li key={step.id} className={`ask-trace-step ${step.state}`}>
+        <span className="ask-trace-dot" aria-hidden="true" /><div><b>{step.label}</b>{step.detail && <small>{step.detail}</small>}
+          <span className="ask-trace-state">{step.state === 'running' ? 'Running' : step.state === 'error' ? 'Failed' : 'Done'}</span></div></li>)}</ol>
+      {busy && <p className="ask-step running" role="status">Agent is working…</p>}
+      <p className="ask-trace-note">Streamed live with the open AG-UI protocol (agent-to-user events).</p>
+    </aside>}
+    </div>
+  </Shell>;
 }
