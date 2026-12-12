@@ -460,3 +460,33 @@ create table if not exists amber_safety_links (
   created_at timestamp with time zone not null default current_timestamp,
   unique(meeting_id, account_id)
 );
+-- Savour (AI fashion): the person's own wardrobe, taste and looks they loved or rejected. Deleted with the account.
+create table if not exists savour_preferences (
+  account_id varchar(36) primary key references accounts(id),
+  styles varchar(200),
+  avoid_colours varchar(400),
+  note varchar(300),
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create table if not exists savour_items (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  name varchar(60) not null,
+  category varchar(16) not null,
+  colour varchar(30),
+  style varchar(16),
+  warmth varchar(8),
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists savour_items_account on savour_items(account_id);
+create table if not exists savour_looks (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  look_key varchar(400) not null,
+  occasion varchar(16),
+  verdict varchar(8) not null,
+  item_ids varchar(400),
+  look varchar(8000) not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists savour_looks_account on savour_looks(account_id, created_at);

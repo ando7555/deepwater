@@ -30,6 +30,9 @@ public class AccountService {
             "harbor_move_plans",
             "harbor_move_steps",
             "amber_profiles",
+            "savour_preferences",
+            "savour_items",
+            "savour_looks",
             "assistant_consents");
 
     private final JdbcTemplate db;
