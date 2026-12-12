@@ -32,7 +32,7 @@ export const COMING_SOON = [];
 export const PRODUCT_IDS = PRODUCTS.map(product => product.id);
 
 /** Every signed-in screen the header can open: Home, each product, Ask AI (the agent) and the owner's AI workspace. */
-export const SCREEN_IDS = ['home', ...PRODUCT_IDS, 'ask', 'workspace'];
+export const SCREEN_IDS = ['home', ...PRODUCT_IDS, 'ask', 'news', 'workspace'];
 
 /** The owner-only tools, shown under the 'build' category. */
 export const OWNER_TOOLS = [

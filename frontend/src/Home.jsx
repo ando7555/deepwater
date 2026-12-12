@@ -1,8 +1,7 @@
 import React from 'react';
 import { byCategory } from './app/config.js';
 
-// Optional sections other work adds as their own files; Home shows them once they exist.
-const NEWS = Object.values(import.meta.glob('./news/AiNewsFeed.jsx', { eager: true }))[0]?.default;
+import AiNewsFeed from './news/AiNewsFeed.jsx';
 
 function firstName(name) {
   return (name || '').trim().split(/\s+/)[0] || 'there';
@@ -36,9 +35,10 @@ export default function Home({ user, owner, status = {}, onOpen }) {
       </section>)}
     </div>
 
-    {NEWS && <section className="home-news" aria-labelledby="home-news-title">
-      <header><h2 id="home-news-title">Latest in AI for software engineering</h2></header>
-      <NEWS compact limit={6} />
-    </section>}
+    <section className="home-news" aria-labelledby="home-news-title">
+      <header><h2 id="home-news-title">Latest in AI for software engineering</h2>
+        <button type="button" className="ui-button-quiet" onClick={() => onOpen('news')}>See all news</button></header>
+      <AiNewsFeed compact limit={6} />
+    </section>
   </div>;
 }

@@ -1193,7 +1193,10 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .home-tile p{margin:0;font-size:var(--fs-md);line-height:1.5}
 .home-tile-go{font-weight:700;font-size:var(--fs-sm);color:var(--accent-text)}
 .home-tile.soon{cursor:default;border-style:dashed;opacity:.85}
-.home-news>header h2{margin:0 0 12px;font-size:var(--fs-xl)}
+.home-news>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.home-news>header h2{margin:0;font-size:var(--fs-xl)}
+.news-page{margin-top:var(--space-6)}
+.news-page h1{font-size:clamp(30px,4.2vw,44px);margin:10px 0}
 /* Echo: language, course or exam, in one compact bar instead of two loose rows; a smaller headline. */
 .echo-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:var(--space-5) 0 0}
 .echo-toolbar .echo-languages{margin:0}

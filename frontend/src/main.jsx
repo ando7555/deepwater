@@ -17,6 +17,7 @@ import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
 import Home from './Home.jsx';
 import Savour from './savour/Savour.jsx';
+import AiNewsFeed from './news/AiNewsFeed.jsx';
 import CourseManager from './course/CourseManager.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
@@ -342,7 +343,7 @@ function App() {
   const echoDue = cards.filter(card => card.due).length;
 
   return <main className="app-shell">
-    <AppHeader product={screen} onProduct={chooseProduct} productLabel={screen === 'ask' ? 'Ask AI' : productName(screen)} owner={isOwner} user={user}
+    <AppHeader product={screen} onProduct={chooseProduct} productLabel={screen === 'ask' ? 'Ask AI' : screen === 'news' ? 'AI news' : productName(screen)} owner={isOwner} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
       accountExtras={<>
@@ -357,6 +358,8 @@ function App() {
     {!courseOpen && <ErrorBoundary name={productName(screen) || 'Home'} resetKey={screen}>
     {screen === 'home' && <Home user={user} owner={isOwner} onOpen={chooseProduct}
       status={{ echo: echoDue ? `${echoDue} to review` : '', workspace: 'Owner' }} />}
+    {screen === 'news' && <section className="news-page"><p className="eyebrow">Deepwater · AI news</p><h1>Latest in AI for software engineering</h1>
+      <button type="button" className="link back-link" onClick={() => chooseProduct('home')}>← Back to Home</button><AiNewsFeed /></section>}
     {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
     {screen === 'savour' && <Savour user={user} />}
