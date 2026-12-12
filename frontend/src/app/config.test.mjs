@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSE_LANGUAGES, EXAM_IDS, PRODUCTS, initials, languageExample, languageName, languageOfExam, productName } from './config.js';
+import { CATEGORIES, COURSE_LANGUAGES, byCategory, EXAM_IDS, PRODUCTS, initials, languageExample, languageName, languageOfExam, productName } from './config.js';
 import { KEYS, read, readChoice, readJson, write, writeJson } from './storage.js';
 
 test('languages come from one list', () => {
@@ -13,7 +13,7 @@ test('languages come from one list', () => {
 });
 
 test('products have ids, names and hints', () => {
-  assert.deepEqual(PRODUCTS.map(product => product.id), ['echo', 'harbor', 'amber']);
+  assert.deepEqual(PRODUCTS.map(product => product.id), ['echo', 'harbor', 'amber', 'savour']);
   for (const product of PRODUCTS) assert.ok(product.name && product.hint && product.line);
   assert.equal(productName('harbor'), 'Harbor');
 });
@@ -57,4 +57,14 @@ test('Danish, German and Polish each have a course and exam practice', () => {
   assert.equal(languageOfExam('danish-pd3').code, 'da');
   assert.equal(languageOfExam('polish-b1').course, true);
   assert.equal(languageOfExam(null), undefined);
+});
+
+test('every product has a known category, and Home groups them in category order', () => {
+  const ids = CATEGORIES.map(category => category.id);
+  for (const product of PRODUCTS) assert.ok(ids.includes(product.category), product.id);
+  const visitor = byCategory();
+  assert.ok(visitor.every(category => category.items.length > 0));
+  assert.ok(!visitor.some(category => category.id === 'build'), 'the AI workspace is the owner\'s only');
+  assert.deepEqual(visitor.map(category => category.id), ids.filter(id => visitor.some(category => category.id === id)));
+  assert.ok(byCategory({ owner: true }).some(category => category.id === 'build' && category.items.some(item => item.id === 'workspace')));
 });
