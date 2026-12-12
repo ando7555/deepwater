@@ -9,7 +9,7 @@ documents are older proposals and research, kept for the reasoning behind decisi
 | --- | --- |
 | [../README.md](../README.md) | What Deepwater is, products, run in two minutes |
 | [../AGENTS.md](../AGENTS.md) | Rules and commands for AI agents (Claude Code loads it through `CLAUDE.md`) |
-| [../ARCHITECTURE.md](../ARCHITECTURE.md) | Modules, layers, frontend layout, AI ports |
+| [../ARCHITECTURE.md](../ARCHITECTURE.md) | Diagrams (layers, request flow, Ask AI, knowledge flow, Railway), modules, frontend, AI ports |
 | [DEVELOPING.md](DEVELOPING.md) | Run, environment variables, test, where to add a feature, deploy |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Commits, format, tests |
 | [../STATUS.md](../STATUS.md) | What is live, what waits on the owner |

@@ -7,11 +7,41 @@ checked by a test. No Kafka, no microservices: nothing in today's load or team s
 
 ## Layers
 
-```
- adapters   tools · assistant · mcp · workspace · api (GraphQL) · notify      ← may use everything below
- products   echo · exam · writing · harbor · amber · savour · pricing · news  ← may use platform + each other's services
- platform   accounts, sign-in, sessions, the shared person profile, security  ← may use only common
- common     web infrastructure: ProblemDetail errors, request id, AI call helpers
+Arrows point to what a module may use. Lower layers never use higher ones.
+
+```mermaid
+flowchart TB
+    subgraph ADAPTERS["Adapters: how people and AI reach the products"]
+        direction LR
+        api["api<br/>GraphQL"]
+        assistant["assistant<br/>Ask AI"]
+        mcp["mcp<br/>MCP server"]
+        workspace["workspace<br/>AI workspace"]
+        tools["tools<br/>AI tool registry"]
+        notify["notify<br/>Signal"]
+    end
+    subgraph PRODUCTS["Products"]
+        direction LR
+        echo["echo"]
+        exam["exam"]
+        writing["writing"]
+        harbor["harbor"]
+        amber["amber"]
+        savour["savour"]
+        pricing["pricing"]
+        news["news<br/>knowledge base"]
+    end
+    subgraph PLATFORM["Platform"]
+        platform["platform: accounts, sign-in, profile, security"]
+    end
+    subgraph COMMON["Common"]
+        common["common: errors, request id, AI helpers"]
+    end
+
+    ADAPTERS --> PRODUCTS
+    PRODUCTS --> PLATFORM
+    PLATFORM --> COMMON
+    PRODUCTS -. "implements ToolProvider" .-> tools
 ```
 
 `backend/src/test/java/com/deepwater/architecture/ModuleBoundariesTest.java` fails the build if:
@@ -75,16 +105,80 @@ Every model call sits behind a small interface with a fallback, so the app runs 
 Rules: model output is untrusted input (parsed, clipped, validated); news and feed text is data, never instructions;
 Amber members' private data is never sent to a model; AI tools run with the signed-in user's rights.
 
-## How the pieces connect
+## How a request flows
 
-```
- AI news (news) ──► Home page (members read it)
-        │
-        └──► AI workspace (owner) ── "recombine" ──► PROPOSED tasks ── owner approves ──► agent works (MCP) ──► PR
+```mermaid
+sequenceDiagram
+    participant B as Browser (React)
+    participant S as Spring Security
+    participant C as Controller (thin)
+    participant V as Service (rules + SQL)
+    participant D as PostgreSQL
+    B->>S: GET /api/v1/harbor/jobs + session token
+    S->>S: token valid? role allowed? (@PreAuthorize)
+    S->>C: signed-in account
+    C->>V: call with typed record
+    V->>D: JdbcTemplate query
+    D-->>V: rows
+    V-->>C: record DTO
+    C-->>B: JSON (errors as ProblemDetail with requestId)
 ```
 
-The news knowledge base is where new direction comes from; see
-[docs/product/news-knowledge-base.md](docs/product/news-knowledge-base.md).
+Ask AI is the same, but the controller streams the answer as AG-UI events over SSE while the model calls tools:
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as assistant
+    participant M as Model (Gemini / Claude)
+    participant T as tools (each product's ToolProvider)
+    B->>A: POST /api/v1/assistant/runs
+    A-->>B: SSE RUN_STARTED
+    loop until the model answers (max steps)
+        A->>M: conversation + tool list
+        M-->>A: tool call
+        A->>T: run tool with the user's rights
+        T-->>A: result (data, never instructions)
+        A-->>B: SSE TOOL_CALL step
+    end
+    A-->>B: SSE TEXT_MESSAGE + RUN_FINISHED
+```
+
+## Knowledge flow: from AI news to new work
+
+The Knowledge page (AI news) is where new direction starts. Nothing is built without the owner's yes.
+
+```mermaid
+flowchart LR
+    feeds["7 public RSS/Atom feeds"] -->|"every 3 h"| news["news module<br/>sort by topic + product"]
+    news --> db[("ai_news<br/>kept 30 days")]
+    db --> home["Home + Knowledge page<br/>members read"]
+    db --> ws["AI workspace<br/>recombine (daily or by hand)"]
+    ws --> proposed["PROPOSED task<br/>cites the news item"]
+    proposed -->|"owner approves"| approved["APPROVED task"]
+    approved -->|"agent via MCP:<br/>start_task"| pr["Spec + pull request"]
+    pr -->|"submit_evidence,<br/>owner merges"| main["main"]
+```
+
+Details: [docs/product/news-knowledge-base.md](docs/product/news-knowledge-base.md).
+
+## Deployment on Railway
+
+```mermaid
+flowchart LR
+    dev["Developer / agent"] -->|"push branch, PR"| gh["GitHub<br/>ando7555/deepwater"]
+    gh -->|"CI: format, tests, build"| ci["GitHub Actions"]
+    gh -->|"merge to main<br/>auto deploy"| be["Railway: backend<br/>Spring Boot jar, root Dockerfile"]
+    dev -->|"railway up<br/>(manual for now)"| fe["Railway: frontend<br/>nginx, frontend/Dockerfile"]
+    user["Browser"] --> fe
+    user -->|"/api, /graphql, SSE"| be
+    be --> pg[("Railway PostgreSQL")]
+    be --> ai["AI providers<br/>Gemini, Claude"]
+    be --> feeds["News feeds"]
+    agent["Claude Code + MCP"] -->|"/mcp"| be
+```
+
+How to deploy: [docs/DEVELOPING.md](docs/DEVELOPING.md#5-deploy-railway).
 
 ## Decisions
 
