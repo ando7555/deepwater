@@ -19,8 +19,9 @@ cd frontend && npm ci && npm test && npm run build  # frontend tests + build
    "proposal" or "not verified" when that is the truth.
 2. **Keep module boundaries.** `common ◄ platform ◄ products ◄ adapters`. `ModuleBoundariesTest` enforces it. No SQL
    in controllers. New public endpoints only in `platform/security/SecurityConfiguration`.
-3. **Data, not hard-coding.** Products, categories, screens, languages and exams are data in `frontend/src/app/config.js`; tabs, drop-down choices and field limits in `frontend/src/app/content.js`;
-   and `backend/src/main/resources/exam/*.json`. Screens read them; do not spell product names in screens.
+3. **Data, not hard-coding.** Products, categories, screens and languages are data in `frontend/src/app/config.js`;
+   tabs, drop-down choices and field limits in `frontend/src/app/content.js`; exams in
+   `backend/src/main/resources/exam/*.json`. Screens read them; do not spell product names in screens.
 4. **UI: icons and short labels, few sentences.** Use `frontend/src/ui` components and CSS tokens from
    `style.css`. Every icon button has an `aria-label`. Phone rules go in the "Small screens" block at the end of
    `style.css`.
