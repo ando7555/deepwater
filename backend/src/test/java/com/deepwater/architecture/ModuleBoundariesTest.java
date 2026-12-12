@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
  * <ol>
  *   <li>{@code common}: cross-cutting web infrastructure; depends on no module.</li>
  *   <li>{@code platform}: accounts, sign-in, the shared person profile; depends only on {@code common}.</li>
- *   <li>Products: {@code echo, amber, harbor, exam, writing, pricing, news}; may use {@code platform} and each other's
+ *   <li>Products: {@code echo, amber, harbor, exam, writing, pricing, savour, news}; may use {@code platform} and each
+ *       other's
  *       public services, never the AI or API layers above them.</li>
  *   <li>AI and API adapters: {@code tools, assistant, mcp, workspace, api, notify}.</li>
  * </ol>
@@ -34,6 +35,7 @@ class ModuleBoundariesTest {
         "com.deepwater.exam..",
         "com.deepwater.writing..",
         "com.deepwater.pricing..",
+        "com.deepwater.savour..",
         "com.deepwater.news.."
     };
     private static final String[] ADAPTERS = {

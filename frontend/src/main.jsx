@@ -11,10 +11,12 @@ import DailyReview from './DailyReview.jsx';
 import ProfilePage from './ProfilePage.jsx';
 import SafetyCheck from './amber/SafetyCheck.jsx';
 import Harbor from './Harbor.jsx';
-import AskDeepwater, { openAskDeepwater } from './AskDeepwater.jsx';
+import AskDeepwater from './AskDeepwater.jsx';
 import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
+import Home from './Home.jsx';
+import Savour from './savour/Savour.jsx';
 import CourseManager from './course/CourseManager.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
@@ -24,7 +26,7 @@ import DeleteAccount from './DeleteAccount.jsx';
 import { BRAND } from './brand.jsx';
 import { ErrorBoundary, ErrorState, Loading, Notice, Segmented, Tabs, useDraft } from './ui/index.jsx';
 import { BAND_LABELS } from './constants.js';
-import { ECHO_LANGUAGES, EXAM_IDS, PRODUCT_IDS, languageName, languageOfExam, productName } from './app/config.js';
+import { ECHO_LANGUAGES, EXAM_IDS, SCREEN_IDS, languageName, languageOfExam, productName } from './app/config.js';
 import { SESSION_EXPIRED, gql, request } from './app/http.js';
 import { KEYS, read, readChoice, session, write } from './app/storage.js';
 import { formatDate } from './api.js';
@@ -59,8 +61,10 @@ function EchoModeSwitch({ language, examOpen, onChange }) {
 }
 
 function readProduct() {
-  return readChoice(KEYS.product, PRODUCT_IDS, 'echo');
+  return readChoice(KEYS.product, SCREEN_IDS, 'home');
 }
+
+
 
 const HOME_QUERY = `query EchoHome { echoHome { ${ECHO_HOME_FIELDS} } }`;
 
@@ -93,8 +97,7 @@ function App() {
   const [audioResults, setAudioResults] = useState({});
   const [tab, setTab] = useState('today');
   const [product, setProduct] = useState(readProduct);
-  // The owner's AI workspace opens from the account menu; the entry exists only for the owner account.
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  // The owner's AI workspace is a screen of its own ('workspace'); the nav shows it only to the owner.
   const [isOwner, setIsOwner] = useState(false);
   // The course owner (the configured teacher account) reads and publishes course levels on one screen.
   const [courseOwner, setCourseOwner] = useState(false);
@@ -108,7 +111,7 @@ function App() {
 
   function login(account) {
     session.save(account);
-    setUser(account); setSignedOutMessage('');
+    setUser(account); setSignedOutMessage(''); setProduct('home');
   }
 
   // Any call that finds the session expired signs out here, with a sentence that says why.
@@ -120,11 +123,13 @@ function App() {
 
   /** Switching product starts clean: a banner from Echo does not follow you into Harbor. */
   function chooseProduct(next) {
-    setError(''); setNotice(''); setWorkspaceOpen(false); setCourseOpen(false); setProduct(next);
+    setError(''); setNotice(''); setCourseOpen(false); setProduct(next);
+    if (next === 'echo') setTab(current => (current === 'profile' ? 'today' : current));
+    window.scrollTo({ top: 0 });
   }
 
   useEffect(() => {
-    if (!user) { setIsOwner(false); setWorkspaceOpen(false); setCourseOwner(false); setCourseOpen(false); return; }
+    if (!user) { setIsOwner(false); setCourseOwner(false); setCourseOpen(false); return; }
     restClient('/api/v1/workspace')('/access').then(access => setIsOwner(Boolean(access?.owner))).catch(() => setIsOwner(false));
     gql('query { echoCourseOwner }').then(data => setCourseOwner(Boolean(data?.echoCourseOwner))).catch(() => setCourseOwner(false));
   }, [user]);
@@ -330,31 +335,37 @@ function App() {
   const echoLanguage = languageOfExam(examId) || ECHO_LANGUAGES.find(option => option.code === courseCode) || ECHO_LANGUAGES[0];
 
   // The one Deepwater profile (shared by Echo, Harbor and Amber) opens from the account menu or from Amber.
-  const openCourse = () => { setWorkspaceOpen(false); setProduct('echo'); setExamId(null); setTab('today'); setCourseOpen(true); };
-  const openProfile = () => { setCourseOpen(false); chooseProduct('echo'); setExamId(null); setReviewing(false); setWarmUp(false); setTab('profile'); };
+  const openCourse = () => { setProduct('echo'); setExamId(null); setTab('today'); setCourseOpen(true); };
+  const openProfile = () => { chooseProduct('echo'); setExamId(null); setReviewing(false); setWarmUp(false); setTab('profile'); };
+  // The workspace is the owner's; anyone else who lands on it (an old saved choice) sees Home.
+  const screen = product === 'workspace' && !isOwner ? 'home' : product;
+  const echoDue = cards.filter(card => card.due).length;
 
   return <main className="app-shell">
-    <AppHeader product={product} onProduct={chooseProduct} productLabel={workspaceOpen ? 'AI workspace' : productName(product)} user={user}
+    <AppHeader product={screen} onProduct={chooseProduct} productLabel={screen === 'ask' ? 'Ask AI' : productName(screen)} owner={isOwner} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
       accountExtras={<>
-        {isOwner && <button type="button" className="ask-header ask-header-workspace" aria-pressed={workspaceOpen} onClick={() => setWorkspaceOpen(true)}><span aria-hidden="true">◆</span> AI workspace</button>}
-        <button type="button" className="ask-header" aria-label="Ask AI" onClick={openAskDeepwater}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
-      onWorkspace={isOwner ? () => { setCourseOpen(false); setWorkspaceOpen(true); } : null} workspaceOpen={workspaceOpen}
+        <button type="button" className="ask-header" aria-label="Ask AI" aria-pressed={screen === 'ask'} onClick={() => chooseProduct('ask')}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
       onCourse={courseOwner ? openCourse : null} courseOpen={courseOpen} />
 
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {notice && <Notice tone="good" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {verifyMessage && <Notice tone="good" onDismiss={() => setVerifyMessage('')}>{verifyMessage}</Notice>}
     {user.emailVerified === 'false' && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
-    {workspaceOpen && <ErrorBoundary name="AI workspace" resetKey="workspace"><Workspace onClose={() => setWorkspaceOpen(false)} /></ErrorBoundary>}
-    {!workspaceOpen && courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
-    {!workspaceOpen && !courseOpen && <ErrorBoundary name={productName(product)} resetKey={product}>
-    {product === 'echo' && <>
+    {courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
+    {!courseOpen && <ErrorBoundary name={productName(screen) || 'Home'} resetKey={screen}>
+    {screen === 'home' && <Home user={user} owner={isOwner} onOpen={chooseProduct}
+      status={{ echo: echoDue ? `${echoDue} to review` : '', workspace: 'Owner' }} />}
+    {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
+    {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
+    {screen === 'savour' && <Savour user={user} />}
+    {screen === 'echo' && <>
     {!home && (homeError ? <ErrorState title="Echo didn’t load" error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
-    {home && tab !== 'profile' && <EchoLanguageBar value={echoLanguage.code} onChange={pickEchoLanguage} />}
-    {home && tab !== 'profile' && echoLanguage.course && echoLanguage.exam && <EchoModeSwitch language={echoLanguage} examOpen={Boolean(examId)}
-      onChange={pickEchoMode} />}
+    {home && tab !== 'profile' && <div className="echo-toolbar">
+      <EchoLanguageBar value={echoLanguage.code} onChange={pickEchoLanguage} />
+      {echoLanguage.course && echoLanguage.exam && <EchoModeSwitch language={echoLanguage} examOpen={Boolean(examId)} onChange={pickEchoMode} />}
+    </div>}
     {examId && tab !== 'profile' && <ExamPractice key={examId} examId={examId} />}
 
     {home && !examId && !home.onboarded && tab !== 'profile' && <section className="onboarding panel">
@@ -387,7 +398,7 @@ function App() {
           <DeepwaterMark3D size={170} depth={lesson.mastery} label={`Depth gauge: ${percent}% mastered in ${lesson.title}`} />
           <figcaption>{percent}% deep in this lesson</figcaption>
         </figure>}</div>
-        <div className="route-note"><b>{startingRoute} route</b><span>{ROUTE_COPY}</span></div>
+        <p className="route-note"><b>{startingRoute ? `${startingRoute[0]}${startingRoute.slice(1).toLowerCase()} route` : ''}</b><span>{ROUTE_COPY}</span></p>
       </section>
 
       <Tabs label="Echo sections" value={tab} onChange={setTab} items={[
@@ -480,12 +491,11 @@ function App() {
       </div>}
     </>}
     </>}
-    {product === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
-    {product === 'amber' && <Amber onOpenProfile={openProfile} />}
+    {screen === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
+    {screen === 'amber' && <Amber onOpenProfile={openProfile} />}
     </ErrorBoundary>}
-    {!workspaceOpen && !courseOpen && product === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
-    <AskDeepwater />
-    <footer>{productName(product)} by {BRAND.name} · {BRAND.tagline}</footer>
+    {!courseOpen && screen === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
+    <footer>{productName(screen) ? `${productName(screen)} by ${BRAND.name}` : BRAND.name} · {BRAND.tagline}</footer>
   </main>;
 }
 
