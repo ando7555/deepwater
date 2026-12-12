@@ -63,7 +63,8 @@ Conventional Commits check on the PR title. `PostgresIntegrationTest` needs Dock
 | Change the database | Append to `backend/src/main/resources/schema.sql` with `CREATE … IF NOT EXISTS` / `ALTER … ADD COLUMN IF NOT EXISTS`. Never drop or rename in place |
 | Give the AI a new ability | Implement `tools.ToolProvider` in your product; the tool appears in Ask AI and the MCP server. Check the user's rights inside the tool |
 | Call a model | Add a port interface + a rule-based fallback, like `savour.AiStylist` / `RuleStylist`. Parse and validate the output |
-| Add a new product | New package `com.deepwater.<id>` (add it to `PRODUCTS` in `ModuleBoundariesTest`), add an entry to `PRODUCTS` in `frontend/src/app/config.js` with a `category`, add `frontend/src/<id>/` and render it in `main.jsx`. Home and the header pick it up from config |
+| Add a new product | New package `com.deepwater.<id>` (add it to `PRODUCTS` in `ModuleBoundariesTest`), add an entry to `PRODUCTS` in `frontend/src/app/config.js` with a `category`, an `icon` (from `frontend/src/ui/icons.jsx`) and a short `tag`, add `frontend/src/<id>/` and render it in `main.jsx`. The nav, Home and the shared page header (icon, name, tag) all read `SCREENS` in config, so the product screen starts below the header with its `Tabs` (tab ids get icons from `TAB_ICONS`) |
+| Add a screen that is not a product | Add it to `SCREENS` in `app/config.js` (`nav: false` keeps it out of the nav, `ownerOnly: true` shows it only to the owner) and render it in `main.jsx` |
 | Add a language or exam | `ECHO_LANGUAGES` in `app/config.js`; exam content as JSON in `backend/src/main/resources/exam/<exam-id>.json` |
 | Add course lessons | JSON files in `backend/src/main/resources/echo/catalog/` (imported as drafts) or upload in the app; see [guides/teacher-guide.md](guides/teacher-guide.md) |
 | Add a news source | `AI_NEWS_FEEDS` variable; topic and product keyword rules in `news/NewsFeeds.java` |
