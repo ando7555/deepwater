@@ -3,6 +3,7 @@ import { restClient } from '../app/http.js';
 import { Button, Choice, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel, Pill, SectionHeading, Segmented, Tabs, useForm } from '../ui/index.jsx';
 import { groupByCategory, labelOf, lookSummary, parseColours, sourceText, wardrobeGaps } from './savourTools.js';
 import './savour.css';
+import { tabsWith } from '../app/content.js';
 
 // Savour: Deepwater's AI fashion product. A stylist that builds looks from the clothes you own, says why,
 // and learns from what you love. Tagline: "Savour life."
@@ -22,12 +23,7 @@ export default function Savour({ user }) {
   if (!closet) return loadError ? <ErrorState title="Savour didn’t load" error={loadError} onRetry={load} /> : <Loading label="Opening your wardrobe…" />;
 
   const update = patch => setCloset(current => ({ ...current, ...patch }));
-  const tabs = [
-    { id: 'looks', label: 'Get a look' },
-    { id: 'wardrobe', label: 'Wardrobe', badge: closet.items.length || undefined },
-    { id: 'saved', label: 'Saved', badge: closet.saved.length || undefined },
-    { id: 'taste', label: 'Taste' },
-  ];
+  const tabs = tabsWith('savour', { wardrobe: closet.items.length, saved: closet.saved.length });
 
   return <section className="savour">
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}

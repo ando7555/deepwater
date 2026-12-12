@@ -6,6 +6,7 @@ import { PRODUCTS } from './app/config.js';
 import { ProductGrid } from './Home.jsx';
 import { API, request } from './app/http.js';
 import { Notice } from './ui/index.jsx';
+import { LIMITS } from './app/content.js';
 
 /**
  * The welcome page: the headline and what Deepwater offers on the left, create account or sign in on the right.
@@ -60,10 +61,10 @@ export default function Auth({ onLogin, message, onChooseProduct }) {
     <h2 id="access-title">{mode === 'register' ? `Create your ${BRAND.name} account` : 'Welcome back'}</h2>
     <p className="access-sub">{mode === 'register' ? 'Free to start.' : 'Continue where you left off.'}</p>
     <form onSubmit={submit}>
-      {mode === 'register' && <label>Your name<input required maxLength="160" autoComplete="name" value={name} onChange={event => setName(event.target.value)} /></label>}
+      {mode === 'register' && <label>Your name<input required maxLength={LIMITS.personName} autoComplete="name" value={name} onChange={event => setName(event.target.value)} /></label>}
       <label>Email<input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
-      {mode === 'register' && <label><span>Phone <small className="optional">optional</small></span><input type="tel" maxLength="24" autoComplete="tel" placeholder="+45 12 34 56 78" value={phone} onChange={event => setPhone(event.target.value)} /><small>Only for your account. Never shown to others or used for marketing.</small></label>}
-      <label>Password<input required type="password" minLength="12" maxLength="72" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} /><small>Use 12–72 characters.</small></label>
+      {mode === 'register' && <label><span>Phone <small className="optional">optional</small></span><input type="tel" maxLength={LIMITS.phone} autoComplete="tel" placeholder="+45 12 34 56 78" value={phone} onChange={event => setPhone(event.target.value)} /><small>Only for your account. Never shown to others or used for marketing.</small></label>}
+      <label>Password<input required type="password" minLength={LIMITS.passwordMin} maxLength={LIMITS.passwordMax} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} /><small>Use {LIMITS.passwordMin}–{LIMITS.passwordMax} characters.</small></label>
       <button disabled={busy}>{busy ? 'Please wait…' : mode === 'register' ? 'Create account' : 'Sign in'}</button>
     </form>
     {error && <Notice tone="error">{error}</Notice>}

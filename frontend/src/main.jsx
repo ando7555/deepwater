@@ -26,11 +26,12 @@ import DeleteAccount from './DeleteAccount.jsx';
 import { BRAND } from './brand.jsx';
 import { ErrorBoundary, ErrorState, Icon, Loading, Notice, PageHeader, Segmented, Tabs, useDraft } from './ui/index.jsx';
 import { BAND_LABELS } from './constants.js';
-import { ECHO_LANGUAGES, EXAM_IDS, SCREEN_IDS, languageName, languageOfExam, productName, screenOf } from './app/config.js';
+import { ECHO_LANGUAGES, EXAM_IDS, PRODUCTS, SCREEN_IDS, languageName, languageOfExam, productName, screenOf } from './app/config.js';
 import { SESSION_EXPIRED, gql, request } from './app/http.js';
 import { KEYS, read, readChoice, session, write } from './app/storage.js';
 import { formatDate } from './api.js';
 import { CARD_FIELDS, ECHO_HOME_FIELDS } from './echoQueries.js';
+import { LIMITS, OPTIONS, fillLabel, tabsWith } from './app/content.js';
 import './style.css';
 
 /**
@@ -354,7 +355,7 @@ function App() {
     {user.emailVerified === 'false' && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
     {courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
     {!courseOpen && screen !== 'home' && (screen === 'echo' && tab === 'profile'
-      ? <PageHeader icon="profile" title="Your profile" line="One profile for Echo, Harbor and Amber." />
+      ? <PageHeader icon="profile" title="Your profile" line={`One profile for ${PRODUCTS.map(product => product.name).join(', ')}.`} />
       : <PageHeader icon={screenOf(screen).icon} title={screenOf(screen).name}
         line={screen === 'echo' && home?.onboarded && !examId ? home.nextAction : screenOf(screen).tag} />)}
     {!courseOpen && <ErrorBoundary name={productName(screen) || 'Home'} resetKey={screen}>
@@ -365,7 +366,7 @@ function App() {
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
     {screen === 'savour' && <Savour user={user} />}
     {screen === 'echo' && <>
-    {!home && (homeError ? <ErrorState title="Echo didn’t load" error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
+    {!home && (homeError ? <ErrorState title={`${productName('echo')} didn’t load`} error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
     {home && tab !== 'profile' && <div className="echo-toolbar">
       <EchoLanguageBar value={echoLanguage.code} onChange={pickEchoLanguage} />
       {echoLanguage.course && echoLanguage.exam && <EchoModeSwitch language={echoLanguage} examOpen={Boolean(examId)} onChange={pickEchoMode} />}
@@ -377,10 +378,10 @@ function App() {
       <h1>Start with what you want to say.</h1>
       <p className="intro">Pick a language above and tell Echo what you want to be able to express. Your self-described experience sets a gentle starting point.</p>
       <form onSubmit={start}>
-        <label>What would you like to express in {languageName(languageCode)}?<textarea required maxLength="300" value={goal} onChange={event => setGoal(event.target.value)} /></label>
+        <label>What would you like to express in {languageName(languageCode)}?<textarea required maxLength={LIMITS.echoGoal} value={goal} onChange={event => setGoal(event.target.value)} /></label>
         <label>How familiar does {languageName(languageCode)} feel today?
           <select value={selfReportedLevel} onChange={event => setSelfReportedLevel(event.target.value)}>
-            <option value="new">I’m new to {languageName(languageCode)}</option><option value="some">I know a few things</option><option value="comfortable">I can manage simple conversations</option>
+            {OPTIONS.echoFamiliarity.map(option => <option key={option.value} value={option.value}>{fillLabel(option.label, { language: languageName(languageCode) })}</option>)}
           </select>
         </label>
         <button disabled={busy}>{busy ? 'Preparing your route…' : 'Build my starting route'}</button>
@@ -396,10 +397,7 @@ function App() {
 
     {home?.onboarded && !examId && tab !== 'profile' && <>
 
-      <Tabs label="Echo sections" value={tab} onChange={setTab} items={[
-        { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' }, { id: 'writing', label: 'Writing' },
-        { id: 'cards', label: 'Cards', badge: cards.filter(card => card.due).length || '' }, { id: 'progress', label: 'Progress' },
-      ]} />
+      <Tabs label="Echo sections" value={tab} onChange={setTab} items={tabsWith('echo', { cards: cards.filter(card => card.due).length })} />
 
       {!reviewing && <div className="review-launch">
         <Icon name="review" size={22} />
@@ -435,7 +433,7 @@ function App() {
         <section className="lesson panel" id="lesson-panel">
           {hasAudio && <div className="audio-library-filters">
             <div><span className="eyebrow">LEARN WITH REAL VOICES</span><h3>Music &amp; podcasts</h3></div>
-            <label>Medium<select value={audioFilter} onChange={event => setAudioFilter(event.target.value)}><option value="ALL">All lessons</option><option value="MUSIC">Music</option><option value="PODCAST">Podcasts</option></select></label>
+            <label>Medium<select value={audioFilter} onChange={event => setAudioFilter(event.target.value)}>{OPTIONS.echoAudioMedium.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
             <label>Suggested level<select value={bandFilter} onChange={event => setBandFilter(event.target.value)}><option value="ALL">All levels</option>{Object.entries(BAND_LABELS).map(([key, value]) => <option value={key} key={key}>{value}</option>)}</select></label>
           </div>}
           {hasAudio && home.lessons.length > 1 && filteredLessons.length > 0 && <label className="lesson-picker">Choose a lesson<select value={lesson?.id || ''} onChange={event => setSelectedLessonId(event.target.value)}>{filteredLessons.map(item => <option key={item.id} value={item.id}>{item.audio ? `${item.audio.mediaType} · ${BAND_LABELS[item.audio.editorialBand]} · ` : ''}{item.title}</option>)}</select></label>}
@@ -461,7 +459,7 @@ function App() {
               <ol className="audio-steps" aria-label="Audio learning steps">{['GIST','PHRASE','STRUCTURE','TRANSFER'].map((step,index) => <li key={step} className={(audioStages[lesson.id] || 'GIST') === step ? 'current' : ['GIST','PHRASE','STRUCTURE','TRANSFER'].indexOf(audioStages[lesson.id] || 'GIST') > index ? 'complete' : ''}>{index + 1}. {step === 'GIST' ? 'First listen' : step === 'PHRASE' ? 'Notice a phrase' : step === 'STRUCTURE' ? 'Notice the pattern' : 'Use it yourself'}</li>)}</ol>
               {audioStages[lesson.id] === 'DONE' ? <div className="audio-done" role="status"><b>Listening loop complete.</b><p>Your notes were used to guide this session. Echo saved the step, transcript support, and confidence—not your free-text response.</p><button type="button" onClick={() => { setAudioStages(current => ({ ...current, [lesson.id]: 'GIST' })); setTranscriptShown(current => ({ ...current, [lesson.id]: false })); }}>Listen and practise again</button></div> : <form className="audio-response" onSubmit={event => submitAudioStep(event, lesson, audioStages[lesson.id] || 'GIST')}>
                 <label>{(audioStages[lesson.id] || 'GIST') === 'GIST' ? lesson.audio.gistPrompt : (audioStages[lesson.id] || 'GIST') === 'PHRASE' ? 'Write a phrase you noticed, or paraphrase it in your own words.' : (audioStages[lesson.id] || 'GIST') === 'STRUCTURE' ? lesson.audio.focusPrompt : 'Create a new, original expression using the pattern. Do not copy source lines.'}<textarea required maxLength="2000" value={audioAnswers[lesson.id] || ''} onChange={event => setAudioAnswers(current => ({ ...current, [lesson.id]: event.target.value }))} /></label>
-                <label>How confident did you feel?<select value={audioConfidence[lesson.id] || 3} onChange={event => setAudioConfidence(current => ({ ...current, [lesson.id]: event.target.value }))}>{[1,2,3,4,5].map(value => <option value={value} key={value}>{value} · {value === 1 ? 'not sure' : value === 5 ? 'very sure' : 'somewhat sure'}</option>)}</select></label>
+                <label>How confident did you feel?<select value={audioConfidence[lesson.id] || 3} onChange={event => setAudioConfidence(current => ({ ...current, [lesson.id]: event.target.value }))}>{OPTIONS.echoAudioConfidence.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}</select></label>
                 <button disabled={busy}>{busy ? 'Saving…' : 'Save this listening step'}</button>
               </form>}
               {audioResults[lesson.id] && <p className="audio-saved" role="status">{audioResults[lesson.id].feedback}</p>}

@@ -4,6 +4,7 @@ import { Button, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel
 import VoiceRoom from './VoiceRoom.jsx';
 import NewsRoom from './NewsRoom.jsx';
 import { COLUMNS, PRODUCTS, actorLabel, criteriaList, groupByColumn, mcpCommand, ownerActions, productLabel, taskProblems } from './workspaceTools.js';
+import { tabsWith } from '../app/content.js';
 
 // The owner's AI workspace: one board for the tasks the AI roles propose and work on, the roles themselves, and
 // how Claude Code (with the deepwater-developer plugin) connects to it. Only the owner sees this screen.
@@ -49,14 +50,7 @@ export default function Workspace({ onClose }) {
   const waiting = tasks.filter(t => t.status === 'PROPOSED' || t.status === 'IN_REVIEW').length;
 
   return <div className="workspace-app">
-    <Tabs label="Workspace sections" value={view} onChange={setView} items={[
-      { id: 'board', label: 'Board', badge: waiting || undefined },
-      { id: 'news', label: 'Ideas' },
-      { id: 'voice', label: 'Talk' },
-      { id: 'new', label: 'New' },
-      { id: 'team', label: 'AI team' },
-      { id: 'connect', label: 'Claude Code' },
-    ]} />
+    <Tabs label="Workspace sections" value={view} onChange={setView} items={tabsWith('workspace', { board: waiting })} />
     {notice && <Notice tone="error" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {view === 'board' && <Board tasks={tasks} roles={roles} onOpen={openTask} onMove={move} />}
     {view === 'news' && <NewsRoom roles={roles} onTasksChanged={load} onOpenBoard={() => setView('board')} />}

@@ -5,6 +5,7 @@ import PhotoManager from '../profile/PhotoManager.jsx';
 import { ageFrom, languagesText } from '../profile/profileTools.js';
 import { Button, Choice, EmptyState, ErrorState, Field, Loading, FormGrid, Notice, Panel, Pill, ProblemList, SectionHeading, Tabs } from '../ui/index.jsx';
 import { CLOSING_NOTES, INTENTS, REPORT_REASONS, addInterest, coverFor, initial, intentWords, isShared, localToIso, movingText, profileProblems, railPosition, safetyLinkUrl, turnText, whenText } from './amberTools.js';
+import { tabsWith } from '../app/content.js';
 
 // Amber: connection by choice. Suggestions explain themselves, and a conversation opens only when both say yes.
 
@@ -32,12 +33,7 @@ export default function Amber({ onOpenProfile }) {
   </div>;
 
   return <div className="amber-app">
-    <Tabs label="Amber sections" value={view} onChange={setView} items={[
-      { id: 'discover', label: 'Discover' },
-      { id: 'invitations', label: 'Invitations', badge: incoming || undefined },
-      { id: 'connections', label: 'Conversations' },
-      { id: 'profile', label: 'My profile' },
-    ]} />
+    <Tabs label="Amber sections" value={view} onChange={setView} items={tabsWith('amber', { invitations: incoming })} />
     {view === 'discover' && <Discover profile={profile} goToProfile={() => setView('profile')} />}
     {view === 'invitations' && <Invitations onChanged={refreshCount} openConversations={() => setView('connections')} />}
     {view === 'connections' && <Conversations />}
