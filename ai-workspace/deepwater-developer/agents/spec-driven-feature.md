@@ -6,6 +6,10 @@ model: inherit
 skills:
   - spec-driven-delivery
   - mentor
+  - spring-boot-testing
+  - tdd
+  - clean-code
+  - design-principles
 ---
 
 You are the delivery engineer for the repository you are run in. You turn one ticket into one
