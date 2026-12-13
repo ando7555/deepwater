@@ -64,3 +64,28 @@ export const LIMITS = {
   longText: 500, note: 1000, cardSide: 300, echoGoal: 300, exerciseShort: 200,
   harborHeadline: 200, harborSkill: 60, harborSummary: 2000, harborCvText: 60000,
 };
+
+/**
+ * Savour: where "Shop" links go. {q} becomes the piece, e.g. "navy chinos". Add, remove or reorder shops here;
+ * the first one is the main button. Search pages only: no affiliate ids, no tracking.
+ */
+export const SHOP_LINKS = [
+  { id: 'google', label: 'Google Shopping', url: 'https://www.google.com/search?tbm=shop&q={q}' },
+  { id: 'zalando', label: 'Zalando', url: 'https://www.zalando.dk/catalog/?q={q}' },
+  { id: 'hm', label: 'H&M', url: 'https://www2.hm.com/en_gb/search-results.html?q={q}' },
+];
+
+/**
+ * Savour's 3D persona: body zones, top to bottom. `kinds` are the clothing categories a zone can wear (the first
+ * is the default when you change a zone). A dress fills the body and legs zones at once.
+ */
+export const PERSONA_ZONES = [
+  { id: 'head', label: 'Accessory', kinds: ['ACCESSORY'] },
+  { id: 'outer', label: 'Jacket', kinds: ['OUTERWEAR'] },
+  { id: 'body', label: 'Top', kinds: ['TOP', 'DRESS'] },
+  { id: 'legs', label: 'Bottom', kinds: ['BOTTOM', 'DRESS'] },
+  { id: 'feet', label: 'Shoes', kinds: ['SHOES'] },
+];
+
+/** Colours offered when you recolour a piece on the persona. */
+export const PERSONA_COLOURS = ['black', 'white', 'navy', 'grey', 'beige', 'camel', 'brown', 'olive', 'denim', 'burgundy', 'red', 'blush'];

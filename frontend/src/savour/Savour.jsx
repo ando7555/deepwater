@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { restClient } from '../app/http.js';
-import { Button, Choice, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel, Pill, SectionHeading, Segmented, Tabs, useForm } from '../ui/index.jsx';
-import { groupByCategory, labelOf, lookSummary, parseColours, sourceText, wardrobeGaps } from './savourTools.js';
+import { Button, Choice, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel, Pill, SectionHeading, Icon, Segmented, Tabs, useForm } from '../ui/index.jsx';
+import { groupByCategory, labelOf, lookSummary, parseColours, shopLinks, sourceText, swatch, wardrobeGaps } from './savourTools.js';
+import Persona from './Persona.jsx';
 import './savour.css';
-import { tabsWith } from '../app/content.js';
+import { SHOP_LINKS, tabsWith } from '../app/content.js';
 
 // Savour: Deepwater's AI fashion product. A stylist that builds looks from the clothes you own, says why,
 // and learns from what you love. Tagline: "Savour life."
@@ -51,10 +52,10 @@ function LookMaker({ closet, onSaved, onError, onOpenWardrobe }) {
     finally { setBusy(false); }
   }
 
-  async function judge(look, verdict) {
+  async function judge(key, look, verdict) {
     try {
       onSaved(await savour('/looks/feedback', { method: 'POST', body: { look, occasion: ask.occasion, verdict } }));
-      setVerdicts(current => ({ ...current, [look.key]: verdict }));
+      setVerdicts(current => ({ ...current, [key]: verdict }));
     } catch (e) { onError(e.message); }
   }
 
@@ -79,24 +80,29 @@ function LookMaker({ closet, onSaved, onError, onOpenWardrobe }) {
       {result.notice && <Notice>{result.notice}</Notice>}
       <p className="savour-source">{sourceText(result.source, ai.sharesWith)}</p>
       <div className="savour-looks">
-        {result.looks.map(look => <LookCard key={look.key} look={look} verdict={verdicts[look.key]} onJudge={verdict => judge(look, verdict)} />)}
+        {result.looks.map(look => <LookCard key={look.key} look={look} closet={closet} verdict={verdicts[look.key]} onJudge={(edited, verdict) => judge(look.key, edited, verdict)} />)}
       </div>
     </div>}
   </>;
 }
 
-function LookCard({ look, verdict, onJudge, onRemove }) {
+function LookCard({ look: suggested, closet, verdict, onJudge, onRemove }) {
+  const [look, setLook] = useState(suggested);
+  const edited = look !== suggested;
   const { toAdd } = lookSummary(look);
+  const categories = closet.options.categories;
   return <Panel as="article" className="savour-look">
     <div className="savour-look-head">
       <h3>{look.title}</h3>
-      {look.source === 'AI' && <Pill tone="soft">AI</Pill>}
+      {edited ? <Pill tone="soft">Edited</Pill> : look.source === 'AI' && <Pill tone="soft">AI</Pill>}
     </div>
+    <Persona look={look} categories={categories} wardrobe={closet.items} readOnly={!onJudge || !!verdict} onChange={setLook} />
     <ul className="savour-pieces">
       {look.pieces.map((piece, index) => <li key={piece.itemId || `${piece.name}-${index}`} className={piece.itemId ? '' : 'to-add'}>
         {piece.colour && <span className="savour-swatch" aria-hidden="true" style={{ background: swatch(piece.colour) }} />}
         <span>{piece.name}</span>
         {!piece.itemId && <small>to add</small>}
+        {!piece.itemId && <ShopLink piece={piece} categories={categories} />}
       </li>)}
     </ul>
     {look.why?.length > 0 && <ul className="savour-why">{look.why.map(reason => <li key={reason}>{reason}</li>)}</ul>}
@@ -104,14 +110,24 @@ function LookCard({ look, verdict, onJudge, onRemove }) {
     {toAdd.length > 0 && look.pieces.some(piece => piece.itemId) && <small className="savour-hint">Not in your wardrobe yet: {toAdd.join(', ')}.</small>}
     <div className="savour-actions">
       {onJudge && !verdict && <>
-        <Button onClick={() => onJudge('LOVE')}>Love it</Button>
-        <Button variant="quiet" onClick={() => onJudge('NOT_ME')}>Not me</Button>
+        <Button onClick={() => onJudge(look, 'LOVE')}>Love it</Button>
+        <Button variant="quiet" onClick={() => onJudge(look, 'NOT_ME')}>Not me</Button>
+        {edited && <Button variant="link" onClick={() => setLook(suggested)}>Undo changes</Button>}
       </>}
       {verdict === 'LOVE' && <Pill tone="good">Saved to your looks</Pill>}
       {verdict === 'NOT_ME' && <Pill tone="muted">Noted, Savour will suggest something else</Pill>}
       {onRemove && <Button variant="quiet" onClick={onRemove}>Remove</Button>}
     </div>
   </Panel>;
+}
+
+/** The main shop's search for a piece you do not own yet. */
+function ShopLink({ piece, categories }) {
+  const [main] = shopLinks(piece, SHOP_LINKS, categories);
+  if (!main) return null;
+  return <a className="savour-shop" href={main.href} target="_blank" rel="noopener noreferrer" aria-label={`Shop ${piece.name} on ${main.label}`}>
+    <Icon name="bag" size={14} /> Shop
+  </a>;
 }
 
 function Wardrobe({ closet, onItems, onError }) {
@@ -182,7 +198,7 @@ function SavedLooks({ closet, onSaved, onError, onMake }) {
   return <div className="savour-looks">
     {closet.saved.map(saved => <div key={saved.id}>
       <small className="savour-saved-for">{saved.occasion ? labelOf(closet.options.occasions, saved.occasion) : 'Saved'}</small>
-      <LookCard look={saved.look} onRemove={() => remove(saved.id)} />
+      <LookCard look={saved.look} closet={closet} onRemove={() => remove(saved.id)} />
     </div>)}
   </div>;
 }
@@ -216,15 +232,4 @@ function Taste({ closet, onPreferences, onError }) {
       {saved && <Pill tone="good">Saved</Pill>}
     </div>
   </Panel>;
-}
-
-/** Fashion colour names the browser does not know, or knows in a harsher tone. */
-const SWATCHES = { brown: '#7b4a2a', camel: '#c19a6b', cream: '#f3ead3', denim: '#3b5f8a', burgundy: '#7a1f2b', mustard: '#d4a72c', charcoal: '#36454f', blush: '#e8b4b0', rust: '#b7472a', sand: '#d8c3a0', nude: '#e3bc9a' };
-
-/** A best-effort colour for the little dot next to a piece: a known fashion colour, a CSS colour name, else neutral. */
-function swatch(colour) {
-  const name = (colour || '').trim().toLowerCase().replace(/\s+/g, '');
-  if (SWATCHES[name]) return SWATCHES[name];
-  if (globalThis.CSS?.supports?.('color', name)) return name;
-  return 'var(--line)';
 }

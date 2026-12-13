@@ -191,10 +191,11 @@ public class SavourService {
             }
             if (pieces.isEmpty()) continue;
             suggestion.extras().stream()
-                    .map(extra -> cut(extra, NAME_LIMIT))
-                    .filter(extra -> extra != null)
+                    .filter(extra -> extra != null && cut(extra.name(), NAME_LIMIT) != null)
+                    .filter(extra -> extra.colour() == null || !avoid.contains(RuleStylist.norm(extra.colour())))
                     .limit(2)
-                    .forEach(extra -> pieces.add(new Piece(null, extra, null, null)));
+                    .forEach(extra -> pieces.add(new Piece(
+                            null, cut(extra.name(), NAME_LIMIT), extra.category(), cut(extra.colour(), COLOUR_LIMIT))));
             String key = RuleStylist.keyOf(pieces);
             if (!keys.add(key)) continue;
             String title = cut(suggestion.title(), 80);

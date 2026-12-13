@@ -1,5 +1,6 @@
 package com.deepwater.savour;
 
+import com.deepwater.savour.Savour.Category;
 import com.deepwater.savour.Savour.Item;
 import com.deepwater.savour.Savour.LookRequest;
 import com.deepwater.savour.Savour.Preferences;
@@ -37,5 +38,12 @@ public interface AiStylist {
     List<Suggestion> suggest(LookRequest request, List<Item> wardrobe, Preferences preferences, List<String> loved);
 
     /** One look as the model wrote it: owned item ids, plain extra pieces to add, reasons and a tip. */
-    record Suggestion(String title, List<String> itemIds, List<String> extras, List<String> why, String tip) {}
+    record Suggestion(String title, List<String> itemIds, List<Extra> extras, List<String> why, String tip) {}
+
+    /** A piece the person does not own yet; {@code category} and {@code colour} may be null. */
+    record Extra(String name, Category category, String colour) {
+        static Extra of(String name) {
+            return new Extra(name, null, null);
+        }
+    }
 }

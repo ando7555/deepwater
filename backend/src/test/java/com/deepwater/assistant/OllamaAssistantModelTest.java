@@ -142,7 +142,8 @@ class OllamaAssistantModelTest {
                                 "",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .enabled())
                 .isFalse();
         assertThat(config.assistantModel(
@@ -157,7 +158,8 @@ class OllamaAssistantModelTest {
                                 "",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .enabled())
                 .isFalse();
         assertThat(config.assistantModel(
@@ -172,7 +174,8 @@ class OllamaAssistantModelTest {
                                 "",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .description())
                 .isEqualTo("ollama hermes3");
         assertThat(config.assistantModel(
@@ -187,7 +190,8 @@ class OllamaAssistantModelTest {
                                 "",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .description())
                 .isEqualTo("anthropic claude-opus-5-5");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> config.assistantModel(
@@ -202,7 +206,8 @@ class OllamaAssistantModelTest {
                         "",
                         "",
                         "",
-                        com.deepwater.common.ai.AiCalls.standalone()))
+                        com.deepwater.common.ai.AiCalls.standalone(),
+                        com.deepwater.common.ai.GeminiModels.offline()))
                 .hasMessageContaining("Unknown ASSISTANT_PROVIDER");
     }
 }

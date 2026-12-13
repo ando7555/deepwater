@@ -1,6 +1,7 @@
 package com.deepwater.savour;
 
 import com.deepwater.common.ai.AiCalls;
+import com.deepwater.common.ai.GeminiModels;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +20,6 @@ import tools.jackson.databind.ObjectMapper;
 public class SavourConfiguration {
     private static final Logger log = LoggerFactory.getLogger(SavourConfiguration.class);
     static final String GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
-    static final String GEMINI_MODEL = "gemini-3.5-flash-lite";
 
     @Bean
     @ConditionalOnMissingBean(AiStylist.class)
@@ -31,7 +31,8 @@ public class SavourConfiguration {
             @Value("${deepwater.assistant.openai-compatible.company:}") String company,
             @Value("${deepwater.savour.model:}") String fashionModel,
             ObjectMapper json,
-            AiCalls calls) {
+            AiCalls calls,
+            GeminiModels geminiModels) {
         String choice = provider == null ? "" : provider.strip().toLowerCase();
         if (blank(key) || !(choice.equals("gemini") || choice.equals("openai-compatible"))) {
             log.info(
@@ -40,7 +41,8 @@ public class SavourConfiguration {
         }
         boolean gemini = choice.equals("gemini");
         String base = firstSet(url, gemini ? GEMINI_URL : null);
-        String chosen = firstSet(fashionModel, firstSet(model, gemini ? GEMINI_MODEL : null));
+        String configured = firstSet(fashionModel, model);
+        String chosen = gemini ? geminiModels.resolve(base, key, configured) : configured;
         if (base == null || chosen == null) return AiStylist.OFF;
         log.info("AI stylist: {}", chosen);
         String sharesWith = firstSet(company, gemini ? "Google" : "the AI provider");

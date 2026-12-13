@@ -2,6 +2,7 @@ package com.deepwater.assistant;
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.deepwater.common.ai.AiCalls;
+import com.deepwater.common.ai.GeminiModels;
 import java.time.Clock;
 import java.time.Duration;
 import org.slf4j.Logger;
@@ -42,7 +43,8 @@ public class AssistantConfiguration {
             @Value("${deepwater.assistant.openai-compatible.api-key:}") String compatKey,
             @Value("${deepwater.assistant.openai-compatible.model:}") String compatModel,
             @Value("${deepwater.assistant.openai-compatible.company:}") String compatCompany,
-            AiCalls calls) {
+            AiCalls calls,
+            GeminiModels geminiModels) {
         Duration timeout = Duration.ofSeconds(timeoutSeconds);
         String choice = provider == null ? "auto" : provider.strip().toLowerCase();
         AssistantModel chosen = switch (choice) {
@@ -60,7 +62,9 @@ public class AssistantConfiguration {
                 compatible(
                         or(compatUrl, GEMINI_URL),
                         compatKey,
-                        or(compatModel, GEMINI_MODEL),
+                        compatKey == null || compatKey.isBlank()
+                                ? or(compatModel, GeminiModels.LATEST)
+                                : geminiModels.resolve(or(compatUrl, GEMINI_URL), compatKey, compatModel),
                         or(compatCompany, "Google"),
                         timeout,
                         calls);
@@ -86,7 +90,6 @@ public class AssistantConfiguration {
     }
 
     static final String GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
-    static final String GEMINI_MODEL = "gemini-3.5-flash-lite";
     static final String GROQ_URL = "https://api.groq.com/openai/v1";
     static final String GROQ_MODEL = "llama-3.3-70b-versatile";
 

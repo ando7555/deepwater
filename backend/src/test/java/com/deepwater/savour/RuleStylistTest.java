@@ -2,6 +2,7 @@ package com.deepwater.savour;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.deepwater.savour.AiStylist.Extra;
 import com.deepwater.savour.AiStylist.Suggestion;
 import com.deepwater.savour.Savour.Category;
 import com.deepwater.savour.Savour.Item;
@@ -17,6 +18,7 @@ import com.deepwater.savour.Savour.Weather;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -96,10 +98,12 @@ class RuleStylistTest {
                         new Suggestion(
                                 "Sharp",
                                 List.of("shirt", "trousers", "made-up-id", "trainers", "shirt"),
-                                List.of("A thin belt", "x".repeat(200), "third", "fourth"),
+                                Stream.of("A thin belt", "x".repeat(200), "third", "fourth")
+                                        .map(Extra::of)
+                                        .toList(),
                                 List.of("Classic for an interview"),
                                 "Smile."),
-                        new Suggestion("Nothing real", List.of("ghost"), List.of("A hat"), List.of(), null)),
+                        new Suggestion("Nothing real", List.of("ghost"), List.of(Extra.of("A hat")), List.of(), null)),
                 WARDROBE,
                 noRed,
                 ask(Occasion.INTERVIEW, Weather.MILD));

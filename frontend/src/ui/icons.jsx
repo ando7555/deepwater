@@ -5,6 +5,9 @@ import React from 'react';
  * name an icon by id; a tab with no `icon` uses TAB_ICONS[its id]. Add an icon here once and use it anywhere.
  */
 const PATHS = {
+  turnLeft: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4',
+  turnRight: 'M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4',
+  bag: 'M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0',
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20',
   echo: 'M4 5h16v10H9l-5 4zM8 9h8M8 12h5',
   harbor: 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16',
