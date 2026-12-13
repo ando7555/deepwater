@@ -19,6 +19,7 @@
 | Architecture decision records | `docs/architecture/adr/<nnnn>-<decision>.md` (first one: `0001-spec-driven-delivery-plugin.md`) |
 | Interface contracts | GraphQL: `backend/src/main/resources/graphql/schema.graphqls`. OpenAPI, MCP, AG-UI: none yet; create `api-contracts/<protocol>/` when that protocol gets its first consumer |
 | Modules | Gradle, subproject `backend` (`settings.gradle`); one top-level package per module (`common`, `platform`, products `echo exam writing harbor amber savour pricing news`, adapters `tools assistant mcp workspace api notify`), enforced by `ModuleBoundariesTest`. See `ARCHITECTURE.md`. `frontend/` is a separate npm project |
+| App guide (per-product lens for the role skills) | `docs/delivery/app-guide.md` |
 | Root instructions | `AGENTS.md` (also loaded by `CLAUDE.md`), `README.md`, `ARCHITECTURE.md`, `STATUS.md`, `CONTRIBUTING.md`, `docs/DEVELOPING.md`; index of all docs in `docs/README.md` |
 | Pipeline | `.github/workflows/ci.yml`: backend `gradle :backend:spotlessCheck :backend:test :backend:bootJar` on JDK 25; frontend `npm ci && npm test && npm run build`; PR title Conventional Commits check |
 
