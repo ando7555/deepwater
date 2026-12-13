@@ -4,11 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.deepwater.platform.EmailSender;
 import com.deepwater.platform.PlatformService;
 import com.deepwater.platform.VerificationMailer;
 import java.util.UUID;
@@ -42,6 +46,9 @@ class EmailVerificationTest {
 
     @MockitoBean
     VerificationMailer mailer;
+
+    @MockitoBean
+    EmailSender sender;
 
     private final ObjectMapper json = new ObjectMapper();
 
@@ -87,6 +94,7 @@ class EmailVerificationTest {
 
     @Test
     void resendIsLimitedToOncePerMinute() throws Exception {
+        when(sender.isConfigured()).thenReturn(true);
         String email = "resend-" + UUID.randomUUID() + "@example.test";
         String body = register(email).andReturn().getResponse().getContentAsString();
         String token = json.readTree(body).get("token").asText();
@@ -100,6 +108,37 @@ class EmailVerificationTest {
                 .andExpect(status().isAccepted());
         verify(mailer).sendVerification(eq(email), anyString(), anyString());
         mvc.perform(post("/api/v1/auth/verify-email/resend")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void whenMailIsOffTheAppSaysSoAndResendNeverClaimsALinkWasSent() throws Exception {
+        mvc.perform(get("/api/v1/auth/email-confirmation"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.available").value(false));
+        String email = "off-" + UUID.randomUUID() + "@example.test";
+        String body = register(email)
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String token = json.readTree(body).get("token").asText();
+        db.update(
+                "update email_verification_tokens set created_at=current_timestamp - interval '2' minute where account_id=(select id from accounts where email=?)",
+                email);
+        clearInvocations(mailer);
+        mvc.perform(post("/api/v1/auth/verify-email/resend").header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Email confirmation is not switched on yet."));
+        verify(mailer, never()).sendVerification(anyString(), anyString(), anyString());
+        assertThat(db.queryForObject(
+                        "select count(*) from email_verification_tokens where account_id=(select id from accounts where email=?) and created_at>current_timestamp - interval '1' minute",
+                        Integer.class,
+                        email))
+                .isZero();
+
+        when(sender.isConfigured()).thenReturn(true);
+        mvc.perform(get("/api/v1/auth/email-confirmation"))
+                .andExpect(jsonPath("$.available").value(true));
     }
 
     @Test

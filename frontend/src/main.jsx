@@ -28,6 +28,7 @@ import { ErrorBoundary, ErrorState, Icon, Loading, Notice, PageHeader, Segmented
 import { BAND_LABELS } from './constants.js';
 import { ECHO_LANGUAGES, EXAM_IDS, PRODUCTS, SCREEN_IDS, languageName, languageOfExam, productName, screenOf } from './app/config.js';
 import { SESSION_EXPIRED, gql, request } from './app/http.js';
+import { showConfirmNotice } from './app/emailConfirmation.js';
 import { KEYS, read, readChoice, session, write } from './app/storage.js';
 import { formatDate } from './api.js';
 import { CARD_FIELDS, ECHO_HOME_FIELDS } from './echoQueries.js';
@@ -86,6 +87,7 @@ function App() {
   const [homeError, setHomeError] = useState(null);
   const [signedOutMessage, setSignedOutMessage] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
+  const [mailAvailable, setMailAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [selectedLessonId, setSelectedLessonId] = useState('');
   const [audioFilter, setAudioFilter] = useState('ALL');
@@ -150,6 +152,16 @@ function App() {
       });
     }).catch(verifyError => setVerifyMessage(verifyError.kind === 'client' ? verifyError.message || 'This confirmation link did not work.' : verifyError.message));
   }, []);
+
+  // Only promise an emailed link when the server can actually send mail; any failure keeps the notice hidden.
+  useEffect(() => {
+    if (user?.emailVerified !== 'false') { setMailAvailable(false); return; }
+    let current = true;
+    request('/api/v1/auth/email-confirmation', { auth: false })
+      .then(data => { if (current) setMailAvailable(data?.available === true); })
+      .catch(() => { if (current) setMailAvailable(false); });
+    return () => { current = false; };
+  }, [user?.emailVerified]);
 
   async function resendVerification() {
     setVerifyMessage('');
@@ -352,7 +364,7 @@ function App() {
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {notice && <Notice tone="good" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {verifyMessage && <Notice tone="good" onDismiss={() => setVerifyMessage('')}>{verifyMessage}</Notice>}
-    {user.emailVerified === 'false' && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
+    {showConfirmNotice(user, mailAvailable) && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
     {courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
     {!courseOpen && screen !== 'home' && (screen === 'echo' && tab === 'profile'
       ? <PageHeader icon="profile" title="Your profile" line={`One profile for ${PRODUCTS.map(product => product.name).join(', ')}.`} />
