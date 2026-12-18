@@ -204,6 +204,8 @@ class StoryApiTest {
             assertThat(lesson.at("/retell/future").asString()).isNotBlank();
             assertThat(lesson.at("/retell/thirdPerson").asString()).isNotBlank();
             assertThat(lesson.get("exam").isNull()).isEqualTo(language.equals("es"));
+            if (!language.equals("es"))
+                assertThat(lesson.at("/exam/examId").asString()).isNotBlank();
         }
         // The person's own story needs the model; without a key the lesson says so instead of failing.
         String id = created(token, Map.of("text", STORY)).get("id").asString();

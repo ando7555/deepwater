@@ -42,7 +42,7 @@ public class StoryConfiguration {
         if (base == null || blank(chosen)) return StoryReader.OFF;
         log.info("Story reader: {}", chosen);
         String sharesWith = blank(company) ? (gemini ? "Google" : "the AI provider") : company;
-        return new OpenAiCompatibleStoryReader(base, key, chosen, sharesWith, Duration.ofSeconds(45), json, calls);
+        return new OpenAiCompatibleStoryReader(base, key, chosen, sharesWith, Duration.ofSeconds(20), json, calls);
     }
 
     private static boolean blank(String value) {

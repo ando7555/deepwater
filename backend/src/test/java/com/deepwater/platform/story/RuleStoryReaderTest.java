@@ -35,6 +35,16 @@ class RuleStoryReaderTest {
     }
 
     @Test
+    void readsWordFormsFoundOnTheLiveApp() {
+        assertThat(reader.read("I moved to Copenhagen for a new job. Next month I graduate.", "en")
+                        .occasion())
+                .isEqualTo("GRADUATION");
+        assertThat(reader.read("Jestem pielęgniarką. Lubię pomagać ludziom.", "pl")
+                        .traits())
+                .contains("empathy");
+    }
+
+    @Test
     void neverGuessesFromPartsOfWords() {
         StorySignals s = reader.read("I was inspired by a kindergarten that is already ready.", "en");
         assertThat(s.lifeEvent()).isNull(); // "fired" inside "inspired" is not a lost job

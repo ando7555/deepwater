@@ -124,7 +124,7 @@ public class SavourStories {
     static String label(String storyOccasion) {
         return switch (storyOccasion == null ? "" : storyOccasion) {
             case "GRADUATION" -> "graduation day";
-            case "WEDDING" -> "the wedding";
+            case "WEDDING" -> "wedding";
             case "JOB_INTERVIEW" -> "job interview";
             case "FIRST_DATE" -> "first date";
             case "PARTY" -> "party";

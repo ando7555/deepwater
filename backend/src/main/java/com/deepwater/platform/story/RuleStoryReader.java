@@ -57,6 +57,7 @@ public final class RuleStoryReader implements StoryReader {
                         "volunteer*",
                         "kind",
                         "pomagam",
+                        "pomaga*",
                         "hjælpe",
                         "helfen",
                         "ayudar"));
@@ -167,7 +168,7 @@ public final class RuleStoryReader implements StoryReader {
                 "TRAVEL",
                 List.of("trip*", "travelled", "traveled", "journey*", "backpack", "podróż", "rejse", "reise", "viaje"));
 
-        OCCASIONS.put("GRADUATION", List.of("graduation", "graduat", "diploma", "graduación", "abschlussfeier"));
+        OCCASIONS.put("GRADUATION", List.of("graduation", "graduat*", "diploma", "graduación", "abschlussfeier"));
         OCCASIONS.put("WEDDING", List.of("wedding", "ślub", "bryllup", "hochzeit", "boda"));
         OCCASIONS.put(
                 "JOB_INTERVIEW",
