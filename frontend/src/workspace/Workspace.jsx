@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { restClient } from '../app/http.js';
 import { Button, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel, Pill, ProblemList, SectionHeading, Tabs, useForm } from '../ui/index.jsx';
 import VoiceRoom from './VoiceRoom.jsx';
+import StoryPulse from '../story/StoryPulse.jsx';
 import NewsRoom from './NewsRoom.jsx';
 import { COLUMNS, PRODUCTS, actorLabel, criteriaList, groupByColumn, mcpCommand, ownerActions, productLabel, taskProblems } from './workspaceTools.js';
 import { tabsWith } from '../app/content.js';
@@ -54,6 +55,7 @@ export default function Workspace({ onClose }) {
     {notice && <Notice tone="error" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {view === 'board' && <Board tasks={tasks} roles={roles} onOpen={openTask} onMove={move} />}
     {view === 'news' && <NewsRoom roles={roles} onTasksChanged={load} onOpenBoard={() => setView('board')} />}
+    {view === 'pulse' && <StoryPulse onTasksChanged={load} onOpenBoard={() => setView('board')} />}
     {view === 'voice' && <VoiceRoom roles={roles} onTasksChanged={load} />}
     {view === 'new' && <NewTask roles={roles} onCreated={task => { load(); setView('board'); setOpen(task); }} />}
     {view === 'team' && <Team roles={roles} />}

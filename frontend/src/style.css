@@ -1241,6 +1241,53 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 @media (prefers-reduced-motion:reduce){.ask-trace-step.running .ask-trace-dot{animation:none}}
 .ask-header[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
 
+/* Your story (2026-12-18): one composer, consent switches per product, Echo story lesson, Story pulse. Deepwater blue. */
+.home-story{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;margin:0 0 var(--space-4,18px);padding:16px 18px;border:1px solid var(--accent);border-radius:var(--radius);background:var(--accent-soft);color:var(--text-3);font:inherit;text-align:left;box-shadow:none;cursor:pointer}
+.home-story .home-tile-icon{margin:0}
+.home-story b{display:block;font:700 var(--fs-lg) 'Space Grotesk',sans-serif;color:var(--text)}
+.home-story small{display:block;margin-top:2px;color:var(--text-3)}
+.home-story:hover:not(:disabled){transform:translateY(-1px);filter:none;box-shadow:none}
+.story-page,.story-lesson,.story-pulse{display:grid;gap:var(--space-4,16px)}
+.story-page .panel,.story-lesson .panel,.story-pulse .panel,.harbor-story{padding:18px 20px}
+.story-lesson .segmented button{display:inline-flex;align-items:center;gap:6px}
+.story-retell-answer .ui-button-quiet,.story-lesson-head .ui-button-quiet{justify-self:start;display:inline-flex;align-items:center;gap:6px}
+.story-composer{display:grid;gap:12px}
+.story-composer-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.story-consents{display:grid;gap:8px;margin:0;padding:0;border:0}
+.story-consents legend{margin-bottom:6px;font-weight:700;color:var(--text)}
+.story-consent{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:var(--radius);cursor:pointer}
+.story-consent.on{border-color:var(--accent);background:var(--accent-soft)}
+.story-consent small{display:block;color:var(--text-3)}
+.story-consent-state{font-weight:700;color:var(--text-3)}
+.story-consent.on .story-consent-state{color:var(--accent-text)}
+.story-item{display:grid;gap:12px}
+.story-text{margin:0;white-space:pre-line}
+.story-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.story-read-by{color:var(--text-3)}
+.story-actions{display:flex;flex-wrap:wrap;gap:8px}
+.story-card{display:grid;gap:6px;margin:8px 0;padding:10px 12px;border-left:3px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
+.story-card p{margin:0}
+.story-lesson-picker{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.story-lesson-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.story-target{margin:8px 0;font:600 clamp(1.25rem,2.6vw,1.7rem)/1.45 'Space Grotesk',sans-serif;color:var(--text)}
+.story-original{margin:0;font-size:var(--fs-sm);color:var(--text-3)}
+.story-chunks ul{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.story-chunks li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.story-chunks label{display:flex;gap:8px;align-items:center}
+.story-retell{display:grid;gap:10px}
+.story-retell-actions{display:flex;gap:10px;align-items:center}
+.story-retell-answer{display:grid;gap:6px;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.story-retell-answer p{margin:0}
+.story-exam-hint{display:flex;align-items:center;gap:10px}
+.story-exam-hint span{flex:1}
+.story-pulse-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.story-pulse-group ul{margin:0;padding:0;list-style:none}
+.story-pulse-group li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.story-pulse-actions{display:flex;gap:10px;flex-wrap:wrap}
+.harbor-story,.savour-story{display:grid;gap:10px;margin-bottom:var(--space-4,16px)}
+.harbor-story h3{display:flex;align-items:center;gap:6px;margin:0}
+.harbor-story-actions{display:flex;gap:8px}
+
 /* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
    Kept in one place at the end so it wins over the older per-screen phone rules above. */
 .learn-tabs{position:relative}
@@ -1334,3 +1381,13 @@ a.ai-news-title:hover,a.ai-news-title:focus-visible{color:var(--accent);text-dec
 .workspace-news-result{display:grid;gap:8px;padding:14px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-soft)}
 .workspace-news-result p{margin:0;white-space:pre-wrap}
 .workspace-news-pick{display:inline-flex;align-items:center;gap:8px;color:var(--text-2);font-size:var(--fs-xs);min-height:44px;cursor:pointer}
+
+/* Your story on phones */
+@media (max-width:600px){
+  .home-story{grid-template-columns:auto 1fr;padding:12px}
+  .home-story > .icon:last-child{display:none}
+  .story-consent{grid-template-columns:auto auto 1fr}
+  .story-consent-state{display:none}
+  .story-lesson-picker{display:grid}
+  .story-exam-hint{flex-wrap:wrap}
+}

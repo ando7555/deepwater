@@ -9,7 +9,7 @@
 export const TABS = {
   echo: [
     { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' }, { id: 'writing', label: 'Writing' },
-    { id: 'cards', label: 'Cards' }, { id: 'progress', label: 'Progress' },
+    { id: 'story', label: 'Story' }, { id: 'cards', label: 'Cards' }, { id: 'progress', label: 'Progress' },
   ],
   harbor: [
     { id: 'move', label: 'Move' }, { id: 'jobs', label: 'Jobs' }, { id: 'profile', label: 'Profile' }, { id: 'applications', label: 'Applications' },
@@ -22,7 +22,7 @@ export const TABS = {
     { id: 'looks', label: 'Get a look' }, { id: 'wardrobe', label: 'Wardrobe' }, { id: 'saved', label: 'Saved' }, { id: 'taste', label: 'Taste' },
   ],
   workspace: [
-    { id: 'board', label: 'Board' }, { id: 'news', label: 'Ideas' }, { id: 'voice', label: 'Talk' },
+    { id: 'board', label: 'Board' }, { id: 'news', label: 'Ideas' }, { id: 'pulse', label: 'Story pulse' }, { id: 'voice', label: 'Talk' },
     { id: 'new', label: 'New' }, { id: 'team', label: 'AI team' }, { id: 'connect', label: 'Claude Code' },
   ],
 };
@@ -62,6 +62,7 @@ export const LIMITS = {
   personName: 160, publicName: 40, phone: 24, city: 120, country: 80, languageName: 60,
   passwordMin: 12, passwordMax: 72,
   longText: 500, note: 1000, cardSide: 300, echoGoal: 300, exerciseShort: 200,
+  storyMin: 20, storyText: 2000,
   harborHeadline: 200, harborSkill: 60, harborSummary: 2000, harborCvText: 60000,
 };
 

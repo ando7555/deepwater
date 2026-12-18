@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FOCUS_COUNTRIES, NORDICS_AND_SWISS, countryOptions, defaultVisaFilter, resultCountText, visibleCompanies } from './harborFilters.js';
 import { API, restClient } from './app/http.js';
-import { ErrorState, Loading, Notice, Tabs } from './ui/index.jsx';
+import { ErrorState, Icon, Loading, Notice, Tabs } from './ui/index.jsx';
 import HarborMove from './HarborMove.jsx';
 import { LIMITS, OPTIONS, tabsWith } from './app/content.js';
 
@@ -66,10 +66,58 @@ export default function Harbor({ onOpenEcho }) {
     <Tabs label="Harbor sections" value={view} onChange={setView} items={tabsWith('harbor')} />
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {view === 'move' && <HarborMove onOpenJobs={() => setView('jobs')} onOpenEcho={onOpenEcho} />}
+    {view === 'profile' && <StorySuggestion onSaved={next => { setProfile(next); setError(''); }} />}
     {view === 'profile' && <ProfileView profile={profile} sources={sources} onSaved={next => { setProfile(next); setError(''); }} onDone={() => setView('jobs')} />}
     {view === 'jobs' && <JobsView profile={profile} sources={sources} companies={companies} onSources={setSources} goToProfile={() => setView('profile')} />}
     {view === 'applications' && <ApplicationsView />}
   </div>;
+}
+
+/**
+ * From "Your story", only when the person shares a story with Harbor: a job title, skills and a career story
+ * paragraph. Nothing is saved until the person ticks what they want and confirms.
+ */
+function StorySuggestion({ onSaved }) {
+  const [suggestion, setSuggestion] = useState(null);
+  const [headline, setHeadline] = useState(true);
+  const [skills, setSkills] = useState([]);
+  const [story, setStory] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    harbor('/story').then(next => {
+      if (!next) return;
+      setSuggestion(next); setSkills(next.skills); setStory(next.careerStory ?? ''); setHeadline(Boolean(next.profession));
+    }).catch(() => setSuggestion(null));
+  }, []);
+  if (!suggestion) return null;
+
+  async function confirm() {
+    setBusy(true); setError('');
+    try {
+      onSaved(await harbor('/story/accept', { method: 'POST', body: {
+        storyId: suggestion.storyId, headline: headline ? suggestion.profession : null, skills, careerStory: story.trim() || null,
+      } }));
+      setSuggestion(null);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  async function dismiss() {
+    try { await harbor(`/story/${suggestion.storyId}`, { method: 'DELETE' }); } finally { setSuggestion(null); }
+  }
+
+  return <section className="panel harbor-story" aria-labelledby="harbor-story-title">
+    <h3 id="harbor-story-title"><Icon name="story" size={18} /> From your story</h3>
+    {suggestion.profession && <label className="choice"><input type="checkbox" checked={headline} onChange={e => setHeadline(e.target.checked)} /><span>Headline: <b>{suggestion.profession}</b></span></label>}
+    {suggestion.skills.length > 0 && <div className="harbor-chips">{suggestion.skills.map(skill => <label key={skill} className="choice"><input type="checkbox" checked={skills.includes(skill)}
+      onChange={() => setSkills(current => current.includes(skill) ? current.filter(s => s !== skill) : [...current, skill])} /><span>{skill}</span></label>)}</div>}
+    {suggestion.careerStory !== null && <label className="ui-field wide"><span className="ui-label">Career story for your CV</span>
+      <textarea rows={3} maxLength={600} value={story} onChange={e => setStory(e.target.value)} /><small>Edit it or clear it.</small></label>}
+    {error && <Notice tone="error">{error}</Notice>}
+    <div className="harbor-story-actions">
+      <button type="button" onClick={confirm} disabled={busy}>Add to profile</button>
+      <button type="button" className="ui-button-quiet" onClick={dismiss}>Not now</button>
+    </div>
+  </section>;
 }
 
 function ProfileView({ profile, sources, onSaved, onDone }) {

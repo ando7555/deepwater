@@ -18,6 +18,7 @@ public class AccountService {
     /** Tables keyed by account_id whose rows belong to the person and are exported whole (minus secrets). */
     private static final List<String> OWN_TABLES = List.of(
             "person_profiles",
+            "story",
             "person_languages",
             "echo_learner_profiles",
             "echo_cards",

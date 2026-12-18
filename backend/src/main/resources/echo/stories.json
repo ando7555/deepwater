@@ -1,0 +1,279 @@
+{
+  "_note": "Story lessons: every language follows the same shape (text, 3-5 chunks, retell past/future/thirdPerson). Add a language by adding it to languages and a version to each story.",
+  "languages": [
+    {
+      "code": "pl",
+      "name": "Polish",
+      "exam": {
+        "id": "polish-b1",
+        "label": "Polish B1 exam practice"
+      }
+    },
+    {
+      "code": "da",
+      "name": "Danish",
+      "exam": {
+        "id": "danish-pd3",
+        "label": "Danish PD3 exam practice"
+      }
+    },
+    {
+      "code": "de",
+      "name": "German",
+      "exam": {
+        "id": "german-b1",
+        "label": "German B1 exam practice"
+      }
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "exam": null
+    }
+  ],
+  "stories": [
+    {
+      "id": "new-city",
+      "title": "A new city",
+      "lifeEvent": "MOVED_COUNTRY",
+      "original": "I live in a new city now. I miss my family, but I call them every Sunday. I am learning the language. Every morning I buy a coffee and talk with the barista.",
+      "versions": {
+        "pl": {
+          "text": "Mieszkam teraz w nowym mieście. Tęsknię za rodziną, ale dzwonię do nich w każdą niedzielę. Uczę się języka. Każdego ranka kupuję kawę i rozmawiam z baristą.",
+          "chunks": [
+            {
+              "phrase": "tęsknić za (kimś)",
+              "meaning": "to miss (someone)"
+            },
+            {
+              "phrase": "dzwonić do (kogoś)",
+              "meaning": "to call (someone)"
+            },
+            {
+              "phrase": "w każdą niedzielę",
+              "meaning": "every Sunday"
+            },
+            {
+              "phrase": "uczyć się języka",
+              "meaning": "to learn the language"
+            },
+            {
+              "phrase": "każdego ranka",
+              "meaning": "every morning"
+            }
+          ],
+          "retell": {
+            "past": "Mieszkałem wtedy w nowym mieście. Tęskniłem za rodziną, ale dzwoniłem do nich w każdą niedzielę. Uczyłem się języka. Każdego ranka kupowałem kawę i rozmawiałem z baristą.",
+            "future": "Zamieszkam w nowym mieście. Będę tęsknić za rodziną, ale będę dzwonić do nich w każdą niedzielę. Będę uczyć się języka. Każdego ranka będę kupować kawę i rozmawiać z baristą.",
+            "thirdPerson": "Ona mieszka teraz w nowym mieście. Tęskni za rodziną, ale dzwoni do nich w każdą niedzielę. Uczy się języka. Każdego ranka kupuje kawę i rozmawia z baristą."
+          },
+          "note": "Past tense here is a man speaking; a woman says mieszkałam, tęskniłam, dzwoniłam."
+        },
+        "da": {
+          "text": "Jeg bor i en ny by nu. Jeg savner min familie, men jeg ringer til dem hver søndag. Jeg lærer sproget. Hver morgen køber jeg en kop kaffe og snakker med baristaen.",
+          "chunks": [
+            {
+              "phrase": "savne nogen",
+              "meaning": "to miss someone"
+            },
+            {
+              "phrase": "ringe til nogen",
+              "meaning": "to call someone"
+            },
+            {
+              "phrase": "hver søndag",
+              "meaning": "every Sunday"
+            },
+            {
+              "phrase": "lære sproget",
+              "meaning": "to learn the language"
+            },
+            {
+              "phrase": "hver morgen køber jeg",
+              "meaning": "every morning I buy (verb comes second)"
+            }
+          ],
+          "retell": {
+            "past": "Jeg boede i en ny by. Jeg savnede min familie, men jeg ringede til dem hver søndag. Jeg lærte sproget. Hver morgen købte jeg en kop kaffe og snakkede med baristaen.",
+            "future": "Jeg kommer til at bo i en ny by. Jeg vil savne min familie, men jeg vil ringe til dem hver søndag. Jeg skal lære sproget. Hver morgen vil jeg købe en kop kaffe og snakke med baristaen.",
+            "thirdPerson": "Hun bor i en ny by nu. Hun savner sin familie, men hun ringer til dem hver søndag. Hun lærer sproget. Hver morgen køber hun en kop kaffe og snakker med baristaen."
+          },
+          "note": "Third person uses sin familie (her own family), not hendes familie."
+        },
+        "de": {
+          "text": "Ich wohne jetzt in einer neuen Stadt. Ich vermisse meine Familie, aber ich rufe sie jeden Sonntag an. Ich lerne die Sprache. Jeden Morgen kaufe ich einen Kaffee und spreche mit dem Barista.",
+          "chunks": [
+            {
+              "phrase": "jemanden vermissen",
+              "meaning": "to miss someone"
+            },
+            {
+              "phrase": "jemanden anrufen",
+              "meaning": "to call someone (ich rufe … an)"
+            },
+            {
+              "phrase": "jeden Sonntag",
+              "meaning": "every Sunday"
+            },
+            {
+              "phrase": "die Sprache lernen",
+              "meaning": "to learn the language"
+            },
+            {
+              "phrase": "jeden Morgen kaufe ich",
+              "meaning": "every morning I buy (verb comes second)"
+            }
+          ],
+          "retell": {
+            "past": "Ich habe in einer neuen Stadt gewohnt. Ich habe meine Familie vermisst, aber ich habe sie jeden Sonntag angerufen. Ich habe die Sprache gelernt. Jeden Morgen habe ich einen Kaffee gekauft und mit dem Barista gesprochen.",
+            "future": "Ich werde in einer neuen Stadt wohnen. Ich werde meine Familie vermissen, aber ich werde sie jeden Sonntag anrufen. Ich werde die Sprache lernen. Jeden Morgen werde ich einen Kaffee kaufen und mit dem Barista sprechen.",
+            "thirdPerson": "Sie wohnt jetzt in einer neuen Stadt. Sie vermisst ihre Familie, aber sie ruft sie jeden Sonntag an. Sie lernt die Sprache. Jeden Morgen kauft sie einen Kaffee und spricht mit dem Barista."
+          }
+        },
+        "es": {
+          "text": "Ahora vivo en una ciudad nueva. Echo de menos a mi familia, pero los llamo todos los domingos. Estoy aprendiendo el idioma. Cada mañana compro un café y hablo con el barista.",
+          "chunks": [
+            {
+              "phrase": "echar de menos",
+              "meaning": "to miss"
+            },
+            {
+              "phrase": "llamar a alguien",
+              "meaning": "to call someone (los llamo = I call them)"
+            },
+            {
+              "phrase": "todos los domingos",
+              "meaning": "every Sunday"
+            },
+            {
+              "phrase": "estar aprendiendo",
+              "meaning": "to be learning"
+            },
+            {
+              "phrase": "cada mañana",
+              "meaning": "every morning"
+            }
+          ],
+          "retell": {
+            "past": "Vivía en una ciudad nueva. Echaba de menos a mi familia, pero los llamaba todos los domingos. Estaba aprendiendo el idioma. Cada mañana compraba un café y hablaba con el barista.",
+            "future": "Viviré en una ciudad nueva. Echaré de menos a mi familia, pero los llamaré todos los domingos. Aprenderé el idioma. Cada mañana compraré un café y hablaré con el barista.",
+            "thirdPerson": "Ahora ella vive en una ciudad nueva. Echa de menos a su familia, pero los llama todos los domingos. Está aprendiendo el idioma. Cada mañana compra un café y habla con el barista."
+          }
+        }
+      }
+    },
+    {
+      "id": "graduation",
+      "title": "Graduation day",
+      "lifeEvent": "GRADUATION",
+      "original": "Today I finish my studies. My parents are proud of me. In the evening we celebrate with a big dinner. Tomorrow I start looking for a job.",
+      "versions": {
+        "pl": {
+          "text": "Dzisiaj kończę studia. Moi rodzice są ze mnie dumni. Wieczorem świętujemy przy dużej kolacji. Jutro zaczynam szukać pracy.",
+          "chunks": [
+            {
+              "phrase": "kończyć studia",
+              "meaning": "to finish one's studies"
+            },
+            {
+              "phrase": "być dumnym z (kogoś)",
+              "meaning": "to be proud of (someone)"
+            },
+            {
+              "phrase": "świętować",
+              "meaning": "to celebrate"
+            },
+            {
+              "phrase": "szukać pracy",
+              "meaning": "to look for a job"
+            }
+          ],
+          "retell": {
+            "past": "Wczoraj skończyłem studia. Moi rodzice byli ze mnie dumni. Wieczorem świętowaliśmy przy dużej kolacji. Następnego dnia zacząłem szukać pracy.",
+            "future": "Jutro skończę studia. Moi rodzice będą ze mnie dumni. Wieczorem będziemy świętować przy dużej kolacji. Potem zacznę szukać pracy.",
+            "thirdPerson": "Dzisiaj on kończy studia. Jego rodzice są z niego dumni. Wieczorem świętują przy dużej kolacji. Jutro zaczyna szukać pracy."
+          },
+          "note": "Past tense here is a man speaking; a woman says skończyłam, zaczęłam."
+        },
+        "da": {
+          "text": "I dag bliver jeg færdig med min uddannelse. Mine forældre er stolte af mig. Om aftenen fejrer vi det med en stor middag. I morgen begynder jeg at søge job.",
+          "chunks": [
+            {
+              "phrase": "blive færdig med",
+              "meaning": "to finish"
+            },
+            {
+              "phrase": "være stolt af",
+              "meaning": "to be proud of"
+            },
+            {
+              "phrase": "fejre",
+              "meaning": "to celebrate"
+            },
+            {
+              "phrase": "søge job",
+              "meaning": "to look for a job"
+            }
+          ],
+          "retell": {
+            "past": "I går blev jeg færdig med min uddannelse. Mine forældre var stolte af mig. Om aftenen fejrede vi det med en stor middag. Dagen efter begyndte jeg at søge job.",
+            "future": "I morgen bliver jeg færdig med min uddannelse. Mine forældre vil være stolte af mig. Om aftenen skal vi fejre det med en stor middag. Bagefter begynder jeg at søge job.",
+            "thirdPerson": "I dag bliver han færdig med sin uddannelse. Hans forældre er stolte af ham. Om aftenen fejrer de det med en stor middag. I morgen begynder han at søge job."
+          }
+        },
+        "de": {
+          "text": "Heute schließe ich mein Studium ab. Meine Eltern sind stolz auf mich. Am Abend feiern wir mit einem großen Abendessen. Morgen fange ich an, eine Stelle zu suchen.",
+          "chunks": [
+            {
+              "phrase": "das Studium abschließen",
+              "meaning": "to finish one's degree"
+            },
+            {
+              "phrase": "stolz auf (+ Akk.) sein",
+              "meaning": "to be proud of"
+            },
+            {
+              "phrase": "feiern",
+              "meaning": "to celebrate"
+            },
+            {
+              "phrase": "eine Stelle suchen",
+              "meaning": "to look for a job"
+            }
+          ],
+          "retell": {
+            "past": "Gestern habe ich mein Studium abgeschlossen. Meine Eltern waren stolz auf mich. Am Abend haben wir mit einem großen Abendessen gefeiert. Am nächsten Tag habe ich angefangen, eine Stelle zu suchen.",
+            "future": "Morgen werde ich mein Studium abschließen. Meine Eltern werden stolz auf mich sein. Am Abend werden wir mit einem großen Abendessen feiern. Danach werde ich anfangen, eine Stelle zu suchen.",
+            "thirdPerson": "Heute schließt er sein Studium ab. Seine Eltern sind stolz auf ihn. Am Abend feiern sie mit einem großen Abendessen. Morgen fängt er an, eine Stelle zu suchen."
+          }
+        },
+        "es": {
+          "text": "Hoy termino la carrera. Mis padres están orgullosos de mí. Por la noche lo celebramos con una gran cena. Mañana empiezo a buscar trabajo.",
+          "chunks": [
+            {
+              "phrase": "terminar la carrera",
+              "meaning": "to finish one's degree"
+            },
+            {
+              "phrase": "estar orgulloso de",
+              "meaning": "to be proud of"
+            },
+            {
+              "phrase": "celebrar",
+              "meaning": "to celebrate"
+            },
+            {
+              "phrase": "empezar a buscar trabajo",
+              "meaning": "to start looking for a job"
+            }
+          ],
+          "retell": {
+            "past": "Ayer terminé la carrera. Mis padres estaban orgullosos de mí. Por la noche lo celebramos con una gran cena. Al día siguiente empecé a buscar trabajo.",
+            "future": "Mañana terminaré la carrera. Mis padres estarán orgullosos de mí. Por la noche lo celebraremos con una gran cena. Después empezaré a buscar trabajo.",
+            "thirdPerson": "Hoy él termina la carrera. Sus padres están orgullosos de él. Por la noche lo celebran con una gran cena. Mañana empieza a buscar trabajo."
+          }
+        }
+      }
+    }
+  ]
+}
