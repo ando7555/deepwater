@@ -29,9 +29,16 @@ public class WorkspaceController {
     private final AgentRoles roles;
     private final WorkspaceVoice voice;
     private final WorkspaceNews news;
+    private final StoryAutopilot autopilot;
 
-    public WorkspaceController(WorkspaceService workspace, AgentRoles roles, WorkspaceVoice voice, WorkspaceNews news) {
+    public WorkspaceController(
+            WorkspaceService workspace,
+            AgentRoles roles,
+            WorkspaceVoice voice,
+            WorkspaceNews news,
+            StoryAutopilot autopilot) {
         this.workspace = workspace;
+        this.autopilot = autopilot;
         this.roles = roles;
         this.voice = voice;
         this.news = news;
@@ -136,8 +143,46 @@ public class WorkspaceController {
     @PreAuthorize("hasRole('OWNER')")
     TaskView approve(
             @AuthenticationPrincipal SignedInAccount me, @PathVariable String id, @RequestBody MoveRequest body) {
-        return workspace.approve(me.id(), id, version(body.version()));
+        return autopilot.approve(me.id(), id, version(body.version()));
     }
+
+    /** Whether approved tasks go to GitHub by themselves (story autopilot), and where. */
+    @GetMapping("/autopilot")
+    @PreAuthorize("hasRole('OWNER')")
+    StoryAutopilot.Status autopilot(@AuthenticationPrincipal SignedInAccount me) {
+        return autopilot.status(me.id());
+    }
+
+    /** Reads GitHub now instead of waiting for the next check. */
+    @PostMapping("/autopilot/sync")
+    @PreAuthorize("hasRole('OWNER')")
+    Moved syncAutopilot(@AuthenticationPrincipal SignedInAccount me) {
+        return new Moved(autopilot.sync(me.id()));
+    }
+
+    /** Opens the GitHub issue for an approved task (also the retry when GitHub failed at approval). */
+    @PostMapping("/tasks/{id}/autopilot")
+    @PreAuthorize("hasRole('OWNER')")
+    TaskView openStory(@AuthenticationPrincipal SignedInAccount me, @PathVariable String id) {
+        return autopilot.openStory(me.id(), id);
+    }
+
+    /** Second gate: the grilled spec is good; the autopilot may write code. */
+    @PostMapping("/tasks/{id}/approve-spec")
+    @PreAuthorize("hasRole('OWNER')")
+    TaskView approveSpec(
+            @AuthenticationPrincipal SignedInAccount me, @PathVariable String id, @RequestBody MoveRequest body) {
+        return autopilot.approveSpec(me.id(), id, version(body.version()));
+    }
+
+    @PostMapping("/tasks/{id}/redo-spec")
+    @PreAuthorize("hasRole('OWNER')")
+    TaskView redoSpec(
+            @AuthenticationPrincipal SignedInAccount me, @PathVariable String id, @RequestBody MoveRequest body) {
+        return autopilot.redoSpec(me.id(), id, version(body.version()), body.note());
+    }
+
+    record Moved(int moved) {}
 
     @PostMapping("/tasks/{id}/reject")
     @PreAuthorize("hasRole('OWNER')")
@@ -170,7 +215,7 @@ public class WorkspaceController {
     @PreAuthorize("hasRole('OWNER')")
     TaskView sendBack(
             @AuthenticationPrincipal SignedInAccount me, @PathVariable String id, @RequestBody MoveRequest body) {
-        return workspace.sendBack(me.id(), id, version(body.version()), body.note());
+        return autopilot.sendBack(me.id(), id, version(body.version()), body.note());
     }
 
     record MoveRequest(Integer version, String note) {}

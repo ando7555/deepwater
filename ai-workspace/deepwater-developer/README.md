@@ -316,6 +316,7 @@ loads the right one. The role agents above load them too.
 | You want to | Type | What happens |
 | --- | --- | --- |
 | Have your plan or design challenged before building | `/deepwater-developer:grill-me docs/specs/42-x.md` | One hard question at a time; ends with a grill record: holds, weak, unknown, decided |
+| Run a ticket unattended, from spec to draft pull request | `/deepwater-developer:story spec 42`, then `/deepwater-developer:story build 42` | Spec + agent-vs-agent grill posted on the ticket (`spec-ready`); after your OK, plan → validate → test-first build → review → **draft** PR (`pr-ready`). Never merges or deploys. Deepwater's GitHub Action runs the same skill |
 | Find what is already known, and write it down in the right place | `/deepwater-developer:discovery-and-docs Amber photos` | Facts vs proposals vs open decisions, with sources; one document per subject |
 | Write or review Spring Boot tests (slices, Testcontainers, security, AI fakes) | `/deepwater-developer:spring-boot-testing` | The smallest test that proves the behaviour, and a review checklist |
 | Build test-first | `/deepwater-developer:tdd <rule>` | Test list, then red → green → refactor in small steps |
@@ -437,6 +438,7 @@ deepwater-developer/
     ├── help/                     /deepwater-developer:help, plain-language answers and next steps
     ├── ai-provider-integration/  provider-independent AI: design, provider table, Java reference
     ├── init/  feature/  spec/  dod/   the four delivery commands
+    ├── story/                     unattended spec → grill → draft PR (also run by CI)
     ├── grill-me/ discovery-and-docs/ spring-boot-testing/ tdd/ bdd/ clean-code/
     │   design-principles/ design-patterns/ docker/ kubernetes/   engineering skills
     ├── role-*/                   six role skills (PM, BA, AI architect, architect, UX, QA)
