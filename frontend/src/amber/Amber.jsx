@@ -6,12 +6,13 @@ import { ageFrom, languagesText } from '../profile/profileTools.js';
 import { Button, Choice, EmptyState, ErrorState, Field, Loading, FormGrid, Notice, Panel, Pill, ProblemList, SectionHeading, Tabs } from '../ui/index.jsx';
 import { CLOSING_NOTES, INTENTS, REPORT_REASONS, addInterest, coverFor, initial, intentWords, isShared, localToIso, movingText, profileProblems, railPosition, safetyLinkUrl, turnText, whenText } from './amberTools.js';
 import { tabsWith } from '../app/content.js';
+import { StoryCardView } from '../story/StoryPage.jsx';
 
 // Amber: connection by choice. Suggestions explain themselves, and a conversation opens only when both say yes.
 
 const amber = restClient('/api/v1/amber');
 
-export default function Amber({ onOpenProfile }) {
+export default function Amber({ onOpenProfile, onOpenStory }) {
   const [profile, setProfile] = useState(null);
   const [view, setView] = useState('discover');
   const [incoming, setIncoming] = useState(0);
@@ -29,7 +30,7 @@ export default function Amber({ onOpenProfile }) {
 
   if (!profile.joined) return <div className="amber-app">
     <AmberIntro />
-    <ProfileForm profile={profile} onOpenProfile={onOpenProfile} onSaved={next => { setProfile(next); setView('discover'); }} />
+    <ProfileForm profile={profile} onOpenProfile={onOpenProfile} onOpenStory={onOpenStory} onSaved={next => { setProfile(next); setView('discover'); }} />
   </div>;
 
   return <div className="amber-app">
@@ -37,7 +38,7 @@ export default function Amber({ onOpenProfile }) {
     {view === 'discover' && <Discover profile={profile} goToProfile={() => setView('profile')} />}
     {view === 'invitations' && <Invitations onChanged={refreshCount} openConversations={() => setView('connections')} />}
     {view === 'connections' && <Conversations />}
-    {view === 'profile' && <ProfileForm profile={profile} onOpenProfile={onOpenProfile} onSaved={setProfile} onLeft={() => amber('/profile').then(setProfile)} />}
+    {view === 'profile' && <ProfileForm profile={profile} onOpenProfile={onOpenProfile} onOpenStory={onOpenStory} onSaved={setProfile} onLeft={() => amber('/profile').then(setProfile)} />}
   </div>;
 }
 
@@ -61,7 +62,7 @@ function AmberIntro() {
 
 // ------------------------------------------------------------------ profile
 
-function ProfileForm({ profile, onSaved, onLeft, onOpenProfile }) {
+function ProfileForm({ profile, onSaved, onLeft, onOpenProfile, onOpenStory }) {
   const joined = profile.joined;
   const [form, setForm] = useState({
     displayName: profile.displayName ?? '', birthDate: profile.birthDate ?? '', confirmAdult: joined, area: profile.area ?? '',
@@ -104,6 +105,9 @@ function ProfileForm({ profile, onSaved, onLeft, onOpenProfile }) {
   return <Panel as="form" className="amber-card" onSubmit={save} noValidate>
     <SectionHeading eyebrow={joined ? 'What you share' : 'Join Amber'} title={joined ? 'Your Amber profile' : 'Create your Amber profile'}
       lead="Amber uses only what is on this page. Your name, birth date, city and bio are part of your one Deepwater profile, so you fill them in once for every product." />
+    {profile.story
+      ? <StoryCardView story={profile.story} title="Story card others see" />
+      : <p className="amber-note">Add a story card: share a story with Amber under <button type="button" className="link" onClick={() => onOpenStory?.()}>Your story</button>.</p>}
     <FormGrid>
       <Field label="First name others see" maxLength={40} value={form.displayName} onChange={e => set('displayName', e.target.value)} autoComplete="given-name" />
       <Field label="Birth date" type="date" value={form.birthDate} onChange={e => set('birthDate', e.target.value)} autoComplete="bday"
@@ -247,6 +251,7 @@ function Discover({ profile, goToProfile }) {
         {item.person.interests.map(interest => <span key={interest} className={`amber-chip${isShared(interest, item.sharedInterests) ? ' match' : ''}`}>{interest}</span>)}
       </div>
       {item.person.about && <p className="amber-about">{item.person.about}</p>}
+      <StoryCardView story={item.person.story} title="Their story" />
       <div className="amber-why">
         <b>Why you are seeing {item.person.displayName}</b>
         <ul>{item.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
@@ -401,6 +406,7 @@ function Invitations({ onChanged, openConversations }) {
       <div className="amber-card-body">
       <PersonFacts person={invitation.person} />
       {invitation.person.about && <p className="amber-about">{invitation.person.about}</p>}
+      <StoryCardView story={invitation.person.story} title="Their story" />
       {invitation.reasons.length > 0 && <div className="amber-why"><b>What you share</b><ul>{invitation.reasons.map(r => <li key={r}>{r}</li>)}</ul></div>}
       <div className="amber-actions two">
         <Button variant="quiet" onClick={() => act(invitation, 'decline')}>Decline</Button>

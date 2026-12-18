@@ -57,6 +57,7 @@ flowchart TB
 | Package `com.deepwater.…` | Owns | Main entry points |
 | --- | --- | --- |
 | `platform` | Accounts, email/password + Google sign-in, session tokens, email verification, the one shared person profile and photos | `/api/v1/auth/**`, `/api/v1/account/**` |
+| `platform.story` | "Your story": one story per telling, read into signals (traits, profession, life event, occasion, style words, skills) by `StoryReader` (AI) or `RuleStoryReader`; per-product consent; publishes `StoryShared`; anonymous Story pulse counts | `/api/v1/stories/**` |
 | `platform.security` | Spring Security: every `/api/**` needs a session token; roles LEARNER / TEACHER / OWNER; `@PreAuthorize` | `SecurityConfiguration` (the **only** place to make an endpoint public) |
 | `echo` | Lessons, course levels, phrase cards (Leitner boxes), practice history | GraphQL `/graphql` (`resources/graphql/schema.graphqls`) |
 | `exam` | One exam engine for every exam; content is JSON per exam in `resources/exam/` | `/api/v1/exam/{examId}` |
@@ -101,6 +102,8 @@ Every model call sits behind a small interface with a fallback, so the app runs 
 | Exam examiner | `exam.WritingAssessor` | Claude | Rule-based rubric, labelled |
 | Writing check | `writing.WritingChecker` | Vision model | Rule checks |
 | Savour stylist | `savour.AiStylist` | OpenAI-compatible | `RuleStylist` |
+| Story reader | `platform.story.StoryReader` | OpenAI-compatible | `RuleStoryReader` (keywords) |
+| Echo story lesson | `echo.StoryTranslator` | OpenAI-compatible | Ready stories only (`resources/echo/stories.json`) |
 
 Rules: model output is untrusted input (parsed, clipped, validated); news and feed text is data, never instructions;
 Amber members' private data is never sent to a model; AI tools run with the signed-in user's rights.
@@ -143,6 +146,28 @@ sequenceDiagram
     end
     A-->>B: SSE TEXT_MESSAGE + RUN_FINISHED
 ```
+
+## Story flow: one story feeds every product
+
+A person tells a story once. The platform reads it into a small fixed vocabulary of signals and publishes
+`StoryShared`. Products listen; nothing in the platform calls a product, and products do not call each other. The
+event hands out signals only through `signalsFor(product)`, which is empty unless the person switched that product on
+(all off by default); a listener that gets empty forgets what it kept.
+
+```mermaid
+flowchart LR
+    person["Person"] -->|"writes once"| story["platform.story<br/>StoryService"]
+    story -->|"AI or rules"| signals["signals<br/>traits, profession, life event,<br/>occasion, style words, skills"]
+    story -->|"StoryShared event"| amber["Amber<br/>'You both value…' + story card"]
+    story -->|"StoryShared event"| harbor["Harbor<br/>headline, skills, career story<br/>(person confirms)"]
+    story -->|"StoryShared event"| savour["Savour<br/>one look for the occasion"]
+    echo["Echo story lesson<br/>any language, same pattern"] -->|"reads own story"| story
+    story -->|"anonymous counts, groups of 5+"| pulse["AI workspace<br/>Story pulse → PROPOSED tasks"]
+```
+
+Echo story lessons use one pattern for every language (Polish, Danish, German, Spanish): languages and ready stories
+are data in `backend/src/main/resources/echo/stories.json`. AI tools: `tell_story`, `story_to_lesson`,
+`my_story_signals` (`tools.StoryToolProvider`, run with the signed-in person's rights).
 
 ## Knowledge flow: from AI news to new work
 

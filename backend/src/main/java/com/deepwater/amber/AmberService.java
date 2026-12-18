@@ -58,13 +58,17 @@ public class AmberService {
     private final PersonPhotoService photos;
     private final ExamContent exams;
 
+    private final AmberStories stories;
+
     public AmberService(
             JdbcTemplate db,
             ApplicationEventPublisher events,
             PersonProfileService people,
             PersonPhotoService photos,
-            ExamContent exams) {
+            ExamContent exams,
+            AmberStories stories) {
         this.db = db;
+        this.stories = stories;
         this.events = events;
         this.people = people;
         this.photos = photos;
@@ -114,7 +118,8 @@ public class AmberService {
                     harbor,
                     missing,
                     null,
-                    null);
+                    null,
+                    stories.card(accountId));
         return new MyProfile(
                 true,
                 p.memberId,
@@ -137,7 +142,8 @@ public class AmberService {
                 harbor,
                 missing,
                 p.movingTo,
-                p.movingMonth);
+                p.movingMonth,
+                stories.card(accountId));
     }
 
     /**
@@ -315,12 +321,26 @@ public class AmberService {
             if (match.eligible()) ranked.add(new Ranked(other, match));
         }
         ranked.sort((a, b) -> AmberRules.ORDER.compare(a.match, b.match));
+        // Story reasons come only from stories both people share with Amber (see AmberStories).
+        List<String> myTraits = stories.traits(accountId);
         // People whose Deepwater profile lost a required field (name, age, area) are not shown until they add it back.
         return ranked.stream()
-                .map(r -> new Suggestion(card(r.person, false), r.match.reasons(), r.match.sharedInterests()))
+                .map(r -> new Suggestion(
+                        card(r.person, false),
+                        withStoryReasons(r.match.reasons(), myTraits, r.person.accountId),
+                        r.match.sharedInterests()))
                 .filter(s -> s.person().complete())
                 .limit(MAX_SUGGESTIONS)
                 .toList();
+    }
+
+    private List<String> withStoryReasons(List<String> reasons, List<String> myTraits, String otherAccountId) {
+        if (myTraits.isEmpty()) return reasons;
+        List<String> shared = AmberStories.sharedReasons(myTraits, stories.traits(otherAccountId));
+        if (shared.isEmpty()) return reasons;
+        List<String> out = new ArrayList<>(reasons);
+        out.addAll(shared);
+        return List.copyOf(out);
     }
 
     @Transactional
@@ -477,7 +497,8 @@ public class AmberService {
                 !showPhotos && !photoIds.isEmpty(),
                 person.emailVerified(),
                 p.movingTo,
-                p.movingMonth);
+                p.movingMonth,
+                stories.card(p.accountId));
     }
 
     /**
@@ -650,7 +671,8 @@ public class AmberService {
             boolean usesHarbor,
             List<String> missing,
             String movingTo,
-            String movingMonth) {}
+            String movingMonth,
+            AmberStories.StoryCard story) {}
 
     /**
      * What other members see. Optional parts are empty or null unless this person switched them on.
@@ -660,6 +682,7 @@ public class AmberService {
      * @param photoIds       the photos this viewer may load; empty before both said yes unless shown to everyone
      * @param photosAfterYes true when photos exist but open only after both say yes
      * @param movingTo       "New in town": the city this person is moving to, or null; {@code movingMonth} is YYYY-MM or null
+     * @param story          the story card, only from a story this person shares with Amber, or null
      */
     public record Card(
             String memberId,
@@ -678,7 +701,8 @@ public class AmberService {
             boolean photosAfterYes,
             boolean emailConfirmed,
             String movingTo,
-            String movingMonth) {
+            String movingMonth,
+            AmberStories.StoryCard story) {
         public boolean complete() {
             return displayName != null && age != null && area != null;
         }

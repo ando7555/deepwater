@@ -39,6 +39,7 @@ public class HarborController {
     private final CompanyRegistry companies;
     private final CompanyJobSource companyJobs;
     private final CompanyLogoService logos;
+    private final MatchExplanationService explanations;
 
     public HarborController(
             TalentProfileService profiles,
@@ -48,7 +49,9 @@ public class HarborController {
             JobCatalogService catalog,
             CompanyRegistry companies,
             CompanyJobSource companyJobs,
-            CompanyLogoService logos) {
+            CompanyLogoService logos,
+            MatchExplanationService explanations) {
+        this.explanations = explanations;
         this.companies = companies;
         this.companyJobs = companyJobs;
         this.logos = logos;
@@ -113,12 +116,35 @@ public class HarborController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String language,
             @RequestParam(required = false) String company,
+            @RequestParam(required = false) String pivot,
             @RequestParam(required = false, defaultValue = "0") int offset) {
         return search.search(
                 me.id(),
                 new JobSearchService.Filters(
-                        q, country, remote, visa, minScore, source, max, category, language, company),
+                        q, country, remote, visa, minScore, source, max, category, language, company, pivot),
                 offset);
+    }
+
+    /** The career moves Harbor knows (Product, Architecture, Hands-on engineering) and what they look for. */
+    @GetMapping("/pivots")
+    List<CareerPivot.Track> pivots() {
+        return CareerPivot.tracks();
+    }
+
+    /**
+     * Why a posting got its score: the rule parts with evidence, the posting's own requirement lines and its work
+     * style. With {@code ai=true} a hosted model (Gemini) adds a labelled summary; it never changes the score.
+     */
+    @GetMapping("/jobs/{jobId}/explanation")
+    MatchExplanationService.Explanation explanation(
+            @AuthenticationPrincipal SignedInAccount me,
+            @PathVariable String jobId,
+            @RequestParam(required = false) String pivot,
+            @RequestParam(required = false, defaultValue = "false") boolean ai) {
+        var explanation = explanations.explain(me.id(), jobId, pivot, ai);
+        if (explanation == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Harbor does not hold this posting.");
+        return explanation;
     }
 
     /** Where the postings come from, and the work-permit guide for the Nordic countries and Switzerland. */
