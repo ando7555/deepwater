@@ -23,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Auto-apply with the person's approval. Harbor drafts an application (a cover letter) for each of the best matched
  * jobs; the person reads, edits and approves each one; only then may the sending agent (Claude in a browser on the
- * person's own computer, through the MCP tools in {@link AutoApplyTools}) fill in the employer's form and submit it.
+ * person's own computer, through the MCP tools in harbor_apply_queue / harbor_apply_report) fill in the employer's form and submit it.
  * <p>
  * The approval is bound to the exact text: approving stores the SHA-256 of the letter, any edit after that puts the
  * draft back to DRAFT, and the agent only ever receives rows whose letter still has the approved hash. Harbor's
@@ -36,7 +36,10 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class AutoApplyService {
     private static final Logger log = LoggerFactory.getLogger(AutoApplyService.class);
-    static final Set<String> STATUSES = Set.of("DRAFT", "APPROVED", "SENT", "NEEDS_YOU", "SKIPPED");
+    static final String DRAFT = "DRAFT";
+    static final String APPROVED = "APPROVED";
+    static final String SENT = "SENT";
+    static final String NEEDS_YOU = "NEEDS_YOU";
     static final int DEFAULT_MIN_SCORE = 60;
     static final int MAX_DRAFTS_PER_RUN = 5;
     static final int MAX_LETTER = 6000;
@@ -85,11 +88,12 @@ public class AutoApplyService {
                 0);
         CoverLetterWriter.Applicant applicant = CoverLetterWriter.Applicant.of(profile);
         List<Draft> created = new ArrayList<>();
-        for (var match : result.jobs()) {
-            if (created.size() >= limit) break;
+        List<JobSearchService.JobMatch> picks = result.jobs().stream()
+                .filter(m -> draftable(m, drafted))
+                .limit(limit)
+                .toList();
+        for (var match : picks) {
             var job = match.job();
-            if ("SAMPLE".equals(job.source()) || job.url() == null || job.url().isBlank()) continue;
-            if (match.applicationStatus() != null || drafted.contains(job.id())) continue;
             String writtenBy = writer.name();
             String body;
             try {
@@ -106,13 +110,23 @@ public class AutoApplyService {
                     id,
                     accountId,
                     job.id(),
-                    "DRAFT",
+                    DRAFT,
                     match.match().score(),
                     cap(letter),
                     writtenBy);
             created.add(find(accountId, id));
         }
         return created;
+    }
+
+    /** Only real postings with a link, that the person neither tracks nor has a draft for already. */
+    private static boolean draftable(JobSearchService.JobMatch match, Set<String> drafted) {
+        var job = match.job();
+        return !"SAMPLE".equals(job.source())
+                && job.url() != null
+                && !job.url().isBlank()
+                && match.applicationStatus() == null
+                && !drafted.contains(job.id());
     }
 
     public List<Draft> list(String accountId) {
@@ -123,7 +137,7 @@ public class AutoApplyService {
     @Transactional
     public Draft edit(String accountId, String id, String coverLetter) {
         Draft draft = find(accountId, id);
-        if (!Set.of("DRAFT", "APPROVED", "NEEDS_YOU").contains(draft.status()))
+        if (!Set.of(DRAFT, APPROVED, NEEDS_YOU).contains(draft.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This application can no longer be changed.");
         String text = checkedLetter(coverLetter);
         db.update(
@@ -142,7 +156,7 @@ public class AutoApplyService {
     @Transactional
     public Draft approve(String accountId, String id, String shownLetter) {
         Draft draft = find(accountId, id);
-        if (!Set.of("DRAFT", "NEEDS_YOU").contains(draft.status()))
+        if (!Set.of(DRAFT, NEEDS_YOU).contains(draft.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only a draft can be approved.");
         if (shownLetter == null || !shownLetter.equals(draft.coverLetter()))
             throw new ResponseStatusException(
@@ -159,7 +173,7 @@ public class AutoApplyService {
     @Transactional
     public Draft skip(String accountId, String id) {
         Draft draft = find(accountId, id);
-        if ("SENT".equals(draft.status()))
+        if (SENT.equals(draft.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This application was already sent.");
         db.update(
                 "update harbor_auto_apply set status='SKIPPED', approved_hash=null, updated_at=current_timestamp where id=? and account_id=?",
@@ -214,12 +228,12 @@ public class AutoApplyService {
     @Transactional
     public Draft report(String accountId, String id, String outcome, String note) {
         Draft draft = find(accountId, id);
-        if (!"APPROVED".equals(draft.status()))
+        if (!APPROVED.equals(draft.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only an approved application can be reported on.");
         String cleanNote = note == null ? null : note.strip();
         if (cleanNote != null && cleanNote.length() > 1000) cleanNote = cleanNote.substring(0, 1000);
         switch (outcome == null ? "" : outcome) {
-            case "SENT" -> {
+            case SENT -> {
                 db.update(
                         "update harbor_auto_apply set status='SENT', sent_at=current_timestamp, agent_note=?, updated_at=current_timestamp "
                                 + "where id=? and account_id=?",
@@ -228,7 +242,7 @@ public class AutoApplyService {
                         accountId);
                 tracker.track(accountId, draft.job().id(), "APPLIED", "Sent by Harbor's agent after your approval.");
             }
-            case "NEEDS_YOU" ->
+            case NEEDS_YOU ->
                 db.update(
                         "update harbor_auto_apply set status='NEEDS_YOU', approved_hash=null, agent_note=?, updated_at=current_timestamp "
                                 + "where id=? and account_id=?",

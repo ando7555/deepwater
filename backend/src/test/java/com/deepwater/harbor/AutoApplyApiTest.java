@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
@@ -193,11 +194,19 @@ class AutoApplyApiTest {
 
     // ------------------------------------------------------------------ helpers
 
+    private static final String JOB = "test-fjord-backend";
+
+    /** A real (COMPANY) posting hides the demo samples, so it must not outlive this test for the other Harbor tests. */
+    @AfterEach
+    void removeRealJob() {
+        db.update("delete from harbor_auto_apply where job_id=?", JOB);
+        db.update("delete from harbor_applications where job_id=?", JOB);
+        db.update("delete from harbor_jobs where id=?", JOB);
+    }
+
     private String realJob() {
-        String id = "test-fjord-backend";
-        db.update("delete from harbor_auto_apply where job_id=?", id);
-        db.update("delete from harbor_applications where job_id=?", id);
-        db.update("delete from harbor_jobs where id=?", id);
+        String id = JOB;
+        removeRealJob();
         db.update(
                 "insert into harbor_jobs(id,source,title,company,country_code,location,remote,visa_signal,description,tags,url,posted_at) "
                         + "values(?,?,?,?,?,?,?,?,?,?,?,current_timestamp)",

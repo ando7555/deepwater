@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Harbor auto-apply for the person: draft applications for the best matches, edit, approve or skip each one, and
- * see what the sending agent did. The agent itself reads and reports through the MCP tools in {@link AutoApplyTools}.
+ * see what the sending agent did. The agent itself reads and reports through the MCP tools in harbor_apply_queue / harbor_apply_report.
  */
 @RestController
 @RequestMapping("/api/v1/harbor/auto-apply")

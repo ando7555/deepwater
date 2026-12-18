@@ -37,11 +37,14 @@ public class HarborAiConfiguration {
             return CoverLetterWriter.TEMPLATE;
         }
         boolean gemini = choice.equals("gemini");
-        String base = blank(url) ? (gemini ? GEMINI_URL : null) : url;
-        String chosen = gemini ? geminiModels.resolve(base, key, model) : (blank(model) ? null : model);
-        if (base == null || chosen == null) return CoverLetterWriter.TEMPLATE;
+        String base = url;
+        if (blank(base) && gemini) base = GEMINI_URL;
+        if (blank(base)) return CoverLetterWriter.TEMPLATE;
+        String chosen = gemini ? geminiModels.resolve(base, key, model) : model;
+        if (blank(chosen)) return CoverLetterWriter.TEMPLATE;
         log.info("Harbor cover letters: {}", chosen);
-        String sharesWith = blank(company) ? (gemini ? "Google" : "the AI provider") : company;
+        String sharesWith = company;
+        if (blank(sharesWith)) sharesWith = gemini ? "Google" : "the AI provider";
         return new OpenAiCompatibleCoverLetterWriter(
                 base, key, chosen, sharesWith, Duration.ofSeconds(45), json, calls);
     }

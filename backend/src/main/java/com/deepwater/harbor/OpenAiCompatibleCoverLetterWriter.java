@@ -16,6 +16,7 @@ import tools.jackson.databind.ObjectMapper;
  * profile's headline, summary, skills, years and languages go out with the posting: no name, email or account id.
  */
 final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
+    private static final String CONTENT = "content";
     static final int MAX_POSTING_CHARS = 4000;
     static final int MAX_LETTER_CHARS = 3500;
     static final String SYSTEM = """
@@ -71,8 +72,8 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
         body.put(
                 "messages",
                 List.of(
-                        Map.of("role", "system", "content", SYSTEM),
-                        Map.of("role", "user", "content", userText(applicant, job, match))));
+                        Map.of("role", "system", CONTENT, SYSTEM),
+                        Map.of("role", "user", CONTENT, userText(applicant, job, match))));
         body.put("temperature", 0.5);
         JsonNode reply = calls.call(
                 call,
@@ -88,7 +89,7 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
                 reply.at("/usage/prompt_tokens").asLong(0),
                 reply.at("/usage/completion_tokens").asLong(0));
         String text = clean(
-                reply.path("choices").path(0).path("message").path("content").asString(""));
+                reply.path("choices").path(0).path("message").path(CONTENT).asString(""));
         if (text.length() < 80) throw new IllegalStateException("The model's letter was too short to use.");
         return text;
     }
@@ -118,7 +119,11 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
     /** Drops markdown fences and emphasis free models like to add, and caps the length. */
     static String clean(String text) {
         String out = text == null ? "" : text.strip();
-        out = out.replaceAll("^```[a-zA-Z]*\\s*", "").replaceAll("\\s*```$", "");
+        if (out.startsWith("```")) {
+            int firstLine = out.indexOf('\n');
+            out = firstLine < 0 ? "" : out.substring(firstLine + 1);
+        }
+        if (out.endsWith("```")) out = out.substring(0, out.length() - 3);
         out = out.replace("**", "").strip();
         return out.length() > MAX_LETTER_CHARS
                 ? out.substring(0, MAX_LETTER_CHARS).strip()
