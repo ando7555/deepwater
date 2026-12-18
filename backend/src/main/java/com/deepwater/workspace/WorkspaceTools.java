@@ -35,7 +35,7 @@ class WorkspaceTools implements ToolProvider {
                         "workspace_tasks",
                         "AI workspace tasks",
                         "The owner's AI workspace tasks, newest first, each with status, role, objective, acceptance criteria and, "
-                                + "for approved work, the hand-off text. Filter by status: PROPOSED, APPROVED, IN_PROGRESS, IN_REVIEW, DONE, REJECTED.",
+                                + "for approved work, the hand-off text. Filter by status: PROPOSED, APPROVED, SPEC, SPEC_REVIEW, IN_PROGRESS, IN_REVIEW, DONE, REJECTED.",
                         schema(
                                 Map.of("status", prop("string", "Only tasks with this status, for example APPROVED.")),
                                 List.of()),

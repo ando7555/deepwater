@@ -39,6 +39,7 @@ public class WorkspaceService {
     public static final Set<String> PRODUCTS =
             Set.of("ECHO", "AMBER", "HARBOR", "ASK_DEEPWATER", "AI_FASHION", "PLATFORM");
     static final String OWNER = "owner";
+    static final String GITHUB = "github";
     private static final int MAX_CRITERIA = 12;
     private static final int MAX_LIST = 200;
     private static final String SELECT = "select * from workspace_tasks";
@@ -79,6 +80,9 @@ public class WorkspaceService {
             Instant createdAt,
             Instant updatedAt,
             String handoff,
+            Integer issueNumber,
+            String issueUrl,
+            String pullRequestUrl,
             List<Event> events) {}
 
     private record Row(
@@ -95,7 +99,10 @@ public class WorkspaceService {
             String evidence,
             int version,
             Instant createdAt,
-            Instant updatedAt) {}
+            Instant updatedAt,
+            Integer issueNumber,
+            String issueUrl,
+            String pullRequestUrl) {}
 
     private final JdbcTemplate db;
     private final AgentRoles roles;
@@ -259,10 +266,85 @@ public class WorkspaceService {
         return task(accountId, id);
     }
 
+    // ---------------------------------------------------------------- story autopilot (see StoryAutopilot)
+
+    /** What the autopilot needs to know about one task, without the owner check (the autopilot runs on its own). */
+    record StoryState(
+            String id,
+            TaskStatus status,
+            int version,
+            Integer issueNumber,
+            boolean approvalMatchesText,
+            String title,
+            String product,
+            String roleId,
+            String objective,
+            List<String> criteria) {}
+
+    StoryState story(String id) {
+        Row r = load(id);
+        return new StoryState(
+                r.id(),
+                r.status(),
+                r.version(),
+                r.issueNumber(),
+                r.approvedHash() != null && r.approvedHash().equals(hash(r)),
+                r.title(),
+                r.product(),
+                r.roleId(),
+                r.objective(),
+                r.criteria());
+    }
+
+    /** Tasks the autopilot is waiting on GitHub for: the spec being written, or the code being built. */
+    List<String> storiesInFlight() {
+        return db.queryForList(
+                "select id from workspace_tasks where issue_number is not null and status in (?,?) order by updated_at",
+                String.class,
+                TaskStatus.SPEC.name(),
+                TaskStatus.IN_PROGRESS.name());
+    }
+
+    /** An approved task became a GitHub issue: the Action now writes and grills its spec. */
+    @Transactional
+    void linkIssue(String id, int issueNumber, String issueUrl) {
+        Row row = load(id);
+        if (row.issueNumber() != null) return;
+        move(row, TaskStatus.SPEC, github(), "ISSUE_OPENED", issueUrl);
+        db.update("update workspace_tasks set issue_number=?, issue_url=? where id=?", issueNumber, issueUrl, id);
+    }
+
+    /** The Action posted the spec and its grill record; the owner reads it next. */
+    @Transactional
+    void specReady(String id, String detail) {
+        Row row = load(id);
+        if (row.status() != TaskStatus.SPEC) return;
+        move(row, TaskStatus.SPEC_REVIEW, github(), "SPEC_READY", detail);
+    }
+
+    /** The Action opened (or updated) the draft pull request: the task goes to the owner's review with it. */
+    @Transactional
+    void pullRequestReady(String id, String pullRequestUrl, String evidence) {
+        Row row = load(id);
+        if (row.status() != TaskStatus.IN_PROGRESS) return;
+        move(row, TaskStatus.IN_REVIEW, github(), "SUBMITTED", evidence);
+        db.update("update workspace_tasks set evidence=?, pr_url=? where id=?", evidence, pullRequestUrl, id);
+    }
+
+    /** A line in the activity log without a move, for example a GitHub call that failed. */
+    @Transactional
+    void note(String id, String action, String detail) {
+        load(id);
+        log(id, github(), action, trim(detail, 4000));
+    }
+
+    private static Actor github() {
+        return new Actor(GITHUB, GITHUB);
+    }
+
     // ---------------------------------------------------------------- helpers
 
-    private TaskView ownerMove(
-            String accountId, String id, int version, TaskStatus target, String action, String detail) {
+    TaskView ownerMove(String accountId, String id, int version, TaskStatus target, String action, String detail) {
         requireOwner(accountId);
         Row row = load(id);
         if (row.status() == target) return view(row, events(id));
@@ -359,6 +441,9 @@ public class WorkspaceService {
                 r.createdAt(),
                 r.updatedAt(),
                 handoff,
+                r.issueNumber(),
+                r.issueUrl(),
+                r.pullRequestUrl(),
                 events);
     }
 
@@ -434,7 +519,10 @@ public class WorkspaceService {
                 rs.getString("evidence"),
                 rs.getInt("version"),
                 rs.getTimestamp("created_at").toInstant(),
-                rs.getTimestamp("updated_at").toInstant());
+                rs.getTimestamp("updated_at").toInstant(),
+                (Integer) rs.getObject("issue_number", Integer.class),
+                rs.getString("issue_url"),
+                rs.getString("pr_url"));
     }
 
     private static String hash(Row r) {
