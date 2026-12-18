@@ -24,7 +24,7 @@ is merged, the next automatic backend deploy from `main` would replace it.
 ## Waits on the owner
 
 - Merge the combined UI PR (#144) so `main` matches what is live.
-- Payments: paste the Stripe Payment Links into Railway (`PAYMENT_LINK_*`); payment does not yet unlock access automatically.
+- Payments: switched off for now (owner 2026-12-18): no prices or buy buttons are shown. To bring them back set `PAYMENTS_ENABLED=true` and the Stripe Payment Links (`PAYMENT_LINK_*`) in Railway; payment does not yet unlock access automatically.
 - AI: Gemini key is set for Ask AI; `ANTHROPIC_API_KEY` for the exam examiner is optional and not set.
 - Frontend service: link it to GitHub in Railway so it deploys on merge like the backend.
 - Amber: photo moderation choice, age check, who reviews reports, message retention.
