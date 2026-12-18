@@ -4,6 +4,7 @@ import { API, restClient } from './app/http.js';
 import { ErrorState, Icon, Loading, Notice, Tabs } from './ui/index.jsx';
 import HarborMove from './HarborMove.jsx';
 import { LIMITS, OPTIONS, tabsWith } from './app/content.js';
+import { aiLabel, explanationPath, scoreParts, workStyleBadge, workStyleEvidence } from './harborExplain.js';
 
 // Harbor: a talent profile from your CV, matched jobs with visa filters, and your own application tracker.
 
@@ -207,7 +208,7 @@ function ProfileView({ profile, sources, onSaved, onDone }) {
 }
 
 function JobsView({ profile, sources, companies, onSources, goToProfile }) {
-  const [filters, setFilters] = useState({ q: '', country: 'ANY', visa: defaultVisaFilter(profile.citizenship), remote: 'ANY', minScore: '', source: 'ALL', category: 'ANY', language: 'ANY', company: 'ANY' });
+  const [filters, setFilters] = useState({ q: '', country: 'ANY', visa: defaultVisaFilter(profile.citizenship), remote: 'ANY', minScore: '', source: 'ALL', category: 'ANY', language: 'ANY', company: 'ANY', pivot: 'ANY' });
   const [result, setResult] = useState(null);
   const [more, setMore] = useState({ jobs: [], busy: false });
   const [error, setError] = useState('');
@@ -278,6 +279,7 @@ function JobsView({ profile, sources, companies, onSources, goToProfile }) {
       <label>Remote<select value={filters.remote} onChange={e => set('remote', e.target.value)}>{OPTIONS.harborRemoteFilter.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label>Match<select value={filters.minScore} onChange={e => set('minScore', e.target.value)}>{OPTIONS.harborMatch.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label>Source<select value={filters.source} onChange={e => set('source', e.target.value)}>{OPTIONS.harborSource.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label>Career move<select value={filters.pivot} onChange={e => set('pivot', e.target.value)}>{OPTIONS.harborPivot.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label>Local language<select value={filters.language} onChange={e => set('language', e.target.value)}>{OPTIONS.harborLocalLanguage.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     </form>
     {result?.categoryLabels && <div className="harbor-categories" role="group" aria-label="Job family">
@@ -287,12 +289,13 @@ function JobsView({ profile, sources, companies, onSources, goToProfile }) {
     </div>}
     {profile.citizenship === 'UNKNOWN' && <p className="harbor-hint">Tell Harbor your citizenship group in your <button className="link" onClick={goToProfile}>talent profile</button> to see whether you need a work permit for each job.</p>}
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {result?.pivot && <PivotPanel pivot={result.pivot} onClear={() => set('pivot', 'ANY')} />}
 
     <div className="harbor-results-grid">
       <section aria-label="Matched jobs" className="harbor-results">
         {!result && !error && <Loading label="Finding jobs that fit you…" />}
         {result && <p className="harbor-count" role="status">{resultCountText({ shown: jobs.length, matched, total: result.totalJobs })}</p>}
-        {jobs.map(item => <JobCard key={item.job.id} item={item} onTrack={track} />)}
+        {jobs.map(item => <JobCard key={item.job.id} item={item} onTrack={track} pivot={filters.pivot} />)}
         {result && jobs.length < matched && <button type="button" className="secondary harbor-more" disabled={more.busy} onClick={showMore}>
           {more.busy ? 'Loading…' : `Show ${Math.min(100, matched - jobs.length)} more`}</button>}
         {result && !matched && <div className="panel harbor-card">
@@ -364,8 +367,68 @@ function postedLabel(postedAt) {
   return days <= 0 ? 'Posted today' : days === 1 ? 'Posted yesterday' : days < 60 ? `Posted ${days} days ago` : `Posted ${new Date(postedAt).toLocaleDateString()}`;
 }
 
-function JobCard({ item, onTrack }) {
+/** What the person's developer skills show for the career move they chose. */
+function PivotPanel({ pivot, onClear }) {
+  return <section className="panel harbor-card harbor-pivot" aria-label="Your experience, translated">
+    <div className="harbor-pivot-head">
+      <h3><Icon name="move" /> Your experience for {pivot.label}</h3>
+      <button type="button" className="link" onClick={onClear}>Stay on my path</button>
+    </div>
+    {pivot.translated.length
+      ? <ul>{pivot.translated.map(b => <li key={b.skill}><b>{b.skill}</b> → {b.shows}</li>)}</ul>
+      : <p>Add skills to your profile to see what they show for this move.</p>}
+    <small>Only {pivot.label} roles are shown. Rules, no AI.</small>
+  </section>;
+}
+
+/** "Why this score": the rule parts with their evidence, the posting's own criteria, and an optional, labelled AI reading. */
+function MatchDetails({ job, match, pivot }) {
+  const [details, setDetails] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [raw, setRaw] = useState(false);
+  const [error, setError] = useState('');
+  async function load(ai) {
+    setBusy(true);
+    try { setDetails(await harbor(explanationPath(job.id, { pivot, ai }))); setError(''); } catch (e) { setError(e.message); }
+    setBusy(false);
+  }
+  const ai = details?.ai;
+  return <details className="harbor-why" onToggle={e => { if (e.currentTarget.open && !details && !busy) load(false); }}>
+    <summary>Why {match.score}%?</summary>
+    <ol className="harbor-parts">{scoreParts(match.parts).map(part => <li key={part.rule}>
+      <span className="harbor-part-head"><b>{part.label}</b><span>{part.points} / {part.max}</span></span>
+      <span className="harbor-part-bar" style={{ '--share': part.share }} aria-hidden="true" />
+      {part.evidence.map(line => <small key={line}>{line}</small>)}
+    </li>)}</ol>
+    <p className="harbor-rule-tag"><Badge kind="muted">Rules</Badge> The score above comes only from these rules. No AI.</p>
+    {match.missingSkills.length > 0 && <p><b>Missing:</b> {match.missingSkills.join(', ')}</p>}
+    {busy && !details && <Loading label="Reading the posting…" />}
+    {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {details && <>
+      {ai?.used
+        ? <div className="harbor-ai" role="note" aria-label="AI explanation">
+            <Badge kind="accent">{aiLabel(ai)}</Badge>
+            <p>{ai.summary}</p>
+            {ai.workStyleWhy && <p><small>{ai.workStyleWhy}</small></p>}
+            {ai.talkingPoints.length > 0 && <ul>{ai.talkingPoints.map(point => <li key={point}>{point}</li>)}</ul>}
+          </div>
+        : <div className="harbor-ai-ask">
+            {ai?.note && <small>{ai.note}</small>}
+            {ai?.available !== false && <button type="button" className="secondary" disabled={busy} onClick={() => load(true)}>
+              {busy ? 'Asking…' : `Explain with AI (${ai?.sharesWith || 'AI'})`}</button>}
+            {ai?.available !== false && <small>Sends the posting’s requirements and your skill names. No name, no CV text.</small>}
+          </div>}
+      <button type="button" className="link" aria-expanded={raw} onClick={() => setRaw(!raw)}>{raw ? 'Hide' : 'Show'} the posting’s own criteria (no AI)</button>
+      {raw && (details.requirements.length
+        ? <ul className="harbor-raw">{details.requirements.map(line => <li key={line}>{line}</li>)}</ul>
+        : <p><small>The posting lists no clear requirement lines. Read the full posting below.</small></p>)}
+    </>}
+  </details>;
+}
+
+function JobCard({ item, onTrack, pivot }) {
   const { job, match, applicationStatus } = item;
+  const style = workStyleBadge(job.workStyle);
   const [visaKind, visaLabel] = VISA_BADGE[job.visaSignal] || VISA_BADGE.UNKNOWN;
   const [permitKind, permitLabel] = PERMIT_BADGE[match.workPermit] || PERMIT_BADGE.CHECK;
   const sample = job.source === 'SAMPLE';
@@ -382,6 +445,7 @@ function JobCard({ item, onTrack }) {
           <Badge kind={visaKind}>{visaLabel}</Badge>
           <Badge kind={permitKind}>{permitLabel}</Badge>
           {LANGUAGE_BADGE[job.languageNeed] && <Badge kind={LANGUAGE_BADGE[job.languageNeed][0]}>{LANGUAGE_BADGE[job.languageNeed][1](job.localLanguage)}</Badge>}
+          {style && <span title={workStyleEvidence(job.workStyle)}><Badge kind={style[0]}>{style[1]}</Badge></span>}
           {applicationStatus && <Badge kind="accent">{STATUS_LABELS[applicationStatus]}</Badge>}
         </div>
       </div>
@@ -389,6 +453,7 @@ function JobCard({ item, onTrack }) {
     </div>
     {!sample && <HiringSteps process={job.hiringProcess} company={job.company} />}
     <ul className="harbor-reasons">{match.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
+    {match.parts && <MatchDetails job={job} match={match} pivot={pivot} />}
     {job.languageNeed !== 'ENGLISH_OK' && ['Danish', 'German'].includes(job.localLanguage) && <p className="harbor-hint">{job.localLanguage} {job.languageNeed === 'REQUIRED' ? 'is required here' : 'helps here'}: practise it in Echo, a few minutes a day.</p>}
     <details><summary>Read the posting</summary><p className="harbor-description">{job.description}</p>{job.tags.length > 0 && <small>Tags: {job.tags.join(', ')}</small>}</details>
     <div className="harbor-actions">

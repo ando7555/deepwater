@@ -50,6 +50,10 @@ export const OPTIONS = {
   harborMatch: [{ value: '', label: 'Any match' }, { value: '40', label: '40% or better' }, { value: '60', label: '60% or better' }, { value: '80', label: '80% or better' }],
   harborSource: [{ value: 'ALL', label: 'All sources' }, { value: 'SAMPLE', label: 'Sample postings' }, { value: 'LIVE', label: 'Live postings' }],
   harborLocalLanguage: [{ value: 'ANY', label: 'Any' }, { value: 'NO_LOCAL_REQUIRED', label: 'Hide jobs that require it' }],
+  harborPivot: [
+    { value: 'ANY', label: 'Stay on my path' }, { value: 'PRODUCT', label: 'Move to product' },
+    { value: 'ARCHITECTURE', label: 'Move to architecture' }, { value: 'ENGINEERING', label: 'Move to hands-on engineering' },
+  ],
 };
 
 /** "I’m new to {language}" -> "I’m new to Danish". */
