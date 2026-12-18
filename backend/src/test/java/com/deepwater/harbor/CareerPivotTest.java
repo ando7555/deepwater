@@ -137,6 +137,7 @@ class CareerPivotTest {
         String text = """
                 About us: we build payments.
                 What you bring:
+                The Impact You Will Have
                 • 5+ years of experience with Java and Spring
                 - You have worked with stakeholders across teams
                 * Danish is nice to have

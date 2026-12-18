@@ -109,7 +109,8 @@ public final class JobMatcher {
             return List.of(
                     pivotTitle == null
                             ? "\"" + title + "\" is not one of the " + pivot.label() + " titles Harbor knows."
-                            : "\"" + title + "\" contains \"" + pivotTitle + "\", a " + pivot.label() + " title.");
+                            : "\"" + title + "\" contains \"" + pivotTitle + "\", one of the " + pivot.label()
+                                    + " titles.");
         return List.of(
                 shared.isEmpty()
                         ? "\"" + title + "\" shares no word with your headline."

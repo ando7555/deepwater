@@ -27,10 +27,18 @@ final class RequirementLines {
         Set<String> out = new LinkedHashSet<>();
         for (String raw : SPLIT.split(description)) {
             String line = BULLET.matcher(raw).replaceFirst("").strip();
-            if (line.length() < 15 || line.length() > 300 || line.endsWith(":")) continue;
+            if (line.length() < 15 || line.length() > 300 || line.endsWith(":") || heading(line)) continue;
             if (ASKS.matcher(line).find()) out.add(line);
             if (out.size() == MAX) break;
         }
         return new ArrayList<>(out);
+    }
+
+    /** A short line in Title Case with no full stop ("The Impact You Will Have") is a heading, not a requirement. */
+    static boolean heading(String line) {
+        String[] words = line.split("\\s+");
+        if (words.length > 8 || line.endsWith(".")) return false;
+        for (String word : words) if (!word.isEmpty() && !Character.isUpperCase(word.codePointAt(0))) return false;
+        return true;
     }
 }
