@@ -1,5 +1,7 @@
 # Contributing to Deepwater
 
+New here? Start with [README.md](README.md) and [docs/DEVELOPING.md](docs/DEVELOPING.md); AI agents read [AGENTS.md](AGENTS.md).
+
 ## Commits and pull requests
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, for example

@@ -280,7 +280,7 @@ added, consistent with the repository state (no AI dependency yet).
 5. GraphQL: schema line + resolver method (thin, teacher check first).
 6. End-to-end tests (section 6 scenarios) in a new `UnpublishLessonTest` using its own `jdbc:h2:mem:` URL (the shared in-memory DB must not receive extra published lessons, per the repository mapping).
 7. Frontend buttons and confirm.
-8. `STATUS.md`: move "reversible unpublish action" from *Still needed* to *Implemented*; `TEACHER_GUIDE.md`: one short section on unpublish/republish.
+8. `STATUS.md`: move "reversible unpublish action" from *Still needed* to *Implemented*; `docs/guides/teacher-guide.md`: one short section on unpublish/republish.
 
 | Step | Files/modules | Evidence required | Owner |
 |---|---|---|---|
@@ -288,7 +288,7 @@ added, consistent with the repository state (no AI dependency yet).
 | 5 | `api/DeepwaterGraphQlController.java`, `graphql/schema.graphqls` | end-to-end GraphQL calls in the new test | implementing developer |
 | 6 | `src/test/java/com/deepwater/UnpublishLessonTest.java` | full `:backend:test :backend:bootJar` green | implementing developer |
 | 7 | `frontend/src/main.jsx` | `cd frontend && npm ci && npm run build`; manual check of the three buttons | implementing developer |
-| 8 | `STATUS.md`, `TEACHER_GUIDE.md` | diff review | product owner |
+| 8 | `docs/archive/status-2026-10.md`, `docs/guides/teacher-guide.md` | diff review | product owner |
 
 ## 11. KISS, YAGNI, and DRY review
 
@@ -389,7 +389,7 @@ be published still returns "Draft lesson not found." (unchanged).
 - [x] Timeouts, errors, retries and idempotency reviewed (sections 5 and 12).
 - [x] Logs and audit events contain no sensitive values (lesson ids only).
 - [ ] Formatting, static analysis, architecture tests and scans: none exist in the repo; SonarCloud runs in CI on the pull request.
-- [x] Documentation and rollback plans complete (`STATUS.md`, `TEACHER_GUIDE.md`, section 15); no migration needed.
+- [x] Documentation and rollback plans complete (`docs/archive/status-2026-10.md`, `docs/guides/teacher-guide.md`, section 15); no migration needed.
 - [x] No unrelated or generated files are included.
 - [x] Committed and pushed only after the definition-of-done review.
 

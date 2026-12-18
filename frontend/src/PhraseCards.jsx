@@ -4,6 +4,7 @@ import { formatDate } from './api.js';
 import { canSpeak, speak } from './speech.js';
 import { checkRecall, memoryStrength } from './memory.js';
 import { SPECIAL_LETTERS, articleOf, canBuild, parseCardList, shuffledTiles } from './cardTools.js';
+import { LIMITS } from './app/content.js';
 
 const BOXES = 5;
 
@@ -275,9 +276,9 @@ export default function PhraseCards({ cards, languageCode, languageName, busy, o
             <button type="button" aria-pressed={adding === 'list'} onClick={() => setAdding('list')}>Paste a list</button>
           </div></div>
         {adding === 'one' ? <form onSubmit={submit} className="one-card">
-          <label>Phrase in {languageName}<input required maxLength="300" value={front} placeholder={`For example: ${languageExample(languageCode)}`} onChange={event => setFront(event.target.value)} /></label>
+          <label>Phrase in {languageName}<input required maxLength={LIMITS.cardSide} value={front} placeholder={`For example: ${languageExample(languageCode)}`} onChange={event => setFront(event.target.value)} /></label>
           {articleOf(front, languageCode) && <small>Good: the article is part of the card, so you learn it with the noun.</small>}
-          <label>What it means to you<input required maxLength="300" value={back} onChange={event => setBack(event.target.value)} /></label>
+          <label>What it means to you<input required maxLength={LIMITS.cardSide} value={back} onChange={event => setBack(event.target.value)} /></label>
           <button disabled={busy}>Save card</button>
         </form> : <PasteList languageName={languageName} busy={busy} onSaveMany={onSaveMany} />}
       </div>

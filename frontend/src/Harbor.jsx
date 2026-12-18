@@ -3,6 +3,7 @@ import { FOCUS_COUNTRIES, NORDICS_AND_SWISS, countryOptions, defaultVisaFilter, 
 import { API, restClient } from './app/http.js';
 import { ErrorState, Loading, Notice, Tabs } from './ui/index.jsx';
 import HarborMove from './HarborMove.jsx';
+import { LIMITS, OPTIONS, tabsWith } from './app/content.js';
 
 // Harbor: a talent profile from your CV, matched jobs with visa filters, and your own application tracker.
 
@@ -62,14 +63,7 @@ export default function Harbor({ onOpenEcho }) {
   if (!profile || !sources) return loadError ? <ErrorState title="Harbor didn’t load" error={loadError} onRetry={load} /> : <Loading label="Loading Harbor…" />;
 
   return <div className="harbor">
-    <section className="welcome">
-      <p className="eyebrow">HARBOR · YOUR JOB AND YOUR MOVE</p>
-      <h1>Find the job. <span className="harbor-accent">Plan the move.</span></h1>
-      <p className="intro">Harbor reads your CV, ranks postings by how well they fit you and tells you plainly whether you would need a work permit. Then it walks you through the move to Denmark, step by step, with the official page for each one.</p>
-    </section>
-    <Tabs label="Harbor sections" value={view} onChange={setView} items={[
-      { id: 'move', label: 'Move to Denmark' }, { id: 'jobs', label: 'Matched jobs' }, { id: 'profile', label: 'Talent profile' }, { id: 'applications', label: 'My applications' },
-    ]} />
+    <Tabs label="Harbor sections" value={view} onChange={setView} items={tabsWith('harbor')} />
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {view === 'move' && <HarborMove onOpenJobs={() => setView('jobs')} onOpenEcho={onOpenEcho} />}
     {view === 'profile' && <ProfileView profile={profile} sources={sources} onSaved={next => { setProfile(next); setError(''); }} onDone={() => setView('jobs')} />}
@@ -129,7 +123,7 @@ function ProfileView({ profile, sources, onSaved, onDone }) {
         <input type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" onChange={upload} disabled={busy} /></label>
       <button type="button" className="link" onClick={() => setPasting(!pasting)}>{pasting ? 'Hide' : 'Or paste the text instead'}</button>
       {pasting && <form className="harbor-paste" onSubmit={event => { event.preventDefault(); run(() => harbor('/cv/text', { method: 'POST', body: { text: pasted } }), 'Read your pasted CV. Check what Harbor found below.'); }}>
-        <textarea value={pasted} onChange={event => setPasted(event.target.value)} placeholder="Paste your CV here" maxLength="60000" required />
+        <textarea value={pasted} onChange={event => setPasted(event.target.value)} placeholder="Paste your CV here" maxLength={LIMITS.harborCvText} required />
         <button disabled={busy}>Read this text</button>
       </form>}
       {profile.hasCv && <p className="harbor-cv-file">Current CV: <b>{profile.cvFileName}</b> · <button type="button" className="link" disabled={busy} onClick={() => run(() => harbor('/cv', { method: 'DELETE' }), 'Your CV file and its text are deleted. Your profile stays.')}>Delete my CV file</button></p>}
@@ -140,12 +134,12 @@ function ProfileView({ profile, sources, onSaved, onDone }) {
     <form className="panel harbor-card harbor-profile" onSubmit={save}>
       <p className="eyebrow">STEP 2 · YOUR TALENT PROFILE</p>
       <h2>Check and correct it</h2>
-      <label>Headline<input maxLength="200" value={draft.headline || ''} onChange={e => set('headline', e.target.value)} placeholder="Senior Backend Engineer" /></label>
+      <label>Headline<input maxLength={LIMITS.harborHeadline} value={draft.headline || ''} onChange={e => set('headline', e.target.value)} placeholder="Senior Backend Engineer" /></label>
       <label>Years of experience<input type="number" min="0" max="60" value={draft.yearsExperience ?? ''} onChange={e => set('yearsExperience', e.target.value === '' ? '' : Number(e.target.value))} /></label>
       <div className="harbor-field"><span className="harbor-label">Skills <small>{draft.skills.length} · used for matching</small></span>
         <div className="harbor-chips">{draft.skills.map(s => <span className="harbor-chip" key={s}>{s}<button type="button" aria-label={`Remove ${s}`} onClick={() => set('skills', draft.skills.filter(x => x !== s))}>×</button></span>)}
           {!draft.skills.length && <small>No skills yet. Upload a CV or add them here.</small>}</div>
-        <div className="harbor-inline"><input value={skill} onChange={e => setSkill(e.target.value)} placeholder="Add a skill, e.g. Camunda" maxLength="60" onKeyDown={e => { if (e.key === 'Enter') addSkill(e); }} /><button type="button" className="secondary" onClick={addSkill}>Add</button></div>
+        <div className="harbor-inline"><input value={skill} onChange={e => setSkill(e.target.value)} placeholder="Add a skill, e.g. Camunda" maxLength={LIMITS.harborSkill} onKeyDown={e => { if (e.key === 'Enter') addSkill(e); }} /><button type="button" className="secondary" onClick={addSkill}>Add</button></div>
       </div>
       <label>Languages you speak<input value={draft.languages.join(', ')} onChange={e => set('languages', e.target.value.split(',').map(s => s.trimStart()))} placeholder="English, Danish" /></label>
       <label>Citizenship<select value={draft.citizenship} onChange={e => set('citizenship', e.target.value)}>{CITIZENSHIP.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -155,8 +149,8 @@ function ProfileView({ profile, sources, onSaved, onDone }) {
         <select value="" onChange={e => { if (e.target.value) toggleCountry(e.target.value); }} aria-label="Add another country"><option value="">Add another country…</option>{otherCountries.map(([code, name]) => <option key={code} value={code}>{name}{draft.targetCountries.includes(code) ? ' ✓' : ''}</option>)}</select>
         {draft.targetCountries.filter(c => !FOCUS_COUNTRIES.includes(c)).length > 0 && <div className="harbor-chips">{draft.targetCountries.filter(c => !FOCUS_COUNTRIES.includes(c)).map(c => <span className="harbor-chip" key={c}>{sources.countries[c] || c}<button type="button" aria-label={`Remove ${c}`} onClick={() => toggleCountry(c)}>×</button></span>)}</div>}
       </div>
-      <label>Remote work<select value={draft.remotePreference} onChange={e => set('remotePreference', e.target.value)}><option value="ANY">On-site or remote</option><option value="REMOTE_ONLY">Remote only</option><option value="ONSITE">On-site only</option></select></label>
-      <label>Summary<textarea maxLength="2000" value={draft.summary || ''} onChange={e => set('summary', e.target.value)} /></label>
+      <label>Remote work<select value={draft.remotePreference} onChange={e => set('remotePreference', e.target.value)}>{OPTIONS.harborRemotePreference.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label>Summary<textarea maxLength={LIMITS.harborSummary} value={draft.summary || ''} onChange={e => set('summary', e.target.value)} /></label>
       <div className="harbor-actions"><button disabled={busy}>{busy ? 'Saving…' : 'Save my profile'}</button>{profile.skills.length > 0 && <button type="button" className="secondary" onClick={onDone}>See my matches →</button>}</div>
       {message && <Notice tone="good">{message}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
@@ -233,10 +227,10 @@ function JobsView({ profile, sources, companies, onSources, goToProfile }) {
           .map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select></label>
       <label>Visa and work permit<select value={filters.visa} onChange={e => set('visa', e.target.value)}>{VISA_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-      <label>Remote<select value={filters.remote} onChange={e => set('remote', e.target.value)}><option value="ANY">On-site or remote</option><option value="REMOTE">Remote only</option><option value="ONSITE">On-site only</option></select></label>
-      <label>Match<select value={filters.minScore} onChange={e => set('minScore', e.target.value)}><option value="">Any match</option><option value="40">40% or better</option><option value="60">60% or better</option><option value="80">80% or better</option></select></label>
-      <label>Source<select value={filters.source} onChange={e => set('source', e.target.value)}><option value="ALL">All sources</option><option value="SAMPLE">Sample postings</option><option value="LIVE">Live postings</option></select></label>
-      <label>Local language<select value={filters.language} onChange={e => set('language', e.target.value)}><option value="ANY">Any</option><option value="NO_LOCAL_REQUIRED">Hide jobs that require it</option></select></label>
+      <label>Remote<select value={filters.remote} onChange={e => set('remote', e.target.value)}>{OPTIONS.harborRemoteFilter.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label>Match<select value={filters.minScore} onChange={e => set('minScore', e.target.value)}>{OPTIONS.harborMatch.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label>Source<select value={filters.source} onChange={e => set('source', e.target.value)}>{OPTIONS.harborSource.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label>Local language<select value={filters.language} onChange={e => set('language', e.target.value)}>{OPTIONS.harborLocalLanguage.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     </form>
     {result?.categoryLabels && <div className="harbor-categories" role="group" aria-label="Job family">
       <button type="button" aria-pressed={filters.category === 'ANY'} onClick={() => set('category', 'ANY')}>All jobs ({Object.values(result.jobsByCategory || {}).reduce((a, b) => a + b, 0)})</button>
@@ -388,7 +382,7 @@ function ApplicationsView() {
         <small>Updated {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(item.updatedAt))}</small></div>
       <div className="harbor-inline">
         <label>Status<select value={item.status} onChange={e => update(item, e.target.value, null)}>{Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <label className="harbor-note">Note<input maxLength="1000" value={notes[item.job.id] ?? item.note ?? ''} onChange={e => setNotes(n => ({ ...n, [item.job.id]: e.target.value }))} onBlur={() => { if (notes[item.job.id] !== undefined && notes[item.job.id] !== (item.note ?? '')) update(item, item.status, notes[item.job.id]); }} placeholder="Recruiter name, next step…" /></label>
+        <label className="harbor-note">Note<input maxLength={LIMITS.note} value={notes[item.job.id] ?? item.note ?? ''} onChange={e => setNotes(n => ({ ...n, [item.job.id]: e.target.value }))} onBlur={() => { if (notes[item.job.id] !== undefined && notes[item.job.id] !== (item.note ?? '')) update(item, item.status, notes[item.job.id]); }} placeholder="Recruiter name, next step…" /></label>
       </div>
       <div className="harbor-actions">{item.job.url && <a href={item.job.url} target="_blank" rel="noreferrer">Open posting ↗</a>}<button type="button" className="link" onClick={() => remove(item)}>Stop tracking</button></div>
     </article>)}

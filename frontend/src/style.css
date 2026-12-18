@@ -1167,19 +1167,94 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   .amber-move-row{grid-template-columns:1fr}
   .amber-meet .amber-row.spread{flex-direction:column;align-items:stretch}
 }
+/* Home and navigation (2026-12-12, owner: "reorganize ui normally, when I login it is messed up, add categorization").
+   Signed-in users land on Home: every product grouped by category. The brand goes Home; the AI workspace is a nav item. */
+.brand-home{display:flex;padding:0;border:0;background:none;box-shadow:none;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.brand-home:hover:not(:disabled){transform:none;filter:none;box-shadow:none}
+.brand-home:focus-visible{outline:3px solid var(--accent-ring);outline-offset:4px;border-radius:12px}
+.product-switch{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.product-switch::-webkit-scrollbar{display:none}
+.product-switch button{flex:0 0 auto}
+.product-switch .nav-workspace{color:var(--accent-text)}
+/* One page header on every screen (icon, title, one line), icons in nav and tabs (2026-12-12 MVP: fewer words). */
+.icon{flex:0 0 auto;display:inline-block;vertical-align:middle}
+.page-header{display:flex;align-items:center;gap:16px;margin:var(--space-5) 0 var(--space-4)}
+.page-header-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--line)}
+.page-header-text{flex:1;min-width:0}
+.page-header h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.15}
+.page-header p{margin:4px 0 0;color:var(--text-3);font-size:var(--fs-md)}
+.product-switch button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px}
+.product-switch button b{letter-spacing:.04em;text-transform:none;font-size:var(--fs-sm)}
+.learn-tabs button{display:inline-flex;align-items:center;gap:8px}
+.tab-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--deep);font-size:var(--fs-2xs);font-weight:800}
+.review-launch{align-items:center}
+.review-launch>.icon{color:var(--accent-text)}
+.review-launch>div{flex:1}
+.home{display:grid;gap:var(--space-5)}
+@media(min-width:601px) and (max-width:1360px){.account-label,.account-caret{display:none}.account-chip{padding:5px}}
+@media(min-width:601px) and (max-width:1180px){.product-switch button:not([aria-pressed="true"]) b{display:none}.product-switch button{padding:9px 12px}}
+.home-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-4)}
+.home-category{display:grid;align-content:start;gap:10px}
+.home-category>h2,.home-category>h3{display:flex;align-items:center;gap:8px;margin:0;font:700 var(--fs-xs) 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.home-tiles{display:grid;gap:10px}
+.home-tile{position:relative;display:grid;gap:4px;justify-items:start;text-align:left;padding:18px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface-glass);color:var(--text-3);font:inherit;font-size:var(--fs-sm);box-shadow:none;cursor:pointer}
+.home-tile:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px);box-shadow:none;filter:none}
+.home-tile:focus-visible{outline:3px solid var(--accent-ring);outline-offset:2px}
+.home-tile-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:8px;border-radius:14px;background:var(--accent-soft);color:var(--accent-text)}
+.home-tile b{font:700 var(--fs-lg) 'Space Grotesk',sans-serif;color:var(--text)}
+.home-tile-status{position:absolute;top:14px;right:14px}
+.home-tile.soon{cursor:default;border-style:dashed;opacity:.85}
+.home-category-build .home-tile{border-style:dashed}
+.home-news>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.home-news>header h2{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--fs-xl)}
+.home-news .ui-button-quiet{display:inline-flex;align-items:center;gap:6px}
+/* Echo: language, course or exam, in one compact bar instead of two loose rows; a smaller headline. */
+.echo-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:var(--space-5) 0 0}
+.echo-toolbar .echo-languages{margin:0}
+.welcome{margin:var(--space-5) 0 var(--space-4)}
+.welcome h1{font-size:clamp(30px,4.2vw,44px);margin:10px 0}
+.route-note{display:block;margin:10px 0 0;padding:0;border:0;background:none;font-size:var(--fs-sm);color:var(--text-3)}
+.route-note b{margin-right:8px}
+/* The header's Ask AI button is the one way in; no second floating button over the content. */
+.ask-launcher{display:none}
+
+/* Ask AI as a full screen (2026-12-12, owner: "ag ui make ui"): chat on the left, the agent's AG-UI tool steps on the right. */
+.ask-page{display:grid;gap:var(--space-4);margin-top:var(--space-6)}
+.ask-page .ask-head h2{font-size:clamp(30px,4.2vw,44px);margin:10px 0 6px}
+.ask-page .ask-head .intro{margin:0;color:var(--text-2)}
+.ask-page-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--space-4);align-items:start}
+.ask-page .ask-chat{display:flex;flex-direction:column;gap:12px;padding:18px;min-height:420px}
+.ask-page .ask-log{min-height:300px;max-height:60vh}
+.ask-page .ask-suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.ask-panel-body,.ask-panel-body>.ask-chat{display:contents}
+.ask-trace{display:grid;gap:10px;padding:18px;position:sticky;top:16px}
+.ask-trace-empty,.ask-trace-note{margin:0;font-size:var(--fs-sm);color:var(--text-3)}
+.ask-trace-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ask-trace-step{display:grid;grid-template-columns:12px 1fr;gap:10px;align-items:start}
+.ask-trace-step b{display:block;color:var(--text);font-size:var(--fs-md)}
+.ask-trace-step small{display:block;color:var(--text-3);font-size:var(--fs-sm);overflow-wrap:anywhere}
+.ask-trace-state{font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.ask-trace-dot{width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--good)}
+.ask-trace-step.running .ask-trace-dot{background:var(--accent);animation:ask-pulse 1s ease-in-out infinite alternate}
+.ask-trace-step.error .ask-trace-dot{background:var(--warn)}
+@keyframes ask-pulse{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ask-trace-step.running .ask-trace-dot{animation:none}}
+.ask-header[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
+
 /* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
    Kept in one place at the end so it wins over the older per-screen phone rules above. */
 .learn-tabs{position:relative}
 @media(max-width:600px){
   /* Header in two rows instead of three: brand and account on top, the product switch under them. */
   .site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand account' 'switch switch';align-items:center;row-gap:var(--space-3);column-gap:var(--space-2)}
-  .site-header>.brand{grid-area:brand;min-width:0;gap:10px}
+  .site-header>.brand-home{grid-area:brand;min-width:0}
+  .site-header .brand{min-width:0;gap:10px}
   .site-header>.product-switch{grid-area:switch;order:0;width:100%}
   .site-header>.account{grid-area:account;gap:var(--space-2)}
   .site-header .brand img{width:34px;height:34px}
   .site-header .brand-text b{font-size:var(--fs-lg);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .site-header .brand-text small{letter-spacing:.18em}
-  /* Ask AI becomes a round icon button; AI workspace is already in the account menu. */
+  /* Ask AI becomes a round icon button. */
   .ask-header{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:var(--fs-lg)}
   .ask-header-text,.ask-header-workspace{display:none}
   /* The account menu opens under the avatar and never past the screen edge. */
@@ -1213,6 +1288,23 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   /* Small targets made finger-sized. */
   .harbor-chip button{min-width:32px;min-height:32px;padding:0}
   .delete-account summary{display:flex;align-items:center;min-height:44px}
+
+  /* Home, Echo toolbar and Ask AI on a phone (2026-12-12). */
+  .ask-page-body{grid-template-columns:1fr}
+  .ask-trace{position:static}
+  .ask-page .ask-chat{padding:14px;min-height:0}
+  .home-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .home-tile{padding:14px}
+  .home-tile-icon{width:40px;height:40px}
+  .home-tile-status{position:static;margin-top:4px}
+  .page-header{gap:12px;margin:var(--space-4) 0 var(--space-3)}
+  .page-header-icon{width:44px;height:44px;border-radius:14px}
+  .product-switch button b{display:none}
+  .product-switch button{padding:10px 14px}
+  .product-switch button[aria-pressed="true"] b{display:inline}
+  .echo-toolbar{gap:8px;margin-top:var(--space-4)}
+  .echo-toolbar .echo-languages{width:100%}
+  .product-switch button{padding:6px 12px}
 }
 @media(max-width:360px){
   .app-shell,.auth-shell{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
@@ -1223,3 +1315,22 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   .exam-parts{grid-template-columns:1fr}
   .pitch .mark-3d{margin-left:-8px}
 }
+
+/* News: the AI news feed (Home and full page) and the workspace's news room. */
+.ai-news{display:grid;gap:14px}
+.ai-news-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ai-news-card{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:var(--surface-glass);min-width:0}
+.ai-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--text-3);font-size:var(--fs-xs)}
+.ai-news-title{color:var(--text);font-weight:650;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+a.ai-news-title:hover,a.ai-news-title:focus-visible{color:var(--accent);text-decoration:underline}
+.ai-news-card p{margin:0;color:var(--text-2);overflow-wrap:anywhere}
+.ai-news-products{display:flex;flex-wrap:wrap;gap:6px}
+.ai-news.compact .ai-news-card{padding:10px 12px}
+.ai-news .segmented,.workspace-news .segmented{flex-wrap:wrap}
+.workspace-news{display:grid;gap:14px;margin-top:18px}
+.workspace-news-recombine{padding:22px;display:grid;gap:12px}
+.workspace-news-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.workspace-news-controls .ui-field{min-width:200px;max-width:260px}
+.workspace-news-result{display:grid;gap:8px;padding:14px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-soft)}
+.workspace-news-result p{margin:0;white-space:pre-wrap}
+.workspace-news-pick{display:inline-flex;align-items:center;gap:8px;color:var(--text-2);font-size:var(--fs-xs);min-height:44px;cursor:pointer}

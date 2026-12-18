@@ -1,0 +1,83 @@
+/* Savour (AI fashion). Deepwater blue like every product; the ribbon's coral end is Savour's only accent. */
+.savour{display:grid;gap:var(--space-4)}
+.savour-hero{padding:var(--space-5) 0 var(--space-2)}
+.savour-hero h1{font-size:clamp(30px,4.4vw,var(--fs-display));margin:var(--space-2) 0 var(--space-3)}
+.savour-hero h1::after{content:'';display:block;width:120px;height:4px;margin-top:var(--space-3);border-radius:var(--radius-pill);background:var(--ribbon)}
+.savour-hero p{max-width:640px;margin:0}
+.savour .panel{padding:var(--space-5)}
+.savour-ask,.savour-add,.savour-taste{display:grid;gap:var(--space-4)}
+.savour-choices{display:grid;gap:var(--space-3)}
+.savour-choices>div{display:grid;gap:var(--space-2)}
+.savour-choices .segmented{flex-wrap:wrap}
+.savour-hint{color:var(--text-3);font-size:var(--fs-sm);margin:0}
+.savour-source{color:var(--text-3);font-size:var(--fs-sm);margin:0 0 var(--space-3)}
+.savour-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-4);align-items:start}
+.savour-look{display:grid;gap:var(--space-3)}
+.savour-look-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
+.savour-look h3{margin:0;font-size:var(--fs-lg)}
+.savour-pieces,.savour-items{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.savour-pieces li{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.savour-items li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;column-gap:var(--space-3)}
+.savour-item-text{display:grid;gap:2px;min-width:0}
+.savour-items li>.savour-item-text:first-child{grid-column:2}
+.savour-pieces li.to-add{color:var(--text-3);font-style:italic}
+.savour-pieces small,.savour-items small{color:var(--text-3);font-size:var(--fs-xs)}
+.savour-swatch{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none}
+.savour-why{margin:0;padding-left:18px;color:var(--text-2);font-size:var(--fs-sm);display:grid;gap:4px}
+.savour-tip{margin:0;font-size:var(--fs-sm);border-left:3px solid var(--coral);padding-left:var(--space-3)}
+.savour-actions{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+.savour-group h3{margin:0 0 var(--space-3);font-size:var(--fs-base)}
+.savour-group h3 small{color:var(--text-3);font-weight:500}
+.savour-item-name{font-weight:600}
+.savour-styles{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.savour-styles legend{margin-bottom:var(--space-2)}
+.savour-saved-for{display:block;color:var(--text-3);font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;margin-bottom:var(--space-2)}
+/* 3D persona: three SVG layers at different depths inside a perspective stage; pieces take --piece. */
+.persona{display:grid;gap:var(--space-2)}
+.persona-stage{position:relative;height:280px;perspective:900px;display:grid;place-items:center;touch-action:pan-y;cursor:grab;
+  background:radial-gradient(ellipse at 50% 40%,var(--surface-3),transparent 70%);border-radius:var(--radius)}
+.persona-stage:active{cursor:grabbing}
+.persona-figure{position:relative;width:132px;height:270px;transform-style:preserve-3d;transition:transform var(--dur) var(--ease)}
+.persona-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.persona-zone path{pointer-events:visiblePainted}
+.persona-zone.empty path{pointer-events:stroke}
+.persona-front .persona-zone.empty path{pointer-events:none}
+.persona-body{transform:translateZ(-10px);fill:var(--line-soft)}
+.persona-clothes{transform:translateZ(0)}
+.persona-front{transform:translateZ(14px)}
+.persona-floor{position:absolute;bottom:10px;left:50%;width:120px;height:14px;margin-left:-60px;border-radius:50%;background:#01050f99;filter:blur(4px)}
+.persona-zone{cursor:pointer;outline:none}
+.persona-zone path{fill:var(--piece,var(--surface-3));stroke:var(--line-hover);stroke-width:1.2;transition:fill var(--dur-fast),stroke var(--dur-fast)}
+.persona-zone.empty path{fill:transparent;stroke:var(--line);stroke-dasharray:4 4}
+.persona-front .persona-zone.empty path{stroke:transparent}
+.persona-front .persona-zone.empty:hover path,.persona-front .persona-zone.empty:focus-visible path,.persona-front .persona-zone.empty.selected path{stroke:var(--line-hover)}
+.persona-zone:hover path,.persona-zone:focus-visible path{stroke:var(--accent);stroke-width:2}
+.persona-zone.selected path{stroke:var(--accent);stroke-width:2.4}
+.persona-turn{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
+.persona-turn small{color:var(--text-3);font-size:var(--fs-xs)}
+.persona-turn button{padding:6px 10px}
+.persona-zones{display:flex;flex-wrap:wrap;gap:6px}
+.persona-zones button{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:4px 10px;font-size:var(--fs-xs);background:transparent;color:var(--text-2);border:1px solid var(--line);border-radius:var(--radius-pill)}
+.persona-zones button:not(.worn){border-style:dashed;color:var(--text-3)}
+.persona-zones button[aria-pressed="true"]{border-color:var(--accent);color:var(--text)}
+.persona-editor{display:grid;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2)}
+.persona-editor-head{display:flex;align-items:center;gap:var(--space-2)}
+.persona-editor-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.persona-editor-head small{color:var(--text-3);font-style:italic}
+.persona-row{display:grid;gap:var(--space-2)}
+.persona-row .ui-label{display:inline-flex;align-items:center;gap:6px}
+.persona-chips,.persona-shops{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.persona-chips button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:var(--fs-sm);background:var(--surface-3);color:var(--text);border:1px solid var(--line)}
+.persona-chips button[aria-pressed="true"]{border-color:var(--accent)}
+.persona-colours{display:flex;flex-wrap:wrap;gap:8px}
+.persona-colours button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}
+.persona-colours button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.persona-shops a{font-size:var(--fs-sm);padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-pill);color:var(--accent-text);text-decoration:none}
+.persona-shops a:hover{border-color:var(--accent)}
+.savour-shop{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:var(--fs-xs);font-style:normal;color:var(--accent-text)}
+@media (prefers-reduced-motion:reduce){.persona-figure{transition:none}}
+@media (max-width:600px){
+  .persona-stage{height:250px}
+  .savour-looks{grid-template-columns:1fr}
+  .savour .panel{padding:var(--space-4)}
+}

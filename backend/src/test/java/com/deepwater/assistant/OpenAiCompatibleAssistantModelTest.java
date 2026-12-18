@@ -161,7 +161,8 @@ class OpenAiCompatibleAssistantModelTest {
                                 "k",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .description())
                 .isEqualTo("google gemini-3.5-flash-lite");
         assertThat(config.assistantModel(
@@ -176,7 +177,8 @@ class OpenAiCompatibleAssistantModelTest {
                                 "k",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .sharesDataWith())
                 .isEqualTo("Groq");
         assertThat(config.assistantModel(
@@ -191,7 +193,8 @@ class OpenAiCompatibleAssistantModelTest {
                                 "",
                                 "",
                                 "",
-                                com.deepwater.common.ai.AiCalls.standalone())
+                                com.deepwater.common.ai.AiCalls.standalone(),
+                                com.deepwater.common.ai.GeminiModels.offline())
                         .enabled())
                 .as("no key: off, not a crash")
                 .isFalse();

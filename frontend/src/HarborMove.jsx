@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { restClient } from './app/http.js';
 import { ErrorState, Loading, Notice, Segmented } from './ui/index.jsx';
 import { countdownText, groupByPhase, percentDone, stateLabel, waitingText } from './harborMove.js';
+import { LIMITS } from './app/content.js';
 
 // Harbor's move planner: a step-by-step checklist for moving to Denmark, built from the official Danish sites.
 
@@ -96,7 +97,7 @@ function MoveStep({ step, open, next, onToggle, onSave, action }) {
         {step.source && <a href={step.source.url} target="_blank" rel="noreferrer">{step.source.name} ↗</a>}
         {action && <button type="button" className="secondary" onClick={action}>{step.app === 'jobs' ? 'Open matched jobs' : 'Practise Danish in Echo'}</button>}
       </div>
-      <label className="harbor-note">Your note<input maxLength="500" value={note} placeholder="Appointment date, case number, contact…"
+      <label className="harbor-note">Your note<input maxLength={LIMITS.longText} value={note} placeholder="Appointment date, case number, contact…"
         onChange={e => setNote(e.target.value)} onBlur={() => { if (note !== (step.note ?? '')) onSave({ status: step.status, note }); }} /></label>
       <div className="harbor-actions">
         {!closed && step.status !== 'DOING' && <button type="button" className="secondary" onClick={() => onSave({ status: 'DOING' })}>I’m working on it</button>}

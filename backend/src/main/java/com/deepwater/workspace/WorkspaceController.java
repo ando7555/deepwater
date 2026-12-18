@@ -28,12 +28,43 @@ public class WorkspaceController {
     private final WorkspaceService workspace;
     private final AgentRoles roles;
     private final WorkspaceVoice voice;
+    private final WorkspaceNews news;
 
-    public WorkspaceController(WorkspaceService workspace, AgentRoles roles, WorkspaceVoice voice) {
+    public WorkspaceController(WorkspaceService workspace, AgentRoles roles, WorkspaceVoice voice, WorkspaceNews news) {
         this.workspace = workspace;
         this.roles = roles;
         this.voice = voice;
+        this.news = news;
     }
+
+    /** The AI news knowledge base as the owner sees it: with which items were recombined and how each feed did. */
+    @GetMapping("/news")
+    @PreAuthorize("hasRole('OWNER')")
+    WorkspaceNews.Overview news(
+            @AuthenticationPrincipal SignedInAccount me,
+            @RequestParam(required = false) String topic,
+            @RequestParam(required = false) String product) {
+        return news.overview(me.id(), topic, product);
+    }
+
+    /** Reads the feeds again now, in the background. */
+    @PostMapping("/news/refresh")
+    @PreAuthorize("hasRole('OWNER')")
+    Message refreshNews(@AuthenticationPrincipal SignedInAccount me) {
+        return new Message(news.refresh(me.id()));
+    }
+
+    /** One role turns news items into task proposals (they wait for approval on the board). */
+    @PostMapping("/news/recombine")
+    @PreAuthorize("hasRole('OWNER')")
+    WorkspaceNews.Recombined recombine(
+            @AuthenticationPrincipal SignedInAccount me, @RequestBody RecombineRequest body) {
+        return news.recombine(me.id(), body == null ? null : body.roleId(), body == null ? null : body.newsIds());
+    }
+
+    record RecombineRequest(String roleId, List<String> newsIds) {}
+
+    record Message(String message) {}
 
     /**
      * One turn in the voice room. The browser sends what the owner said (as text, from speech recognition) with the

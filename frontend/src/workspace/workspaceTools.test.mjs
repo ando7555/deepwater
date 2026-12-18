@@ -58,3 +58,23 @@ test('saved conversation turns come back labelled and in order', async () => {
   assert.equal(turns[0].who, undefined);
   assert.deepEqual(savedTurns(null, 'x'), []);
 });
+
+import { proposingRoles, togglePick, sourcesLine } from './workspaceTools.js';
+
+test('only roles allowed to propose can recombine news', () => {
+  const roles = [{ id: 'product-manager', tools: ['workspace_tasks', 'workspace_propose_task'] }, { id: 'ml-engineer', tools: ['workspace_tasks'] }];
+  assert.deepEqual(proposingRoles(roles).map(r => r.id), ['product-manager']);
+});
+
+test('picking news toggles and stops at eight', () => {
+  let picked = [];
+  for (let i = 0; i < 10; i++) picked = togglePick(picked, `n${i}`);
+  assert.equal(picked.length, 8);
+  assert.deepEqual(togglePick(picked, 'n0').includes('n0'), false);
+});
+
+test('the feeds line names feeds that did not answer', () => {
+  assert.equal(sourcesLine([]), 'No news feeds are set on this server.');
+  assert.equal(sourcesLine([{ name: 'A' }, { name: 'B' }]), '2 feeds, not read yet.');
+  assert.equal(sourcesLine([{ name: 'A', checkedAt: 'x' }, { name: 'B', checkedAt: 'x', error: 'down' }]), '1 of 2 feeds answered; not answering: B.');
+});

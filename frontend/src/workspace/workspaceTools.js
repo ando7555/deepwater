@@ -99,3 +99,25 @@ export function savedTurns(turns, roleName) {
   return (turns || []).filter(t => (t.role === 'user' || t.role === 'assistant') && t.text)
     .map(t => ({ role: t.role, text: t.text, who: t.role === 'assistant' ? roleName : undefined, tools: t.tools || [], at: t.at, saved: true }));
 }
+
+/** Roles that may turn news into proposals (their contract lists workspace_propose_task). */
+export function proposingRoles(roles) {
+  return (roles || []).filter(role => role.tools?.includes('workspace_propose_task'));
+}
+
+/** Items picked for recombining, at most eight, in the order they were picked. */
+export function togglePick(picked, id, max = 8) {
+  if (picked.includes(id)) return picked.filter(x => x !== id);
+  return picked.length >= max ? picked : [...picked, id];
+}
+
+/** One line on the feeds: "5 of 6 feeds answered" with the names of the ones that did not. */
+export function sourcesLine(sources) {
+  const list = sources || [];
+  if (list.length === 0) return 'No news feeds are set on this server.';
+  const checked = list.filter(s => s.checkedAt);
+  if (checked.length === 0) return `${list.length} feeds, not read yet.`;
+  const failed = checked.filter(s => s.error).map(s => s.name);
+  const ok = checked.length - failed.length;
+  return `${ok} of ${list.length} feeds answered` + (failed.length ? `; not answering: ${failed.join(', ')}.` : '.');
+}

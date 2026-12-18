@@ -19,6 +19,7 @@
 | Architecture decision records | `<docs/architecture/adr>/<nnnn>-<decision>.md` |
 | Interface contracts | `<path of the .graphqls / OpenAPI / api-contracts files, or "none yet">` |
 | Modules | `<build tool and module names, or "single module">` |
+| App guide (optional) | `<docs/delivery/app-guide.md: one section per product (user, job, non-negotiables, measures, open decisions) read by the role skills, or "none yet">` |
 | Root instructions | `<the CLAUDE.md, AGENTS.md, README.md, CONTRIBUTING.md, ARCHITECTURE.md ... that exist>` |
 | Pipeline | `<CI file and what it runs>` |
 

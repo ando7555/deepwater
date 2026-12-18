@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import DeepwaterMark3D from './DeepwaterMark3D.jsx';
 import ExerciseCard from './ExerciseCard.jsx';
 import PracticeHub from './PracticeHub.jsx';
 import PhraseCards, { MatchingWarmUp } from './PhraseCards.jsx';
@@ -11,10 +10,13 @@ import DailyReview from './DailyReview.jsx';
 import ProfilePage from './ProfilePage.jsx';
 import SafetyCheck from './amber/SafetyCheck.jsx';
 import Harbor from './Harbor.jsx';
-import AskDeepwater, { openAskDeepwater } from './AskDeepwater.jsx';
+import AskDeepwater from './AskDeepwater.jsx';
 import ExamPractice from './ExamPractice.jsx';
 import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
+import Home from './Home.jsx';
+import Savour from './savour/Savour.jsx';
+import AiNewsFeed from './news/AiNewsFeed.jsx';
 import CourseManager from './course/CourseManager.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
@@ -22,13 +24,15 @@ import Auth from './Auth.jsx';
 import AppHeader from './AppHeader.jsx';
 import DeleteAccount from './DeleteAccount.jsx';
 import { BRAND } from './brand.jsx';
-import { ErrorBoundary, ErrorState, Loading, Notice, Segmented, Tabs, useDraft } from './ui/index.jsx';
+import { ErrorBoundary, ErrorState, Icon, Loading, Notice, PageHeader, Segmented, Tabs, useDraft } from './ui/index.jsx';
 import { BAND_LABELS } from './constants.js';
-import { ECHO_LANGUAGES, EXAM_IDS, PRODUCT_IDS, languageName, languageOfExam, productName } from './app/config.js';
+import { ECHO_LANGUAGES, EXAM_IDS, PRODUCTS, SCREEN_IDS, languageName, languageOfExam, productName, screenOf } from './app/config.js';
 import { SESSION_EXPIRED, gql, request } from './app/http.js';
+import { showConfirmNotice } from './app/emailConfirmation.js';
 import { KEYS, read, readChoice, session, write } from './app/storage.js';
 import { formatDate } from './api.js';
 import { CARD_FIELDS, ECHO_HOME_FIELDS } from './echoQueries.js';
+import { LIMITS, OPTIONS, fillLabel, tabsWith } from './app/content.js';
 import './style.css';
 
 /**
@@ -59,12 +63,13 @@ function EchoModeSwitch({ language, examOpen, onChange }) {
 }
 
 function readProduct() {
-  return readChoice(KEYS.product, PRODUCT_IDS, 'echo');
+  return readChoice(KEYS.product, SCREEN_IDS, 'home');
 }
+
+
 
 const HOME_QUERY = `query EchoHome { echoHome { ${ECHO_HOME_FIELDS} } }`;
 
-const ROUTE_COPY = 'We’ll begin with the experience level you chose and adjust as you practise.';
 
 function App() {
   // A trusted friend's Amber safety link (?safe=<token>) opens its own page, with no sign-in.
@@ -82,6 +87,7 @@ function App() {
   const [homeError, setHomeError] = useState(null);
   const [signedOutMessage, setSignedOutMessage] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
+  const [mailAvailable, setMailAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [selectedLessonId, setSelectedLessonId] = useState('');
   const [audioFilter, setAudioFilter] = useState('ALL');
@@ -93,8 +99,7 @@ function App() {
   const [audioResults, setAudioResults] = useState({});
   const [tab, setTab] = useState('today');
   const [product, setProduct] = useState(readProduct);
-  // The owner's AI workspace opens from the account menu; the entry exists only for the owner account.
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  // The owner's AI workspace is a screen of its own ('workspace'); the nav shows it only to the owner.
   const [isOwner, setIsOwner] = useState(false);
   // The course owner (the configured teacher account) reads and publishes course levels on one screen.
   const [courseOwner, setCourseOwner] = useState(false);
@@ -108,7 +113,7 @@ function App() {
 
   function login(account) {
     session.save(account);
-    setUser(account); setSignedOutMessage('');
+    setUser(account); setSignedOutMessage(''); setProduct('home');
   }
 
   // Any call that finds the session expired signs out here, with a sentence that says why.
@@ -120,11 +125,13 @@ function App() {
 
   /** Switching product starts clean: a banner from Echo does not follow you into Harbor. */
   function chooseProduct(next) {
-    setError(''); setNotice(''); setWorkspaceOpen(false); setCourseOpen(false); setProduct(next);
+    setError(''); setNotice(''); setCourseOpen(false); setProduct(next);
+    if (next === 'echo') setTab(current => (current === 'profile' ? 'today' : current));
+    window.scrollTo({ top: 0 });
   }
 
   useEffect(() => {
-    if (!user) { setIsOwner(false); setWorkspaceOpen(false); setCourseOwner(false); setCourseOpen(false); return; }
+    if (!user) { setIsOwner(false); setCourseOwner(false); setCourseOpen(false); return; }
     restClient('/api/v1/workspace')('/access').then(access => setIsOwner(Boolean(access?.owner))).catch(() => setIsOwner(false));
     gql('query { echoCourseOwner }').then(data => setCourseOwner(Boolean(data?.echoCourseOwner))).catch(() => setCourseOwner(false));
   }, [user]);
@@ -145,6 +152,16 @@ function App() {
       });
     }).catch(verifyError => setVerifyMessage(verifyError.kind === 'client' ? verifyError.message || 'This confirmation link did not work.' : verifyError.message));
   }, []);
+
+  // Only promise an emailed link when the server can actually send mail; any failure keeps the notice hidden.
+  useEffect(() => {
+    if (user?.emailVerified !== 'false') { setMailAvailable(false); return; }
+    let current = true;
+    request('/api/v1/auth/email-confirmation', { auth: false })
+      .then(data => { if (current) setMailAvailable(data?.available === true); })
+      .catch(() => { if (current) setMailAvailable(false); });
+    return () => { current = false; };
+  }, [user?.emailVerified]);
 
   async function resendVerification() {
     setVerifyMessage('');
@@ -330,31 +347,42 @@ function App() {
   const echoLanguage = languageOfExam(examId) || ECHO_LANGUAGES.find(option => option.code === courseCode) || ECHO_LANGUAGES[0];
 
   // The one Deepwater profile (shared by Echo, Harbor and Amber) opens from the account menu or from Amber.
-  const openCourse = () => { setWorkspaceOpen(false); setProduct('echo'); setExamId(null); setTab('today'); setCourseOpen(true); };
-  const openProfile = () => { setCourseOpen(false); chooseProduct('echo'); setExamId(null); setReviewing(false); setWarmUp(false); setTab('profile'); };
+  const openCourse = () => { setProduct('echo'); setExamId(null); setTab('today'); setCourseOpen(true); };
+  const openProfile = () => { chooseProduct('echo'); setExamId(null); setReviewing(false); setWarmUp(false); setTab('profile'); };
+  // The workspace is the owner's; anyone else who lands on it (an old saved choice) sees Home.
+  const screen = product === 'workspace' && !isOwner ? 'home' : product;
+  const echoDue = cards.filter(card => card.due).length;
 
   return <main className="app-shell">
-    <AppHeader product={product} onProduct={chooseProduct} productLabel={workspaceOpen ? 'AI workspace' : productName(product)} user={user}
+    <AppHeader product={screen} onProduct={chooseProduct} owner={isOwner} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
       accountExtras={<>
-        {isOwner && <button type="button" className="ask-header ask-header-workspace" aria-pressed={workspaceOpen} onClick={() => setWorkspaceOpen(true)}><span aria-hidden="true">◆</span> AI workspace</button>}
-        <button type="button" className="ask-header" aria-label="Ask AI" onClick={openAskDeepwater}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
-      onWorkspace={isOwner ? () => { setCourseOpen(false); setWorkspaceOpen(true); } : null} workspaceOpen={workspaceOpen}
+        <button type="button" className="ask-header" aria-label="Ask AI" aria-pressed={screen === 'ask'} onClick={() => chooseProduct('ask')}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
       onCourse={courseOwner ? openCourse : null} courseOpen={courseOpen} />
 
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {notice && <Notice tone="good" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {verifyMessage && <Notice tone="good" onDismiss={() => setVerifyMessage('')}>{verifyMessage}</Notice>}
-    {user.emailVerified === 'false' && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
-    {workspaceOpen && <ErrorBoundary name="AI workspace" resetKey="workspace"><Workspace onClose={() => setWorkspaceOpen(false)} /></ErrorBoundary>}
-    {!workspaceOpen && courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
-    {!workspaceOpen && !courseOpen && <ErrorBoundary name={productName(product)} resetKey={product}>
-    {product === 'echo' && <>
-    {!home && (homeError ? <ErrorState title="Echo didn’t load" error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
-    {home && tab !== 'profile' && <EchoLanguageBar value={echoLanguage.code} onChange={pickEchoLanguage} />}
-    {home && tab !== 'profile' && echoLanguage.course && echoLanguage.exam && <EchoModeSwitch language={echoLanguage} examOpen={Boolean(examId)}
-      onChange={pickEchoMode} />}
+    {showConfirmNotice(user, mailAvailable) && <Notice>Please confirm your email: we sent a link to {user.email}. <button className="link" onClick={resendVerification}>Send a new link</button></Notice>}
+    {courseOpen && <ErrorBoundary name="Your course" resetKey="course"><CourseManager onClose={() => setCourseOpen(false)} onChanged={loadHome} /></ErrorBoundary>}
+    {!courseOpen && screen !== 'home' && (screen === 'echo' && tab === 'profile'
+      ? <PageHeader icon="profile" title="Your profile" line={`One profile for ${PRODUCTS.map(product => product.name).join(', ')}.`} />
+      : <PageHeader icon={screenOf(screen).icon} title={screenOf(screen).name}
+        line={screen === 'echo' && home?.onboarded && !examId ? home.nextAction : screenOf(screen).tag} />)}
+    {!courseOpen && <ErrorBoundary name={productName(screen) || 'Home'} resetKey={screen}>
+    {screen === 'home' && <Home user={user} owner={isOwner} onOpen={chooseProduct}
+      status={{ echo: echoDue ? `${echoDue} to review` : '', workspace: 'Owner' }} />}
+    {screen === 'news' && <AiNewsFeed />}
+    {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
+    {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
+    {screen === 'savour' && <Savour user={user} />}
+    {screen === 'echo' && <>
+    {!home && (homeError ? <ErrorState title={`${productName('echo')} didn’t load`} error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
+    {home && tab !== 'profile' && <div className="echo-toolbar">
+      <EchoLanguageBar value={echoLanguage.code} onChange={pickEchoLanguage} />
+      {echoLanguage.course && echoLanguage.exam && <EchoModeSwitch language={echoLanguage} examOpen={Boolean(examId)} onChange={pickEchoMode} />}
+    </div>}
     {examId && tab !== 'profile' && <ExamPractice key={examId} examId={examId} />}
 
     {home && !examId && !home.onboarded && tab !== 'profile' && <section className="onboarding panel">
@@ -362,10 +390,10 @@ function App() {
       <h1>Start with what you want to say.</h1>
       <p className="intro">Pick a language above and tell Echo what you want to be able to express. Your self-described experience sets a gentle starting point.</p>
       <form onSubmit={start}>
-        <label>What would you like to express in {languageName(languageCode)}?<textarea required maxLength="300" value={goal} onChange={event => setGoal(event.target.value)} /></label>
+        <label>What would you like to express in {languageName(languageCode)}?<textarea required maxLength={LIMITS.echoGoal} value={goal} onChange={event => setGoal(event.target.value)} /></label>
         <label>How familiar does {languageName(languageCode)} feel today?
           <select value={selfReportedLevel} onChange={event => setSelfReportedLevel(event.target.value)}>
-            <option value="new">I’m new to {languageName(languageCode)}</option><option value="some">I know a few things</option><option value="comfortable">I can manage simple conversations</option>
+            {OPTIONS.echoFamiliarity.map(option => <option key={option.value} value={option.value}>{fillLabel(option.label, { language: languageName(languageCode) })}</option>)}
           </select>
         </label>
         <button disabled={busy}>{busy ? 'Preparing your route…' : 'Build my starting route'}</button>
@@ -380,25 +408,13 @@ function App() {
     </>}
 
     {home?.onboarded && !examId && tab !== 'profile' && <>
-      <section className="welcome">
-        <div className="welcome-row"><div><p className="eyebrow">ECHO · {languageName(home.profile.languageCode).toUpperCase()} · LEARN THROUGH EXPRESSION</p>
-        <h1>Make the pattern yours.</h1>
-        <p className="intro">{home.nextAction}</p></div>{lesson && <figure className="depth-mark">
-          <DeepwaterMark3D size={170} depth={lesson.mastery} label={`Depth gauge: ${percent}% mastered in ${lesson.title}`} />
-          <figcaption>{percent}% deep in this lesson</figcaption>
-        </figure>}</div>
-        <div className="route-note"><b>{startingRoute} route</b><span>{ROUTE_COPY}</span></div>
-      </section>
 
-      <Tabs label="Echo sections" value={tab} onChange={setTab} items={[
-        { id: 'today', label: 'Today' }, { id: 'practice', label: 'Practice' }, { id: 'writing', label: 'Writing' },
-        { id: 'cards', label: 'My cards', badge: cards.filter(card => card.due).length || '' }, { id: 'progress', label: 'Progress' },
-      ]} />
+      <Tabs label="Echo sections" value={tab} onChange={setTab} items={tabsWith('echo', { cards: cards.filter(card => card.due).length })} />
 
       {!reviewing && <div className="review-launch">
-        <div><b>{dueCount ? `${dueCount} ${dueCount === 1 ? 'thing is' : 'things are'} ready to review` : 'Your memory is up to date'}</b>
-          <span>{dueCount ? 'A short mixed session of cards and exercises. About five minutes.' : 'Practise anyway, or add a card from something you heard today.'}</span></div>
-        <button type="button" onClick={() => setReviewing(true)}>Start daily review</button>
+        <Icon name="review" size={22} />
+        <div><b>{dueCount ? `${dueCount} to review` : 'All caught up'}</b><span>{dueCount ? 'About 5 min' : 'Practise anyway'}</span></div>
+        <button type="button" onClick={() => setReviewing(true)}>Review</button>
       </div>}
 
       {reviewing && <DailyReview lessons={home.lessons} cards={cards} languageCode={home.profile.languageCode} results={results}
@@ -429,7 +445,7 @@ function App() {
         <section className="lesson panel" id="lesson-panel">
           {hasAudio && <div className="audio-library-filters">
             <div><span className="eyebrow">LEARN WITH REAL VOICES</span><h3>Music &amp; podcasts</h3></div>
-            <label>Medium<select value={audioFilter} onChange={event => setAudioFilter(event.target.value)}><option value="ALL">All lessons</option><option value="MUSIC">Music</option><option value="PODCAST">Podcasts</option></select></label>
+            <label>Medium<select value={audioFilter} onChange={event => setAudioFilter(event.target.value)}>{OPTIONS.echoAudioMedium.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
             <label>Suggested level<select value={bandFilter} onChange={event => setBandFilter(event.target.value)}><option value="ALL">All levels</option>{Object.entries(BAND_LABELS).map(([key, value]) => <option value={key} key={key}>{value}</option>)}</select></label>
           </div>}
           {hasAudio && home.lessons.length > 1 && filteredLessons.length > 0 && <label className="lesson-picker">Choose a lesson<select value={lesson?.id || ''} onChange={event => setSelectedLessonId(event.target.value)}>{filteredLessons.map(item => <option key={item.id} value={item.id}>{item.audio ? `${item.audio.mediaType} · ${BAND_LABELS[item.audio.editorialBand]} · ` : ''}{item.title}</option>)}</select></label>}
@@ -455,7 +471,7 @@ function App() {
               <ol className="audio-steps" aria-label="Audio learning steps">{['GIST','PHRASE','STRUCTURE','TRANSFER'].map((step,index) => <li key={step} className={(audioStages[lesson.id] || 'GIST') === step ? 'current' : ['GIST','PHRASE','STRUCTURE','TRANSFER'].indexOf(audioStages[lesson.id] || 'GIST') > index ? 'complete' : ''}>{index + 1}. {step === 'GIST' ? 'First listen' : step === 'PHRASE' ? 'Notice a phrase' : step === 'STRUCTURE' ? 'Notice the pattern' : 'Use it yourself'}</li>)}</ol>
               {audioStages[lesson.id] === 'DONE' ? <div className="audio-done" role="status"><b>Listening loop complete.</b><p>Your notes were used to guide this session. Echo saved the step, transcript support, and confidence—not your free-text response.</p><button type="button" onClick={() => { setAudioStages(current => ({ ...current, [lesson.id]: 'GIST' })); setTranscriptShown(current => ({ ...current, [lesson.id]: false })); }}>Listen and practise again</button></div> : <form className="audio-response" onSubmit={event => submitAudioStep(event, lesson, audioStages[lesson.id] || 'GIST')}>
                 <label>{(audioStages[lesson.id] || 'GIST') === 'GIST' ? lesson.audio.gistPrompt : (audioStages[lesson.id] || 'GIST') === 'PHRASE' ? 'Write a phrase you noticed, or paraphrase it in your own words.' : (audioStages[lesson.id] || 'GIST') === 'STRUCTURE' ? lesson.audio.focusPrompt : 'Create a new, original expression using the pattern. Do not copy source lines.'}<textarea required maxLength="2000" value={audioAnswers[lesson.id] || ''} onChange={event => setAudioAnswers(current => ({ ...current, [lesson.id]: event.target.value }))} /></label>
-                <label>How confident did you feel?<select value={audioConfidence[lesson.id] || 3} onChange={event => setAudioConfidence(current => ({ ...current, [lesson.id]: event.target.value }))}>{[1,2,3,4,5].map(value => <option value={value} key={value}>{value} · {value === 1 ? 'not sure' : value === 5 ? 'very sure' : 'somewhat sure'}</option>)}</select></label>
+                <label>How confident did you feel?<select value={audioConfidence[lesson.id] || 3} onChange={event => setAudioConfidence(current => ({ ...current, [lesson.id]: event.target.value }))}>{OPTIONS.echoAudioConfidence.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}</select></label>
                 <button disabled={busy}>{busy ? 'Saving…' : 'Save this listening step'}</button>
               </form>}
               {audioResults[lesson.id] && <p className="audio-saved" role="status">{audioResults[lesson.id].feedback}</p>}
@@ -480,12 +496,11 @@ function App() {
       </div>}
     </>}
     </>}
-    {product === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
-    {product === 'amber' && <Amber onOpenProfile={openProfile} />}
+    {screen === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
+    {screen === 'amber' && <Amber onOpenProfile={openProfile} />}
     </ErrorBoundary>}
-    {!workspaceOpen && !courseOpen && product === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
-    <AskDeepwater />
-    <footer>{productName(product)} by {BRAND.name} · {BRAND.tagline}</footer>
+    {!courseOpen && screen === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
+    <footer>{BRAND.name} · {BRAND.tagline}</footer>
   </main>;
 }
 

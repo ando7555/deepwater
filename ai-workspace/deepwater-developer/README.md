@@ -307,6 +307,40 @@ board's "Connect Claude Code" tab.
 Why it works this way: the agents do the typing, you keep the decisions. Every approval is bound to the exact
 task text, so if a task changes after you approved it, it comes back to you.
 
+## 4b. Engineering and role skills: how Deepwater keeps being built well
+
+These skills are the team's shared habits. Type the command, or just ask in your own words ("grill
+me on this plan", "write this test-first", "think like a product manager about Amber") and Claude
+loads the right one. The role agents above load them too.
+
+| You want to | Type | What happens |
+| --- | --- | --- |
+| Have your plan or design challenged before building | `/deepwater-developer:grill-me docs/specs/42-x.md` | One hard question at a time; ends with a grill record: holds, weak, unknown, decided |
+| Find what is already known, and write it down in the right place | `/deepwater-developer:discovery-and-docs Amber photos` | Facts vs proposals vs open decisions, with sources; one document per subject |
+| Write or review Spring Boot tests (slices, Testcontainers, security, AI fakes) | `/deepwater-developer:spring-boot-testing` | The smallest test that proves the behaviour, and a review checklist |
+| Build test-first | `/deepwater-developer:tdd <rule>` | Test list, then red → green → refactor in small steps |
+| Agree behaviour in Given/When/Then | `/deepwater-developer:bdd <story>` | Example mapping, scenarios with ids, one test per scenario |
+| Make code readable and cheap to change | `/deepwater-developer:clean-code` | Review of the branch: file:line, why it matters, smallest fix |
+| Judge YAGNI, KISS, DRY, SOLID | `/deepwater-developer:design-principles` | The trade-off named, not a slogan |
+| Pick a design pattern (or none) | `/deepwater-developer:design-patterns <problem>` | Ports and adapters, strategy, decorator, outbox and others, mapped to Spring and React |
+| Dockerfiles, images, compose | `/deepwater-developer:docker` | Secure, small, fast images; container debugging table |
+| Ask whether Kubernetes is needed | `/deepwater-developer:kubernetes` | Honest "not yet" test and readiness checklist; advisory only, no cluster changes |
+
+**Role skills** make Claude work as one person on the team, and judge every change against the
+product it touches, using the app guide (`docs/delivery/app-guide.md` in Deepwater: Echo, Harbor,
+Amber, Savour and the platform, each with its user, job, non-negotiables, measures and open decisions):
+
+| Role | Type | Delivers |
+| --- | --- | --- |
+| Product manager | `/deepwater-developer:role-product-manager` | Product brief, ordered backlog, release plan, kill criteria |
+| Business analyst | `/deepwater-developer:role-business-analyst` | Numbered rules, Given/When/Then criteria, data and open questions |
+| AI architect | `/deepwater-developer:role-ai-architect` | "Does it need a model?", port design, trust boundaries, evaluation and cost |
+| Software architect | `/deepwater-developer:role-software-architect` | Module placement, contracts, non-functional checks, ADR |
+| UX / UI designer | `/deepwater-developer:role-ux-designer` | Flows, phone-first screens, family-consistent design, heuristic review |
+| QA engineer | `/deepwater-developer:role-qa-engineer` | Risk map, test plan, exploratory charters, ship / do not ship report |
+
+No role approves, merges or deploys. The product owner decides.
+
 ## 5. What a session looks like
 
 So you know the rhythm before you start:
@@ -403,6 +437,9 @@ deepwater-developer/
     ├── help/                     /deepwater-developer:help, plain-language answers and next steps
     ├── ai-provider-integration/  provider-independent AI: design, provider table, Java reference
     ├── init/  feature/  spec/  dod/   the four delivery commands
+    ├── grill-me/ discovery-and-docs/ spring-boot-testing/ tdd/ bdd/ clean-code/
+    │   design-principles/ design-patterns/ docker/ kubernetes/   engineering skills
+    ├── role-*/                   six role skills (PM, BA, AI architect, architect, UX, QA)
     └── spec-driven-delivery/     the method itself + references:
         └── references/           architecture-overview.md, feature-plan-template.md,
                                   repository-mapping-template.md (with the discovery rules),

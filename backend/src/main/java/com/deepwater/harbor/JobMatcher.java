@@ -16,25 +16,37 @@ import java.util.stream.Collectors;
  * Visa questions never change the score; they are filters and labels, so a good match is not hidden.
  */
 public final class JobMatcher {
-    private static final Set<String> TITLE_STOP_WORDS = Set.of("and", "or", "the", "a", "an", "of", "for", "in", "at", "to",
-            "with", "m", "w", "d", "f", "x", "senior", "junior", "mid", "level", "remote", "hybrid", "full", "time", "part");
+    private static final Set<String> TITLE_STOP_WORDS = Set.of(
+            "and", "or", "the", "a", "an", "of", "for", "in", "at", "to", "with", "m", "w", "d", "f", "x", "senior",
+            "junior", "mid", "level", "remote", "hybrid", "full", "time", "part");
 
     private JobMatcher() {}
 
     public static Match match(TalentProfile profile, Job job) {
-        String text = job.title() + "\n" + String.join(" ", job.tags()) + "\n" + job.description();
-        List<String> matched = profile.skills().stream().filter(skill -> SkillCatalog.mentions(text, skill)).toList();
-        Set<String> mine = profile.skills().stream().map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
-        List<String> missing = SkillCatalog.find(job.title() + "\n" + String.join(" ", job.tags())).stream()
-                .filter(skill -> !mine.contains(skill.toLowerCase(Locale.ROOT))).limit(4).toList();
+        return match(Skills.of(profile), job, JobFacts.of(job));
+    }
+
+    /**
+     * The same rule, with the posting's text already read ({@link JobFacts}) and the person's skills already looked up
+     * in the catalog ({@link Skills}), so ranking many postings runs no regular expression for catalog skills.
+     */
+    static Match match(Skills skills, Job job, JobFacts facts) {
+        TalentProfile profile = skills.profile();
+        List<String> matched = matchedSkills(skills, job, facts);
+        List<String> missing = facts.titleSkills().stream()
+                .filter(skill -> !skills.lowerCase().contains(skill.toLowerCase(Locale.ROOT)))
+                .limit(4)
+                .toList();
 
         int skillTarget = Math.clamp(profile.skills().size(), 1, 5);
-        int skillPoints = profile.skills().isEmpty() ? 0 : Math.round(60f * Math.min(matched.size(), skillTarget) / skillTarget);
+        int skillPoints =
+                profile.skills().isEmpty() ? 0 : Math.round(60f * Math.min(matched.size(), skillTarget) / skillTarget);
 
         List<String> sharedTitleWords = sharedWords(profile.headline(), job.title());
         int titlePoints = sharedTitleWords.isEmpty() ? 0 : Math.min(25, 13 + 6 * (sharedTitleWords.size() - 1));
 
-        boolean inTarget = job.countryCode() != null && profile.targetCountries().contains(job.countryCode());
+        boolean inTarget =
+                job.countryCode() != null && profile.targetCountries().contains(job.countryCode());
         boolean remoteOk = job.remote() && !"ONSITE".equals(profile.remotePreference());
         int placePoints = inTarget || remoteOk || profile.targetCountries().isEmpty() ? 15 : 0;
 
@@ -42,16 +54,17 @@ public final class JobMatcher {
 
         List<String> reasons = new ArrayList<>();
         if (!matched.isEmpty())
-            reasons.add("Mentions " + matched.size() + " of your skills: " + String.join(", ", matched.subList(0, Math.min(6, matched.size()))) + ".");
-        else if (!profile.skills().isEmpty())
-            reasons.add("Mentions none of the skills in your profile.");
+            reasons.add("Mentions " + matched.size() + " of your skills: "
+                    + String.join(", ", matched.subList(0, Math.min(6, matched.size()))) + ".");
+        else if (!profile.skills().isEmpty()) reasons.add("Mentions none of the skills in your profile.");
         if (!sharedTitleWords.isEmpty())
             reasons.add("Title shares \"" + String.join(" ", sharedTitleWords) + "\" with your headline.");
         if (inTarget) reasons.add("In " + Countries.name(job.countryCode()) + ", one of your target countries.");
         else if (remoteOk) reasons.add("Remote, which you said you accept.");
         if (!missing.isEmpty()) reasons.add("Asks for skills not in your profile: " + String.join(", ", missing) + ".");
 
-        return new Match(Math.min(100, skillPoints + titlePoints + placePoints), matched, missing, reasons, permit.name());
+        return new Match(
+                Math.min(100, skillPoints + titlePoints + placePoints), matched, missing, reasons, permit.name());
     }
 
     static List<String> sharedWords(String headline, String title) {
@@ -66,5 +79,38 @@ public final class JobMatcher {
                 .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
     }
 
-    public record Match(int score, List<String> matchedSkills, List<String> missingSkills, List<String> reasons, String workPermit) {}
+    /** The person's skills that the posting mentions, in the person's order. */
+    private static List<String> matchedSkills(Skills skills, Job job, JobFacts facts) {
+        List<String> own = skills.profile().skills();
+        List<String> matched = new ArrayList<>();
+        for (int i = 0; i < own.size(); i++) {
+            String canonical = skills.canonical().get(i);
+            boolean mentioned = canonical != null
+                    ? facts.textSkills().contains(canonical)
+                    : SkillCatalog.mentions(
+                            job.title() + "\n" + String.join(" ", job.tags()) + "\n" + job.description(), own.get(i));
+            if (mentioned) matched.add(own.get(i));
+        }
+        return matched;
+    }
+
+    /** The person's skills, looked up once per search: the catalog name of each (null when the catalog lacks it). */
+    record Skills(TalentProfile profile, List<String> canonical, Set<String> lowerCase) {
+        static Skills of(TalentProfile profile) {
+            List<String> canonical = new ArrayList<>();
+            for (String skill : profile.skills())
+                canonical.add(SkillCatalog.known(skill) ? SkillCatalog.canonical(skill) : null);
+            Set<String> lower = profile.skills().stream()
+                    .map(s -> s.toLowerCase(Locale.ROOT))
+                    .collect(Collectors.toSet());
+            return new Skills(profile, canonical, lower);
+        }
+    }
+
+    public record Match(
+            int score,
+            List<String> matchedSkills,
+            List<String> missingSkills,
+            List<String> reasons,
+            String workPermit) {}
 }

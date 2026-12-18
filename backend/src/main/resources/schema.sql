@@ -410,6 +410,23 @@ create table if not exists workspace_talk (
 );
 create index if not exists workspace_talk_role on workspace_talk(account_id, role_id, created_at);
 
+-- AI news knowledge base: the latest AI news for software engineering from free public RSS/Atom feeds, sorted by
+-- topic and by the Deepwater products it touches. Members read it on Home; the AI workspace recombines it into task
+-- proposals. url is the item's identity; used_at marks items already recombined.
+create table if not exists ai_news (
+  id varchar(36) primary key,
+  source varchar(80) not null,
+  title varchar(300) not null,
+  url varchar(1000) not null unique,
+  summary varchar(1000),
+  topic varchar(20) not null,
+  products varchar(120) not null,
+  published_at timestamp with time zone not null,
+  fetched_at timestamp with time zone not null,
+  used_at timestamp with time zone
+);
+create index if not exists ai_news_published on ai_news(published_at);
+
 -- Handwritten writing practice: the learner hands in photos of a page written by hand; the AI checks it like a
 -- teacher (word count, marked mistakes, missing task points, comment), then the teacher verifies before the learner
 -- sees the result. status: WAITING_FOR_TEACHER (AI checked or AI unavailable) or VERIFIED.
@@ -460,3 +477,33 @@ create table if not exists amber_safety_links (
   created_at timestamp with time zone not null default current_timestamp,
   unique(meeting_id, account_id)
 );
+-- Savour (AI fashion): the person's own wardrobe, taste and looks they loved or rejected. Deleted with the account.
+create table if not exists savour_preferences (
+  account_id varchar(36) primary key references accounts(id),
+  styles varchar(200),
+  avoid_colours varchar(400),
+  note varchar(300),
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create table if not exists savour_items (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  name varchar(60) not null,
+  category varchar(16) not null,
+  colour varchar(30),
+  style varchar(16),
+  warmth varchar(8),
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists savour_items_account on savour_items(account_id);
+create table if not exists savour_looks (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  look_key varchar(400) not null,
+  occasion varchar(16),
+  verdict varchar(8) not null,
+  item_ids varchar(400),
+  look varchar(8000) not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists savour_looks_account on savour_looks(account_id, created_at);

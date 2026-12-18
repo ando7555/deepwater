@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { restClient } from '../app/http.js';
 import { Button, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel, Pill, ProblemList, SectionHeading, Tabs, useForm } from '../ui/index.jsx';
 import VoiceRoom from './VoiceRoom.jsx';
+import NewsRoom from './NewsRoom.jsx';
 import { COLUMNS, PRODUCTS, actorLabel, criteriaList, groupByColumn, mcpCommand, ownerActions, productLabel, taskProblems } from './workspaceTools.js';
+import { tabsWith } from '../app/content.js';
 
 // The owner's AI workspace: one board for the tasks the AI roles propose and work on, the roles themselves, and
 // how Claude Code (with the deepwater-developer plugin) connects to it. Only the owner sees this screen.
@@ -48,21 +50,10 @@ export default function Workspace({ onClose }) {
   const waiting = tasks.filter(t => t.status === 'PROPOSED' || t.status === 'IN_REVIEW').length;
 
   return <div className="workspace-app">
-    <section className="welcome workspace-welcome">
-      <p className="eyebrow">AI WORKSPACE · ONLY YOU SEE THIS</p>
-      <h1>Your AI team, <span className="workspace-accent">your decisions</span>.</h1>
-      <p className="intro">Talk with five AI roles by voice, and let them propose and build work through Claude Code. Nothing starts until you approve it, and nothing is done until you accept the evidence.</p>
-      {onClose && <Button variant="quiet" onClick={onClose}>Back to the app</Button>}
-    </section>
-    <Tabs label="Workspace sections" value={view} onChange={setView} items={[
-      { id: 'board', label: 'Board', badge: waiting || undefined },
-      { id: 'voice', label: 'Talk' },
-      { id: 'new', label: 'New task' },
-      { id: 'team', label: 'AI team' },
-      { id: 'connect', label: 'Connect Claude Code' },
-    ]} />
+    <Tabs label="Workspace sections" value={view} onChange={setView} items={tabsWith('workspace', { board: waiting })} />
     {notice && <Notice tone="error" onDismiss={() => setNotice('')}>{notice}</Notice>}
     {view === 'board' && <Board tasks={tasks} roles={roles} onOpen={openTask} onMove={move} />}
+    {view === 'news' && <NewsRoom roles={roles} onTasksChanged={load} onOpenBoard={() => setView('board')} />}
     {view === 'voice' && <VoiceRoom roles={roles} onTasksChanged={load} />}
     {view === 'new' && <NewTask roles={roles} onCreated={task => { load(); setView('board'); setOpen(task); }} />}
     {view === 'team' && <Team roles={roles} />}

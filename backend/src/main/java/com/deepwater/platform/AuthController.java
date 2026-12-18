@@ -68,6 +68,12 @@ public class AuthController {
         return new EmailVerified(true);
     }
 
+    /** Whether confirmation emails can be sent at all, so the app never claims a link went out when it did not. */
+    @GetMapping("/email-confirmation")
+    EmailConfirmation emailConfirmation() {
+        return new EmailConfirmation(verification.deliveryAvailable());
+    }
+
     @PostMapping("/verify-email/resend")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void resendVerification(@RequestHeader(value = "Authorization", required = false) String authorization) {
@@ -165,4 +171,6 @@ public class AuthController {
     record VerifyRequest(String token) {}
 
     record EmailVerified(boolean emailVerified) {}
+
+    record EmailConfirmation(boolean available) {}
 }

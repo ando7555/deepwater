@@ -51,22 +51,25 @@ async function setup() {
 // Each screen: who, which product, and the clicks that open it.
 const SCREENS = [
   { id: '01-signin', loggedOut: true },
+  { id: '00-home', product: 'home' },
+  { id: '00-home-owner', product: 'home', owner: true },
   { id: '02-echo-today', product: 'echo' },
-  { id: '03-echo-practice', product: 'echo', tab: /^Practice/ },
-  { id: '04-echo-writing', product: 'echo', tab: /^Writing/ },
-  { id: '05-echo-cards', product: 'echo', tab: /^My cards/ },
-  { id: '06-echo-progress', product: 'echo', tab: /^Progress$/ },
+  { id: '03-echo-practice', product: 'echo', tab: /Practice/ },
+  { id: '04-echo-writing', product: 'echo', tab: /Writing/ },
+  { id: '05-echo-cards', product: 'echo', tab: /Cards/ },
+  { id: '06-echo-progress', product: 'echo', tab: /Progress/ },
   { id: '07-exam-polish', product: 'echo', language: 'polish-b1' },
   { id: '08-exam-danish', product: 'echo', language: 'danish-pd3' },
   { id: '09-harbor', product: 'harbor' },
   { id: '10-amber-discover', product: 'amber' },
-  { id: '11-amber-conversations', product: 'amber', tab: /^Conversations/ },
-  { id: '12-amber-my-profile', product: 'amber', tab: /^My profile/ },
+  { id: '11-amber-conversations', product: 'amber', tab: /Conversations/ },
+  { id: '12-amber-my-profile', product: 'amber', tab: /My profile/ },
   { id: '13-profile', product: 'echo', profile: true },
   { id: '14-account-menu', product: 'echo', menu: true },
-  { id: '15-ask-ai', product: 'echo', ask: true },
+  { id: '15-ask-ai', product: 'ask' },
+  { id: '18-knowledge', product: 'news' },
   
-  { id: '17-ai-workspace', product: 'echo', owner: true, menuItem: /AI workspace/ },
+  { id: '17-ai-workspace', product: 'workspace', owner: true },
 ];
 
 async function openMenu(page) {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, EmptyState, ErrorBoundary, ErrorState, Field, Loading, Menu, MenuSection, Notice, Segmented, Tabs } from './index.jsx';
+import { Button, EmptyState, ErrorBoundary, ErrorState, Field, Loading, Menu, MenuSection, Notice, PageHeader, Segmented, Tabs } from './index.jsx';
 import { ApiError } from '../app/http.js';
 
 const html = element => renderToStaticMarkup(element);
@@ -31,8 +31,20 @@ test('Field wraps the control in its label, so clicking the label focuses the in
 test('Tabs marks the current tab for screen readers and shows a badge', () => {
   const out = html(h(Tabs, { label: 'Sections', value: 'b', onChange() {}, items: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B', badge: 3 }] }));
   assert.match(out, /aria-label="Sections"/);
-  assert.match(out, /class="active" aria-current="page">B · 3</);
-  assert.doesNotMatch(out, />A · /);
+  assert.match(out, /class="active" aria-current="page">B<span class="tab-badge" aria-label=", 3">3<\/span>/);
+  assert.doesNotMatch(out, /A<span class="tab-badge"/);
+});
+
+test('Tabs show the icon for a known tab id, and none for an unknown one', () => {
+  const out = html(h(Tabs, { label: 'Echo', value: 'today', onChange() {}, items: [{ id: 'today', label: 'Today' }, { id: 'zz', label: 'Other' }] }));
+  assert.match(out, /<svg class="icon "[^>]*aria-hidden="true"[^>]*><path[^>]*><\/path><\/svg>Today/);
+  assert.match(out, /aria-current="page">[\s\S]*?<\/button><button type="button" class="">Other/);
+});
+
+test('PageHeader shows the icon, the title as h1 and the line', () => {
+  const out = html(h(PageHeader, { icon: 'home', title: 'Hi Sofia', line: 'Everything in one place' }));
+  assert.match(out, /<h1>Hi Sofia<\/h1><p>Everything in one place<\/p>/);
+  assert.match(out, /page-header-icon"><svg/);
 });
 
 test('Segmented exposes the chosen option with aria-pressed', () => {
