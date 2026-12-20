@@ -41,10 +41,15 @@ public class AutoApplyController {
         return assistant.saveRules(me.id(), body);
     }
 
-    /** Finds roles that fit the saved rules and drafts an application for each new one. */
+    /** Starts finding every role that fits the saved rules and drafting for each; drafts appear as they are written. */
     @PostMapping("/run")
-    List<AutoApplyService.Draft> run(@AuthenticationPrincipal SignedInAccount me) {
-        return assistant.run(me.id());
+    HiringAssistantService.RunStatus run(@AuthenticationPrincipal SignedInAccount me) {
+        return assistant.start(me.id());
+    }
+
+    @GetMapping("/run")
+    HiringAssistantService.RunStatus runStatus(@AuthenticationPrincipal SignedInAccount me) {
+        return assistant.status(me.id());
     }
 
     /** Approves several drafts at once, each bound to the letter the person was shown. */

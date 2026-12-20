@@ -536,12 +536,29 @@ function AutoApplyView({ goToProfile }) {
   const forget = id => setLetters(current => { const next = { ...current }; delete next[id]; return next; });
 
   const setRule = (key, value) => setRules(current => ({ ...current, [key]: value }));
+  const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (!running) return undefined;
+    // The assistant works in the background: show new drafts as they come, until the run ends.
+    const timer = setInterval(async () => {
+      try {
+        const run = await harbor('/auto-apply/run');
+        await load();
+        if (!run.running) {
+          setRunning(false);
+          if (run.problem) setError(run.problem);
+          else setMessage(run.drafted ? `${run.drafted} new application${run.drafted === 1 ? '' : 's'}${rules?.autoApprove ? ' approved for your agent' : ' to read'}.` : 'No new roles fit your rules.');
+        }
+      } catch (e) { setRunning(false); setError(e.message); }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [running]);
   function findRoles() {
     act('run', async () => {
       const countries = countryText.split(/[\s,]+/).filter(Boolean);
       setRules(await harbor('/auto-apply/rules', { method: 'PUT', body: { ...rules, countries } }));
-      const made = await harbor('/auto-apply/run', { method: 'POST' });
-      setMessage(made.length ? `${made.length} new draft${made.length === 1 ? '' : 's'} to read.` : 'No new roles fit your rules.');
+      await harbor('/auto-apply/run', { method: 'POST' });
+      setRunning(true);
     });
   }
   function approveAll(drafts) {
@@ -570,10 +587,12 @@ function AutoApplyView({ goToProfile }) {
         <label>Match<select value={String(rules.minScore)} onChange={e => setRule('minScore', Number(e.target.value))}>{OPTIONS.harborMatch.filter(o => o.value).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
         <label>Countries<input value={countryText} maxLength={40} placeholder="DK, SE" onChange={e => setCountryText(e.target.value)} /></label>
         <label>Words<input value={rules.keywords} maxLength={LIMITS.harborAssistantWords} placeholder="java backend" onChange={e => setRule('keywords', e.target.value)} /></label>
-        <label>Per run<select value={String(rules.perRun)} onChange={e => setRule('perRun', Number(e.target.value))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+        <label>Per run<select value={String(rules.perRun)} onChange={e => setRule('perRun', Number(e.target.value))}>{[5, 10, 25, 50].map(n => <option key={n} value={n}>{n === 50 ? 'All (50)' : n}</option>)}</select></label>
+        <label className="harbor-check"><input type="checkbox" checked={!!rules.autoApprove} onChange={e => setRule('autoApprove', e.target.checked)} />Auto-approve roles that fit</label>
       </div>}
+      {rules?.autoApprove && <Notice>Letters for roles that fit these rules go to your agent without your tap. You can still skip them before it sends.</Notice>}
       <div className="harbor-actions">
-        <button type="button" onClick={findRoles} disabled={!!busy || !rules}>{busy === 'run' ? 'Finding…' : 'Find roles'}</button>
+        <button type="button" onClick={findRoles} disabled={!!busy || running || !rules}>{busy === 'run' || running ? 'Finding…' : 'Find roles'}</button>
         {ready.length > 1 && <button type="button" onClick={() => approveAll(ready)} disabled={!!busy}>{busy === 'all' ? 'Approving…' : `Approve all ${ready.length}`}</button>}
         <button type="button" className="link" onClick={goToProfile}>Profile</button>
       </div>

@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -18,7 +24,12 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class HiringAssistantService {
+    private static final Logger log = LoggerFactory.getLogger(HiringAssistantService.class);
     static final int DEFAULT_MIN_SCORE = 60;
+    /** One run per person at a time; runs go on virtual threads because they mostly wait on the model. */
+    private final ExecutorService runs = Executors.newVirtualThreadPerTaskExecutor();
+
+    private final Map<String, RunStatus> status = new ConcurrentHashMap<>();
     private final JdbcTemplate db;
     private final AutoApplyService autoApply;
 
@@ -29,15 +40,16 @@ public class HiringAssistantService {
 
     public Rules rules(String accountId) {
         List<Rules> rows = db.query(
-                "select min_score, countries, keywords, per_run from harbor_hiring_assistant where account_id=?",
+                "select min_score, countries, keywords, per_run, auto_approve from harbor_hiring_assistant where account_id=?",
                 (rs, n) -> new Rules(
                         rs.getInt("min_score"),
                         split(rs.getString("countries")),
                         rs.getString("keywords"),
-                        rs.getInt("per_run")),
+                        rs.getInt("per_run"),
+                        rs.getBoolean("auto_approve")),
                 accountId);
         return rows.isEmpty()
-                ? new Rules(DEFAULT_MIN_SCORE, List.of(), "", AutoApplyService.MAX_DRAFTS_PER_RUN)
+                ? new Rules(DEFAULT_MIN_SCORE, List.of(), "", AutoApplyService.MAX_DRAFTS_PER_RUN, false)
                 : rows.getFirst();
     }
 
@@ -48,36 +60,74 @@ public class HiringAssistantService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The match level is between 0 and 100.");
         int perRun = input.perRun() == null ? AutoApplyService.MAX_DRAFTS_PER_RUN : input.perRun();
         if (perRun < 1 || perRun > AutoApplyService.MAX_DRAFTS_PER_RUN)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft between 1 and 5 applications per run.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft between 1 and 50 applications per run.");
         List<String> countries = countryCodes(input.countries());
+        boolean autoApprove = Boolean.TRUE.equals(input.autoApprove());
         String keywords = input.keywords() == null ? "" : input.keywords().strip();
         if (keywords.length() > 200)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Keep the search words under 200 characters.");
         int updated = db.update(
-                "update harbor_hiring_assistant set min_score=?, countries=?, keywords=?, per_run=?, updated_at=current_timestamp "
+                "update harbor_hiring_assistant set min_score=?, countries=?, keywords=?, per_run=?, auto_approve=?, updated_at=current_timestamp "
                         + "where account_id=?",
                 minScore,
                 String.join(",", countries),
                 keywords,
                 perRun,
+                autoApprove,
                 accountId);
         if (updated == 0)
             db.update(
-                    "insert into harbor_hiring_assistant(account_id,min_score,countries,keywords,per_run) values(?,?,?,?,?)",
+                    "insert into harbor_hiring_assistant(account_id,min_score,countries,keywords,per_run,auto_approve) values(?,?,?,?,?,?)",
                     accountId,
                     minScore,
                     String.join(",", countries),
                     keywords,
-                    perRun);
+                    perRun,
+                    autoApprove);
         return rules(accountId);
     }
 
-    /** Finds roles that fit the saved rules and drafts an application for each new one. */
-    public List<AutoApplyService.Draft> run(String accountId) {
+    /**
+     * Starts finding every role that fits the saved rules (up to the per-run number) and drafting an application for
+     * each new one, in the background: drafts appear in the list as they are written. Refused while a run is going.
+     */
+    public RunStatus start(String accountId) {
         Rules rules = rules(accountId);
+        RunStatus running = new RunStatus(true, 0, null);
+        if (status.putIfAbsent(accountId, running) != null
+                && status.get(accountId).running())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The assistant is already finding roles.");
+        status.put(accountId, running);
+        runs.submit(() -> {
+            try {
+                int made = draft(accountId, rules).size();
+                status.put(accountId, new RunStatus(false, made, null));
+            } catch (ResponseStatusException refused) {
+                status.put(accountId, new RunStatus(false, 0, refused.getReason()));
+            } catch (RuntimeException failed) {
+                log.warn("Hiring assistant run failed", failed);
+                status.put(accountId, new RunStatus(false, 0, "The assistant stopped. Try again in a minute."));
+            }
+        });
+        return running;
+    }
+
+    /** Where the person's last run stands. */
+    public RunStatus status(String accountId) {
+        return status.getOrDefault(accountId, new RunStatus(false, 0, null));
+    }
+
+    private List<AutoApplyService.Draft> draft(String accountId, Rules rules) {
         String country = rules.countries().isEmpty() ? null : String.join(",", rules.countries());
         String keywords = rules.keywords() == null || rules.keywords().isBlank() ? null : rules.keywords();
-        return autoApply.prepare(accountId, rules.minScore(), rules.perRun(), country, keywords);
+        List<AutoApplyService.Draft> drafts =
+                autoApply.prepare(accountId, rules.minScore(), rules.perRun(), country, keywords);
+        if (!Boolean.TRUE.equals(rules.autoApprove())) return drafts;
+        // The person switched on auto-approve: every letter this run wrote for a role that fits the rules is approved
+        // as written, so the sending agent may send it without a tap.
+        List<AutoApplyService.Draft> approved = new ArrayList<>();
+        for (AutoApplyService.Draft d : drafts) approved.add(autoApply.approve(accountId, d.id(), d.coverLetter()));
+        return approved;
     }
 
     /**
@@ -119,9 +169,13 @@ public class HiringAssistantService {
         return csv == null || csv.isBlank() ? List.of() : Arrays.asList(csv.split(","));
     }
 
-    public record Rules(Integer minScore, List<String> countries, String keywords, Integer perRun) {}
+    public record Rules(
+            Integer minScore, List<String> countries, String keywords, Integer perRun, Boolean autoApprove) {}
 
     public record Shown(String id, String coverLetter) {}
+
+    /** running: a run is going; drafted: drafts the last finished run made; problem: why it stopped, if it did. */
+    public record RunStatus(boolean running, int drafted, String problem) {}
 
     public record BatchResult(List<String> approved, List<String> leftOut) {}
 }
