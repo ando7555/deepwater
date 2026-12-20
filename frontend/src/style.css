@@ -1319,6 +1319,10 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .story-episode-actions .ui-button-quiet{display:inline-flex;align-items:center;gap:6px}
 .story-episode-translation{margin:0;color:var(--text-3);font-size:var(--fs-sm);line-height:1.5}
 
+.check-grammar{margin-top:6px;font-size:var(--fs-sm)}
+.check-grammar summary{cursor:pointer;color:var(--accent-text)}
+.check-grammar p{margin:4px 0}
+
 /* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
    Kept in one place at the end so it wins over the older per-screen phone rules above. */
 .learn-tabs{position:relative}

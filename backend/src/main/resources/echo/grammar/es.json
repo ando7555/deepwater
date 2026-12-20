@@ -1,0 +1,335 @@
+{
+  "language": "es",
+  "points": [
+    {
+      "id": "es.articles.gender",
+      "category": "ARTICLES_GENDER",
+      "band": "A1",
+      "name": "el, la, un, una and plurals",
+      "rule": "Most -o nouns are masculine, most -a nouns feminine; learn exceptions (el problema, la mano); plural -s after a vowel, -es after a consonant; adjectives agree.",
+      "examples": [
+        "el piso",
+        "la ciudad",
+        "las ciudades",
+        "una cocina pequeña"
+      ],
+      "mistakes": [
+        "la problema",
+        "las ciudads",
+        "una cocina pequeño"
+      ],
+      "keywords": [
+        "article",
+        "artículo",
+        "gender",
+        "género",
+        "el",
+        "la",
+        "plural",
+        "agreement"
+      ],
+      "lessons": [
+        "es-a1-02-genero"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.verbs.ser-estar",
+      "category": "VERB_FORMS",
+      "band": "A1",
+      "name": "ser or estar",
+      "rule": "ser for identity, origin, job, character and time; estar for place and states that can change.",
+      "examples": [
+        "Soy de Suecia.",
+        "Estoy cansada.",
+        "Javier está en la playa."
+      ],
+      "mistakes": [
+        "Soy cansada.",
+        "Javier es en la playa.",
+        "Estoy de Suecia."
+      ],
+      "keywords": [
+        "ser",
+        "estar",
+        "to be",
+        "soy",
+        "estoy",
+        "es",
+        "está"
+      ],
+      "lessons": [
+        "es-a1-03-ser-estar",
+        "es-a1-01-hola"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.verbs.present",
+      "category": "VERB_FORMS",
+      "band": "A1",
+      "name": "Present tense: -ar, -er, -ir endings",
+      "rule": "Drop -ar/-er/-ir and add the person ending; stem-changing verbs change in all forms but nosotros/vosotros.",
+      "examples": [
+        "hablo, hablas, habla",
+        "comemos",
+        "quiero, queremos"
+      ],
+      "mistakes": [
+        "yo habla",
+        "queremos → quieremos",
+        "tú come"
+      ],
+      "keywords": [
+        "present",
+        "presente",
+        "conjugation",
+        "ending",
+        "-ar",
+        "-er",
+        "-ir"
+      ],
+      "lessons": [
+        "es-a1-04-presente"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.verbs.gustar",
+      "category": "VERB_FORMS",
+      "band": "A1",
+      "name": "gustar: me gusta, me gustan",
+      "rule": "The thing you like is the subject: gusta with one thing or a verb, gustan with several; the person goes before (me, te, le …).",
+      "examples": [
+        "Me gustan las naranjas.",
+        "A Emma le gusta la playa."
+      ],
+      "mistakes": [
+        "Yo gusto la playa.",
+        "Me gusta las fiestas.",
+        "Emma le gusta (missing a)"
+      ],
+      "keywords": [
+        "gustar",
+        "encantar",
+        "like",
+        "me gusta",
+        "le gusta"
+      ],
+      "lessons": [
+        "es-a1-05-gustar"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.tense.preterite",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Preterite: hablé, comí, fui",
+      "rule": "Finished actions at a finished time: ayer, el sábado, en 2020. Watch the accent: hablo vs habló.",
+      "examples": [
+        "Ayer fui a la playa.",
+        "Comimos paella.",
+        "¿Qué hiciste?"
+      ],
+      "mistakes": [
+        "Ayer he ido a la playa.",
+        "Ayer iba a la playa (one event)",
+        "hacé"
+      ],
+      "keywords": [
+        "preterite",
+        "indefinido",
+        "past",
+        "pasado",
+        "ayer",
+        "fui",
+        "-é",
+        "-ó"
+      ],
+      "lessons": [
+        "es-a2-01-indefinido"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.tense.perfect",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Perfect: he comido",
+      "rule": "In Spain, haber + participle for a time not yet over (hoy, esta semana) and for experiences; learn hecho, visto, escrito, dicho.",
+      "examples": [
+        "Esta mañana he tomado un café.",
+        "¿Has estado en Madrid?",
+        "No he escrito el correo."
+      ],
+      "mistakes": [
+        "He escribido.",
+        "Esta mañana tomo un café (finished)"
+      ],
+      "keywords": [
+        "perfect",
+        "perfecto",
+        "haber",
+        "he",
+        "has",
+        "participle",
+        "participio",
+        "hoy",
+        "ya",
+        "todavía"
+      ],
+      "lessons": [
+        "es-a2-02-perfecto"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.tense.imperfect",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Imperfect: era, iba, nadaba",
+      "rule": "Describe how things were and what used to happen; the imperfect sets the scene, the preterite tells the event.",
+      "examples": [
+        "Cuando era pequeña, vivía cerca de un lago.",
+        "Llovía cuando llegué."
+      ],
+      "mistakes": [
+        "Cuando fui pequeña",
+        "Llovió cuando llegaba (scene and event swapped)"
+      ],
+      "keywords": [
+        "imperfect",
+        "imperfecto",
+        "used to",
+        "era",
+        "iba",
+        "-aba",
+        "-ía",
+        "description"
+      ],
+      "lessons": [
+        "es-a2-03-imperfecto"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.future.ir-a",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "ir a + infinitive",
+      "rule": "Plans: voy/vas/va … + a + infinitive.",
+      "examples": [
+        "Voy a visitar a mi familia.",
+        "¿Qué vas a hacer?"
+      ],
+      "mistakes": [
+        "Voy visitar.",
+        "Voy a visito."
+      ],
+      "keywords": [
+        "future",
+        "plan",
+        "ir a",
+        "voy a",
+        "going to"
+      ],
+      "lessons": [
+        "es-a2-04-ir-a"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.mood.subjunctive",
+      "category": "MOOD",
+      "band": "B1",
+      "name": "Subjunctive after wishes and advice",
+      "rule": "When someone wants, asks, advises or feels about another person's action, the second verb is subjunctive: quiero que vengas; also after ojalá.",
+      "examples": [
+        "Quiero que conozcas al equipo.",
+        "Te recomiendo que bebas agua.",
+        "Ojalá haga sol."
+      ],
+      "mistakes": [
+        "Quiero que conoces al equipo.",
+        "Ojalá hace sol.",
+        "Quiero que yo vaya (same person)"
+      ],
+      "keywords": [
+        "subjunctive",
+        "subjuntivo",
+        "que",
+        "ojalá",
+        "quiero que",
+        "recomiendo que",
+        "mood"
+      ],
+      "lessons": [
+        "es-b1-01-subjuntivo"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.mood.opinion",
+      "category": "MOOD",
+      "band": "B1",
+      "name": "creo que + indicative, no creo que + subjunctive",
+      "rule": "Positive opinions take the indicative; negated opinions and value judgements (es importante que) take the subjunctive.",
+      "examples": [
+        "Creo que tiene razón.",
+        "No creo que sea buena idea.",
+        "Es mejor que vayamos en bici."
+      ],
+      "mistakes": [
+        "No creo que es buena idea.",
+        "Creo que tenga razón.",
+        "Es importante que hablamos."
+      ],
+      "keywords": [
+        "opinion",
+        "opinión",
+        "creo que",
+        "no creo que",
+        "pienso que",
+        "es importante que",
+        "subjunctive"
+      ],
+      "lessons": [
+        "es-b1-02-opinion"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "es.register.email",
+      "category": "REGISTER",
+      "band": "B1",
+      "name": "Formal emails: Estimados señores:",
+      "rule": "Formal: Estimado/a … (colon), Le escribo para …, ¿Podría …?, Atentamente; keep usted throughout. Informal: Querido/a …, Un abrazo.",
+      "examples": [
+        "Estimados señores:",
+        "¿Podrían enviarme el horario?",
+        "Atentamente,"
+      ],
+      "mistakes": [
+        "Querido señor director:",
+        "Estimados señores, ¿puedes …?",
+        "Hola, estimado"
+      ],
+      "keywords": [
+        "email",
+        "correo",
+        "carta",
+        "formal",
+        "usted",
+        "register",
+        "estimado",
+        "atentamente"
+      ],
+      "lessons": [
+        "es-b1-03-correo",
+        "es-b1-04-dele"
+      ],
+      "examParts": []
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import React from 'react';
 import { lengthLabel, markLabel, markedSegments } from './writingTools.js';
 
 /** A checked text, the way a teacher returns it: words and deduction, the text with red-pen marks, missing points, comment. */
-export default function CheckView({ check, task }) {
+export default function CheckView({ check, task, grammar = [] }) {
   const { segments, unplaced } = markedSegments(check.transcript, check.marks);
   return <div className="check-view">
     <div className="check-head">
@@ -18,7 +18,11 @@ export default function CheckView({ check, task }) {
     </p>
     {check.marks?.length > 0 && <ul className="check-marks">
       {check.marks.map((mark, index) => <li key={index}><del>{mark.original}</del> → <ins>{mark.corrected}</ins>
-        <small>{markLabel(mark.type)}{mark.explanation ? ` · ${mark.explanation}` : ''}</small></li>)}
+        <small>{markLabel(mark.type)}{mark.explanation ? ` · ${mark.explanation}` : ''}</small>
+        {grammar?.[index] && <details className="check-grammar"><summary>Grammar: {grammar[index].name}</summary>
+          <p>{grammar[index].rule}</p>
+          {grammar[index].lessonTitle && <small>Practise it in the lesson “{grammar[index].lessonTitle}”. Found by a word match, not by AI.</small>}
+        </details>}</li>)}
     </ul>}
     {unplaced.length > 0 && <small className="check-note">{unplaced.length} correction{unplaced.length === 1 ? '' : 's'} could not be placed in the text; see the list.</small>}
     {check.missingPoints?.length > 0 && <div className="check-missing"><b>Missing from the task</b>
