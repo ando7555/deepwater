@@ -16,6 +16,8 @@ import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
 import Home from './Home.jsx';
 import Savour from './savour/Savour.jsx';
+import StoryPage from './story/StoryPage.jsx';
+import StoryLesson from './story/StoryLesson.jsx';
 import AiNewsFeed from './news/AiNewsFeed.jsx';
 import CourseManager from './course/CourseManager.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
@@ -124,9 +126,9 @@ function App() {
   }, []);
 
   /** Switching product starts clean: a banner from Echo does not follow you into Harbor. */
-  function chooseProduct(next) {
+  function chooseProduct(next, nextTab) {
     setError(''); setNotice(''); setCourseOpen(false); setProduct(next);
-    if (next === 'echo') setTab(current => (current === 'profile' ? 'today' : current));
+    if (next === 'echo') setTab(current => nextTab || (current === 'profile' ? 'today' : current));
     window.scrollTo({ top: 0 });
   }
 
@@ -377,6 +379,7 @@ function App() {
     {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
     {screen === 'savour' && <Savour user={user} />}
+    {screen === 'story' && <StoryPage onOpen={chooseProduct} />}
     {screen === 'echo' && <>
     {!home && (homeError ? <ErrorState title={`${productName('echo')} didn’t load`} error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
     {home && tab !== 'profile' && <div className="echo-toolbar">
@@ -428,6 +431,10 @@ function App() {
 
       {tab === 'cards' && <PhraseCards cards={cards} languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)}
         busy={busy} onSave={saveCard} onSaveMany={saveCards} onReview={reviewCard} onDelete={deleteCard} />}
+
+      {tab === 'story' && <StoryLesson key={home.profile.languageCode} languageCode={home.profile.languageCode}
+        onCardsSaved={code => { if (code === home.profile.languageCode) loadCards(); }}
+        onExam={id => { setExamId(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
 
       {tab === 'writing' && <WritingPractice languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)} />}
 
@@ -497,7 +504,7 @@ function App() {
     </>}
     </>}
     {screen === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
-    {screen === 'amber' && <Amber onOpenProfile={openProfile} />}
+    {screen === 'amber' && <Amber onOpenProfile={openProfile} onOpenStory={() => chooseProduct('story')} />}
     </ErrorBoundary>}
     {!courseOpen && screen === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
     <footer>{BRAND.name} · {BRAND.tagline}</footer>

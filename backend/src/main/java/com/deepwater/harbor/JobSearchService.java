@@ -39,10 +39,13 @@ public class JobSearchService {
         List<Job> jobs = catalog.recent();
         Map<String, JobFacts> facts = factsFor(jobs);
         JobMatcher.Skills skills = JobMatcher.Skills.of(profile);
+        CareerPivot.Track pivot = CareerPivot.track(filters.pivot());
+        // A career move keeps only the roles of that move, scored with the move's title rule.
         List<JobMatch> all = jobs.stream()
+                .filter(job -> pivot == null || pivot.titleMatch(job.title()) != null)
                 .map(job -> {
                     JobFacts f = facts.get(job.id());
-                    return new JobMatch(view(job, f), JobMatcher.match(skills, job, f), statuses.get(job.id()));
+                    return new JobMatch(view(job, f), JobMatcher.match(skills, job, f, pivot), statuses.get(job.id()));
                 })
                 .toList();
         // Once real postings are in, the invented sample postings step aside unless someone asks for them.
@@ -84,8 +87,26 @@ public class JobSearchService {
                 profile.skills().isEmpty(),
                 companies,
                 matching.size(),
-                from);
+                from,
+                pivot == null ? null : new PivotView(pivot.id(), pivot.label(), CareerPivot.translate(profile, pivot)));
     }
+
+    /** One posting scored for this person (and career move, when given), or null when Harbor does not hold it. */
+    public Scored score(String accountId, String jobId, String pivotId) {
+        Job job = catalog.find(jobId);
+        if (job == null) return null;
+        TalentProfile profile = profiles.profile(accountId);
+        JobFacts facts = JobFacts.of(job);
+        CareerPivot.Track pivot = CareerPivot.track(pivotId);
+        return new Scored(
+                profile, job, facts, JobMatcher.match(JobMatcher.Skills.of(profile), job, facts, pivot), pivot);
+    }
+
+    public record Scored(
+            TalentProfile profile, Job job, JobFacts facts, JobMatcher.Match match, CareerPivot.Track pivot) {}
+
+    /** The career move a search used and what the person's skills show for it. */
+    public record PivotView(String id, String label, List<CareerPivot.Bridge> translated) {}
 
     private static Map<String, Long> countBy(
             List<JobMatch> jobs, Filters filters, java.util.function.Function<JobMatch, String> key) {
@@ -100,7 +121,7 @@ public class JobSearchService {
     }
 
     private static JobView view(Job job, JobFacts facts) {
-        return view(job, facts.category(), facts.language());
+        return view(job, facts.category(), facts.language()).withWorkStyle(facts.workStyle());
     }
 
     private static JobView view(Job job, String category, JobCategories.LanguageNeed language) {
@@ -122,6 +143,7 @@ public class JobSearchService {
                 language.need(),
                 language.language(),
                 job.companyId(),
+                null,
                 null);
     }
 
@@ -152,6 +174,7 @@ public class JobSearchService {
      * OPEN_TO_ME (no permit needed, or the posting offers sponsorship); NOT_RULED_OUT (hides postings that refuse sponsorship).
      * remote: ANY, REMOTE or ONSITE. source: ALL, SAMPLE or LIVE. category: ANY or a code from {@link JobCategories}.
      * language: ANY, or NO_LOCAL_REQUIRED to hide postings that require the local language.
+     * pivot: empty, or a career move from {@link CareerPivot} (PRODUCT, ARCHITECTURE, ENGINEERING).
      */
     public record Filters(
             String q,
@@ -163,10 +186,25 @@ public class JobSearchService {
             Integer max,
             String category,
             String language,
-            String company) {
+            String company,
+            String pivot) {
+        public Filters(
+                String q,
+                String country,
+                String remote,
+                String visa,
+                Integer minScore,
+                String source,
+                Integer max,
+                String category,
+                String language,
+                String company) {
+            this(q, country, remote, visa, minScore, source, max, category, language, company, null);
+        }
+
         public Filters(
                 String q, String country, String remote, String visa, Integer minScore, String source, Integer max) {
-            this(q, country, remote, visa, minScore, source, max, null, null, null);
+            this(q, country, remote, visa, minScore, source, max, null, null, null, null);
         }
 
         public Filters(
@@ -179,19 +217,19 @@ public class JobSearchService {
                 Integer max,
                 String category,
                 String language) {
-            this(q, country, remote, visa, minScore, source, max, category, language, null);
+            this(q, country, remote, visa, minScore, source, max, category, language, null, null);
         }
 
         Filters withCountry(String value) {
-            return new Filters(q, value, remote, visa, minScore, source, max, category, language, company);
+            return new Filters(q, value, remote, visa, minScore, source, max, category, language, company, pivot);
         }
 
         Filters withCategory(String value) {
-            return new Filters(q, country, remote, visa, minScore, source, max, value, language, company);
+            return new Filters(q, country, remote, visa, minScore, source, max, value, language, company, pivot);
         }
 
         Filters withCompany(String value) {
-            return new Filters(q, country, remote, visa, minScore, source, max, category, language, value);
+            return new Filters(q, country, remote, visa, minScore, source, max, category, language, value, pivot);
         }
 
         boolean accepts(JobMatch m) {
@@ -282,7 +320,8 @@ public class JobSearchService {
             String languageNeed,
             String localLanguage,
             String companyId,
-            HiringProcess hiringProcess) {
+            HiringProcess hiringProcess,
+            WorkStyle workStyle) {
         /** Reading the hiring steps costs a scan of the text, so it is done only for the postings shown. */
         JobView withHiringProcess() {
             return withHiringProcess(HiringProcess.read(description));
@@ -307,7 +346,31 @@ public class JobSearchService {
                     languageNeed,
                     localLanguage,
                     companyId,
-                    process);
+                    process,
+                    workStyle);
+        }
+
+        JobView withWorkStyle(WorkStyle style) {
+            return new JobView(
+                    id,
+                    source,
+                    title,
+                    company,
+                    countryCode,
+                    countryName,
+                    location,
+                    remote,
+                    visaSignal,
+                    description,
+                    tags,
+                    url,
+                    postedAt,
+                    category,
+                    languageNeed,
+                    localLanguage,
+                    companyId,
+                    hiringProcess,
+                    style);
         }
     }
 
@@ -316,6 +379,7 @@ public class JobSearchService {
     /**
      * totalJobs counts every posting Harbor holds; matchedJobs those that pass the filters; jobs is one page of them from offset.
      * jobsByCountry, jobsByCategory and jobsByCompany each count with every filter except their own.
+     * pivot is the career move used, with what the person's skills show for it, or null.
      */
     public record SearchResult(
             List<JobMatch> jobs,
@@ -326,5 +390,6 @@ public class JobSearchService {
             boolean profileIsEmpty,
             Map<String, Long> jobsByCompany,
             int matchedJobs,
-            int offset) {}
+            int offset,
+            PivotView pivot) {}
 }

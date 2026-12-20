@@ -507,3 +507,51 @@ create table if not exists savour_looks (
   created_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists savour_looks_account on savour_looks(account_id, created_at);
+-- "Your story" (2026-12-18): one story a person tells, read into a few signals (traits, profession, life event,
+-- occasion, style words, skills). Each product sees the signals only if the person switched it on (all off by
+-- default). life_event and profession are copies of the signals for the owner's anonymous Story pulse (groups of 5+).
+create table if not exists story (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  text varchar(2000) not null,
+  source_language varchar(8) not null,
+  created_at timestamp with time zone not null default current_timestamp,
+  share_with_amber boolean not null default false,
+  share_with_harbor boolean not null default false,
+  share_with_savour boolean not null default false,
+  signals varchar(2000),
+  signals_source varchar(8),
+  life_event varchar(24),
+  profession varchar(40)
+);
+create index if not exists story_account on story(account_id, created_at);
+-- What each product keeps from a story it may use. Deleted when the person switches that product off,
+-- deletes the story, or deletes the account.
+create table if not exists amber_story_signals (
+  story_id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  traits varchar(200) not null default '',
+  life_event varchar(24),
+  excerpt varchar(200),
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists amber_story_signals_account on amber_story_signals(account_id, updated_at);
+create table if not exists harbor_story_suggestions (
+  story_id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  profession varchar(40),
+  skills varchar(400) not null default '',
+  traits varchar(200) not null default '',
+  life_event varchar(24),
+  dismissed boolean not null default false,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists harbor_story_suggestions_account on harbor_story_suggestions(account_id, updated_at);
+create table if not exists savour_story_hints (
+  story_id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  occasion varchar(24),
+  style_words varchar(200) not null default '',
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists savour_story_hints_account on savour_story_hints(account_id, updated_at);

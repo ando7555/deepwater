@@ -27,9 +27,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/savour")
 public class SavourController {
     private final SavourService fashion;
+    private final SavourStories stories;
 
-    public SavourController(SavourService fashion) {
+    public SavourController(SavourService fashion, SavourStories stories) {
         this.fashion = fashion;
+        this.stories = stories;
+    }
+
+    /** One look for the occasion in a story the person shares with Savour; 204 when there is none. */
+    @GetMapping("/story-look")
+    org.springframework.http.ResponseEntity<SavourStories.StoryLook> storyLook(
+            @AuthenticationPrincipal SignedInAccount me) {
+        var look = stories.look(me.id());
+        return look == null
+                ? org.springframework.http.ResponseEntity.noContent().build()
+                : org.springframework.http.ResponseEntity.ok(look);
     }
 
     @GetMapping

@@ -14,6 +14,11 @@ import java.util.stream.Collectors;
  * up to 25 for the job title sharing words with the person's headline,
  * and 15 when the posting is in one of the person's target countries (or remote, when they accept remote).
  * Visa questions never change the score; they are filters and labels, so a good match is not hidden.
+ * <p>
+ * With a career move ({@link CareerPivot.Track}) the title points go to postings whose title is a role of that move
+ * ("Solution architect" for Architecture) instead of to titles that share words with the headline, and "missing"
+ * lists the move's skills that the posting asks for. Without one the rule is exactly the one above.
+ * Every score comes with its {@link Part parts}: the points of each rule and the evidence behind them.
  */
 public final class JobMatcher {
     private static final Set<String> TITLE_STOP_WORDS = Set.of(
@@ -31,9 +36,17 @@ public final class JobMatcher {
      * in the catalog ({@link Skills}), so ranking many postings runs no regular expression for catalog skills.
      */
     static Match match(Skills skills, Job job, JobFacts facts) {
+        return match(skills, job, facts, null);
+    }
+
+    /** The same rule for a career move; {@code pivot} null is the standard rule. */
+    static Match match(Skills skills, Job job, JobFacts facts, CareerPivot.Track pivot) {
         TalentProfile profile = skills.profile();
         List<String> matched = matchedSkills(skills, job, facts);
-        List<String> missing = facts.titleSkills().stream()
+        List<String> asked = pivot == null
+                ? facts.titleSkills()
+                : pivot.skills().stream().filter(facts.textSkills()::contains).toList();
+        List<String> missing = asked.stream()
                 .filter(skill -> !skills.lowerCase().contains(skill.toLowerCase(Locale.ROOT)))
                 .limit(4)
                 .toList();
@@ -42,8 +55,11 @@ public final class JobMatcher {
         int skillPoints =
                 profile.skills().isEmpty() ? 0 : Math.round(60f * Math.min(matched.size(), skillTarget) / skillTarget);
 
-        List<String> sharedTitleWords = sharedWords(profile.headline(), job.title());
-        int titlePoints = sharedTitleWords.isEmpty() ? 0 : Math.min(25, 13 + 6 * (sharedTitleWords.size() - 1));
+        String pivotTitle = pivot == null ? null : pivot.titleMatch(job.title());
+        List<String> sharedTitleWords = pivot == null ? sharedWords(profile.headline(), job.title()) : List.of();
+        int titlePoints = pivot != null
+                ? (pivotTitle == null ? 0 : 25)
+                : sharedTitleWords.isEmpty() ? 0 : Math.min(25, 13 + 6 * (sharedTitleWords.size() - 1));
 
         boolean inTarget =
                 job.countryCode() != null && profile.targetCountries().contains(job.countryCode());
@@ -59,12 +75,55 @@ public final class JobMatcher {
         else if (!profile.skills().isEmpty()) reasons.add("Mentions none of the skills in your profile.");
         if (!sharedTitleWords.isEmpty())
             reasons.add("Title shares \"" + String.join(" ", sharedTitleWords) + "\" with your headline.");
+        if (pivotTitle != null)
+            reasons.add("Fits your move to " + pivot.label() + ": the title says \"" + pivotTitle + "\".");
         if (inTarget) reasons.add("In " + Countries.name(job.countryCode()) + ", one of your target countries.");
         else if (remoteOk) reasons.add("Remote, which you said you accept.");
-        if (!missing.isEmpty()) reasons.add("Asks for skills not in your profile: " + String.join(", ", missing) + ".");
+        if (!missing.isEmpty())
+            reasons.add((pivot == null ? "Asks for skills not in your profile: " : "Gap to close for this move: ")
+                    + String.join(", ", missing) + ".");
 
+        List<Part> parts = List.of(
+                new Part(
+                        "SKILLS",
+                        skillPoints,
+                        60,
+                        matched.isEmpty()
+                                ? List.of("None of your " + profile.skills().size() + " skills appear in the posting.")
+                                : List.of(matched.size() + " of your skills appear in the posting: "
+                                        + String.join(", ", matched) + ".")),
+                new Part("TITLE", titlePoints, 25, titleEvidence(pivot, pivotTitle, sharedTitleWords, job.title())),
+                new Part("PLACE", placePoints, 15, List.of(placeEvidence(profile, job, inTarget, remoteOk))));
         return new Match(
-                Math.min(100, skillPoints + titlePoints + placePoints), matched, missing, reasons, permit.name());
+                Math.min(100, skillPoints + titlePoints + placePoints),
+                matched,
+                missing,
+                reasons,
+                permit.name(),
+                parts);
+    }
+
+    private static List<String> titleEvidence(
+            CareerPivot.Track pivot, String pivotTitle, List<String> shared, String title) {
+        if (pivot != null)
+            return List.of(
+                    pivotTitle == null
+                            ? "\"" + title + "\" is not one of the " + pivot.label() + " titles Harbor knows."
+                            : "\"" + title + "\" contains \"" + pivotTitle + "\", one of the " + pivot.label()
+                                    + " titles.");
+        return List.of(
+                shared.isEmpty()
+                        ? "\"" + title + "\" shares no word with your headline."
+                        : "\"" + title + "\" shares " + shared.size() + (shared.size() == 1 ? " word" : " words")
+                                + " with your headline: " + String.join(", ", shared) + ".");
+    }
+
+    private static String placeEvidence(TalentProfile profile, Job job, boolean inTarget, boolean remoteOk) {
+        if (inTarget) return Countries.name(job.countryCode()) + " is one of your target countries.";
+        if (remoteOk) return "Remote, and you accept remote work.";
+        if (profile.targetCountries().isEmpty()) return "You have not chosen target countries, so every place counts.";
+        return (job.countryCode() == null ? "No country given" : Countries.name(job.countryCode()))
+                + " is not one of your target countries.";
     }
 
     static List<String> sharedWords(String headline, String title) {
@@ -112,5 +171,12 @@ public final class JobMatcher {
             List<String> matchedSkills,
             List<String> missingSkills,
             List<String> reasons,
-            String workPermit) {}
+            String workPermit,
+            List<Part> parts) {}
+
+    /**
+     * One rule of the score: SKILLS (up to 60), TITLE (up to 25) or PLACE (up to 15), the points it gave and the
+     * evidence it used. Parts always come from these fixed rules, never from AI.
+     */
+    public record Part(String rule, int points, int max, List<String> evidence) {}
 }

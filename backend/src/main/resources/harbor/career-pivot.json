@@ -1,0 +1,75 @@
+{
+  "tracks": [
+    {
+      "id": "PRODUCT",
+      "label": "Product",
+      "titles": ["product owner", "product manager", "product lead", "business analyst", "scrum master", "delivery manager",
+        "agile coach", "solutions consultant", "technical account manager", "customer success", "implementation consultant"],
+      "skills": ["Product management", "Agile", "Project management", "UX design", "Figma", "SQL", "Power BI", "Leadership"],
+      "translations": {
+        "Agile": "planned sprints and kept a backlog moving",
+        "REST": "defined contracts other teams build on",
+        "GraphQL": "shaped data so screens get what they need",
+        "SQL": "can answer product questions from data",
+        "PostgreSQL": "can answer product questions from data",
+        "Testing": "writes acceptance criteria that can be checked",
+        "JUnit": "writes acceptance criteria that can be checked",
+        "Microservices": "knows how one feature cuts across teams",
+        "Java": "can judge the effort and risk of a backend change",
+        "Spring": "can judge the effort and risk of a backend change",
+        "React": "understands what a screen costs to build",
+        "Leadership": "has led people toward a goal",
+        "UX design": "has designed for real users"
+      }
+    },
+    {
+      "id": "ARCHITECTURE",
+      "label": "Architecture",
+      "titles": ["architect", "principal engineer", "staff engineer", "tech lead", "technical lead", "lead engineer",
+        "solution designer", "chief engineer"],
+      "skills": ["Microservices", "Kafka", "REST", "GraphQL", "AWS", "Azure", "GCP", "Kubernetes", "Security", "Observability",
+        "Terraform", "Leadership"],
+      "translations": {
+        "Java": "built systems that ran in production",
+        "Spring": "knows application frameworks from the inside",
+        "Kafka": "has designed event flows between services",
+        "RabbitMQ": "has designed messaging between services",
+        "Microservices": "has drawn service boundaries",
+        "REST": "designed API contracts",
+        "GraphQL": "designed API contracts",
+        "PostgreSQL": "has modelled data that had to last",
+        "SQL": "has modelled data that had to last",
+        "Docker": "knows how software is packaged and run",
+        "Kubernetes": "knows how software is run at scale",
+        "Azure": "has built on a public cloud",
+        "AWS": "has built on a public cloud",
+        "GCP": "has built on a public cloud",
+        "Testing": "thinks about quality across a system",
+        "Leadership": "has guided other engineers"
+      }
+    },
+    {
+      "id": "ENGINEERING",
+      "label": "Hands-on engineering",
+      "titles": ["embedded", "firmware", "devops", "site reliability", "sre", "platform engineer", "infrastructure",
+        "test engineer", "qa engineer", "systems engineer", "network engineer", "automation engineer", "integration engineer",
+        "reliability engineer", "operations engineer"],
+      "skills": ["Linux", "C++", "Docker", "Kubernetes", "Terraform", "CI/CD", "Testing", "Observability", "Security", "Git"],
+      "translations": {
+        "Java": "writes and debugs code by hand",
+        "Kotlin": "writes and debugs code by hand",
+        "Python": "automates work with scripts",
+        "Linux": "is at home on servers",
+        "Docker": "packages and runs services",
+        "Kubernetes": "runs services in production",
+        "CI/CD": "ships changes safely",
+        "GitHub Actions": "ships changes safely",
+        "Jenkins": "ships changes safely",
+        "Testing": "proves software works",
+        "JUnit": "proves software works",
+        "Observability": "finds out why production misbehaves",
+        "C++": "works close to the hardware"
+      }
+    }
+  ]
+}

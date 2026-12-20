@@ -46,6 +46,9 @@ const PATHS = {
   work: 'M4 8h16v11H4zM9 8V5.5h6V8',
   people: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5M16 6a3 3 0 0 1 0 5.5M18 14.5c1.5.6 2.5 2 3 4.5',
   style: 'M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z',
+  play: 'M8 5v14l11-7z',
+  story: 'M6 3h9l3 3v15H6zM14 3v4h4M9 11h6M9 15h6M9 19h3',
+  pulse: 'M3 12h4l2-6 4 12 2-6h6',
   build: 'M14.5 4.5a4 4 0 0 0-5 5L4 15l5 5 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-3z',
 };
 
@@ -55,6 +58,7 @@ export const TAB_ICONS = {
   move: 'move', jobs: 'jobs', profile: 'profile', applications: 'applications',
   discover: 'discover', invitations: 'invitations', connections: 'connections',
   looks: 'looks', wardrobe: 'wardrobe', saved: 'saved', taste: 'taste',
+  story: 'story', pulse: 'pulse',
   board: 'board', news: 'news', voice: 'voice', new: 'new', team: 'team', connect: 'connect', roles: 'team',
 };
 

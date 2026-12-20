@@ -1,5 +1,5 @@
 import React from 'react';
-import { byCategory, screenOf } from './app/config.js';
+import { STORY, STORY_SHARING, byCategory, productName, screenOf } from './app/config.js';
 import { Icon, PageHeader } from './ui/index.jsx';
 import AiNewsFeed from './news/AiNewsFeed.jsx';
 
@@ -38,6 +38,13 @@ export default function Home({ user, owner, status = {}, onOpen }) {
   const knowledge = screenOf('news');
   return <div className="home">
     <PageHeader icon="home" title={`Hi ${firstName(user.name)}`} line={screenOf('home').tag} />
+
+    <button type="button" className="home-story" onClick={() => onOpen(STORY.id)}>
+      <span className="home-tile-icon"><Icon name={STORY.icon} size={28} /></span>
+      <span><b>{STORY.name}</b><span>{STORY.tag}</span>
+        <small>Feeds {['echo', ...STORY_SHARING.map(item => item.id)].map(productName).join(' · ')}</small></span>
+      <Icon name="arrow" size={18} />
+    </button>
 
     <ProductGrid owner={owner} status={status} onOpen={onOpen} />
 
