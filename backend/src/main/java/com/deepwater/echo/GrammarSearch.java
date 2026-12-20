@@ -91,9 +91,17 @@ public class GrammarSearch {
 
     static Set<String> words(String text) {
         return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}-]+"))
-                .map(word -> word.replaceAll("^-+|-+$", ""))
+                .map(GrammarSearch::trimDashes)
                 .filter(word -> word.length() > 1 || word.equals("å"))
                 .collect(Collectors.toCollection(HashSet::new));
+    }
+
+    private static String trimDashes(String word) {
+        int start = 0;
+        int end = word.length();
+        while (start < end && word.charAt(start) == '-') start++;
+        while (end > start && word.charAt(end - 1) == '-') end--;
+        return word.substring(start, end);
     }
 
     private static String nonNull(String value) {
