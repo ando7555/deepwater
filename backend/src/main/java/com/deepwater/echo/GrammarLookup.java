@@ -17,19 +17,19 @@ public class GrammarLookup {
     public static final String KEYWORDS = "KEYWORDS";
     private static final Logger log = LoggerFactory.getLogger(GrammarLookup.class);
 
-    private final GrammarSearch keywords;
+    private final GrammarSearch keywordSearch;
     private final GrammarVectorIndex vectors;
     private final TextEmbedder embedder;
     private final GrammarMap map;
     private final double minSimilarity;
 
     public GrammarLookup(
-            GrammarSearch keywords,
+            GrammarSearch keywordSearch,
             GrammarVectorIndex vectors,
             TextEmbedder embedder,
             GrammarMap map,
             @Value("${deepwater.echo.grammar.min-similarity:0.6}") double minSimilarity) {
-        this.keywords = keywords;
+        this.keywordSearch = keywordSearch;
         this.vectors = vectors;
         this.embedder = embedder;
         this.map = map;
@@ -48,7 +48,7 @@ public class GrammarLookup {
                 log.warn("Grammar vector search failed, keyword match answers: {}", ex.getMessage());
             }
         }
-        return new Result(KEYWORDS, keywords.search(language, query, limit));
+        return new Result(KEYWORDS, keywordSearch.search(language, query, limit));
     }
 
     /** One hint per query (null where nothing fits), with one model call for all of them. */
@@ -65,7 +65,7 @@ public class GrammarLookup {
                     hints.add(
                             best.isEmpty()
                                     ? null
-                                    : keywords.hintOf(best.getFirst().point(), VECTOR));
+                                    : keywordSearch.hintOf(best.getFirst().point(), VECTOR));
                 }
                 return hints;
             } catch (RuntimeException ex) {
@@ -74,14 +74,15 @@ public class GrammarLookup {
         }
         List<GrammarSearch.Hint> hints = new ArrayList<>();
         for (String query : queries) {
-            List<GrammarSearch.Match> best = keywords.search(language, query, 1);
-            hints.add(best.isEmpty() ? null : keywords.hintOf(best.getFirst().point(), KEYWORDS));
+            List<GrammarSearch.Match> best = keywordSearch.search(language, query, 1);
+            hints.add(
+                    best.isEmpty() ? null : keywordSearch.hintOf(best.getFirst().point(), KEYWORDS));
         }
         return hints;
     }
 
     private List<GrammarSearch.Match> matches(String language, float[] vector, int limit) {
-        return vectors.nearest(language, vector, Math.max(1, Math.min(limit, 10))).stream()
+        return vectors.nearest(language, vector, Math.clamp(limit, 1, 10)).stream()
                 .filter(scored -> scored.similarity() >= minSimilarity)
                 .map(scored -> map.point(scored.pointId())
                         .map(point -> new GrammarSearch.Match(point, Math.round(scored.similarity() * 1000) / 1000.0))

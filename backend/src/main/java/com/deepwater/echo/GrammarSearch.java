@@ -49,7 +49,7 @@ public class GrammarSearch {
                 })
                 .filter(match -> match.score() >= MIN_SCORE)
                 .sorted(Comparator.comparingDouble(Match::score).reversed())
-                .limit(Math.max(1, Math.min(limit, 10)))
+                .limit(Math.clamp(limit, 1, 10))
                 .toList();
     }
 

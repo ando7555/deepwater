@@ -33,10 +33,12 @@ public class GrammarVectorConfiguration {
             log.info("Echo grammar search: keyword match only (vectors off).");
             return TextEmbedder.OFF;
         }
-        String base = blank(url) ? (gemini ? EchoStoryConfiguration.GEMINI_URL : null) : url;
+        String base = url;
+        if (blank(base)) base = gemini ? EchoStoryConfiguration.GEMINI_URL : null;
         if (base == null || blank(model)) return TextEmbedder.OFF;
         log.info("Echo grammar search: vectors on, model {}.", model);
-        String sharesWith = blank(company) ? (gemini ? "Google" : "the AI provider") : company;
+        String sharesWith = company;
+        if (blank(sharesWith)) sharesWith = gemini ? "Google" : "the AI provider";
         return new OpenAiCompatibleEmbedder(base, key, model, sharesWith, Duration.ofSeconds(10), calls);
     }
 

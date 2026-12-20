@@ -166,7 +166,24 @@ public class GrammarVectorIndex {
         return sum;
     }
 
-    record Entry(String pointId, float[] vector) {}
+    /** One stored vector. A class, not a record: records compare arrays by reference. */
+    static final class Entry {
+        private final String pointId;
+        private final float[] vector;
+
+        Entry(String pointId, float[] vector) {
+            this.pointId = pointId;
+            this.vector = vector;
+        }
+
+        String pointId() {
+            return pointId;
+        }
+
+        float[] vector() {
+            return vector;
+        }
+    }
 
     public record Scored(String pointId, double similarity) {}
 }
