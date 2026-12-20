@@ -50,6 +50,10 @@ alter table echo_lessons add column if not exists created_by varchar(36) referen
 alter table echo_lessons add column if not exists approved_by varchar(36) references accounts(id);
 alter table echo_lessons add column if not exists approved_at timestamp with time zone;
 create index if not exists echo_lessons_language_review on echo_lessons(language_code,review_status,sort_order);
+-- Story-based course: every lesson opens with an episode of one running story per language.
+alter table echo_lessons add column if not exists story_title varchar(160);
+alter table echo_lessons add column if not exists story_text varchar(2000);
+alter table echo_lessons add column if not exists story_translation varchar(2000);
 create table if not exists echo_exercises (
   id varchar(120) primary key,
   lesson_id varchar(120) not null references echo_lessons(id),
@@ -369,7 +373,8 @@ create table if not exists assistant_consents (
   granted_at timestamp with time zone not null default current_timestamp
 );
 -- AI workspace (owner only): tasks the owner's AI roles propose and work on, and an append-only activity log.
--- Status: PROPOSED -> APPROVED -> IN_PROGRESS -> IN_REVIEW -> DONE; PROPOSED -> REJECTED; IN_REVIEW -> IN_PROGRESS.
+-- Status: PROPOSED -> APPROVED -> IN_PROGRESS -> IN_REVIEW -> DONE; PROPOSED -> REJECTED; IN_REVIEW -> IN_PROGRESS;
+-- with the story autopilot APPROVED -> SPEC -> SPEC_REVIEW -> IN_PROGRESS (see TaskStatus).
 -- approved_hash binds the owner's approval to the exact task text; an edit after approval needs a new approval.
 create table if not exists workspace_tasks (
   id varchar(36) primary key,
@@ -388,6 +393,11 @@ create table if not exists workspace_tasks (
   updated_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists workspace_tasks_status on workspace_tasks(status, updated_at);
+-- Story autopilot: an approved task becomes a GitHub issue (SPEC -> SPEC_REVIEW -> IN_PROGRESS), and the draft pull
+-- request the GitHub Action opens is linked here. Statuses SPEC and SPEC_REVIEW fit in status varchar(12).
+alter table workspace_tasks add column if not exists issue_number integer;
+alter table workspace_tasks add column if not exists issue_url varchar(300);
+alter table workspace_tasks add column if not exists pr_url varchar(300);
 create table if not exists workspace_events (
   id varchar(36) primary key,
   task_id varchar(36) not null references workspace_tasks(id),
@@ -507,3 +517,91 @@ create table if not exists savour_looks (
   created_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists savour_looks_account on savour_looks(account_id, created_at);
+-- "Your story" (2026-12-18): one story a person tells, read into a few signals (traits, profession, life event,
+-- occasion, style words, skills). Each product sees the signals only if the person switched it on (all off by
+-- default). life_event and profession are copies of the signals for the owner's anonymous Story pulse (groups of 5+).
+create table if not exists story (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  text varchar(2000) not null,
+  source_language varchar(8) not null,
+  created_at timestamp with time zone not null default current_timestamp,
+  share_with_amber boolean not null default false,
+  share_with_harbor boolean not null default false,
+  share_with_savour boolean not null default false,
+  signals varchar(2000),
+  signals_source varchar(8),
+  life_event varchar(24),
+  profession varchar(40)
+);
+create index if not exists story_account on story(account_id, created_at);
+-- What each product keeps from a story it may use. Deleted when the person switches that product off,
+-- deletes the story, or deletes the account.
+create table if not exists amber_story_signals (
+  story_id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  traits varchar(200) not null default '',
+  life_event varchar(24),
+  excerpt varchar(200),
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists amber_story_signals_account on amber_story_signals(account_id, updated_at);
+create table if not exists harbor_story_suggestions (
+  story_id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  profession varchar(40),
+  skills varchar(400) not null default '',
+  traits varchar(200) not null default '',
+  life_event varchar(24),
+  dismissed boolean not null default false,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists harbor_story_suggestions_account on harbor_story_suggestions(account_id, updated_at);
+create table if not exists savour_story_hints (
+  story_id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  occasion varchar(24),
+  style_words varchar(200) not null default '',
+  updated_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists savour_story_hints_account on savour_story_hints(account_id, updated_at);
+-- Harbor auto-apply: an application Harbor drafted for one matched job. Nothing is sent until the person approves
+-- that exact text (approved_hash is the SHA-256 of the cover letter they approved); the sending agent may only
+-- read rows whose text still matches it. Status: DRAFT, APPROVED, SENT, NEEDS_YOU, SKIPPED.
+create table if not exists harbor_auto_apply (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  job_id varchar(200) not null references harbor_jobs(id),
+  status varchar(16) not null,
+  score int not null,
+  cover_letter varchar(6000) not null,
+  written_by varchar(40) not null,
+  approved_hash varchar(64),
+  approved_at timestamp with time zone,
+  sent_at timestamp with time zone,
+  agent_note varchar(1000),
+  created_at timestamp with time zone not null default current_timestamp,
+  updated_at timestamp with time zone not null default current_timestamp,
+  unique(account_id, job_id)
+);
+-- Harbor hiring assistant: the person's standing rules for finding roles to draft applications for.
+create table if not exists harbor_hiring_assistant (
+  account_id varchar(36) primary key references accounts(id),
+  min_score int not null,
+  countries varchar(200) not null default '',
+  keywords varchar(200) not null default '',
+  per_run int not null,
+  updated_at timestamp with time zone not null default current_timestamp
+);
+-- The person's own switch: letters for roles that fit the rules are approved without a tap (off by default).
+alter table harbor_hiring_assistant add column if not exists auto_approve boolean not null default false;
+-- Echo grammar vector search (ADR-0003 §6): one vector per grammar point, re-made only when its text or model changes.
+create table if not exists echo_grammar_vectors (
+  point_id varchar(120) primary key,
+  language_code varchar(8) not null,
+  text_hash varchar(64) not null,
+  model varchar(120) not null,
+  dimension integer not null,
+  vector text not null,
+  created_at timestamp with time zone not null default current_timestamp
+);

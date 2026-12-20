@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.functional.housing",
   "sortOrder": 25,
+  "story": {
+    "title": "En annonce",
+    "text": "Ana har fundet en annonce. Hun ringer til udlejeren. „Hvor meget er huslejen?“ „7.500 kroner om måneden plus forbrug.“ „Hvor mange værelser er der?“ „To værelser og et stort køkken.“ „Hvornår kan jeg flytte ind?“ „Den første marts.“ Ana vil gerne se lejligheden på fredag.",
+    "translation": "Ana has found an advert. She calls the landlord. “How much is the rent?” “7,500 kroner a month plus utilities.” “How many rooms are there?” “Two rooms and a big kitchen.” “When can I move in?” “On the first of March.” Ana would like to see the flat on Friday."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

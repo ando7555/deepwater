@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.noun.plural-masculine-personal",
   "sortOrder": 26,
+  "story": {
+    "title": "Międzynarodowy zespół",
+    "text": "W firmie Daniela pracują programiści z wielu krajów. Są tam Polacy, Niemcy, Ukraińcy i dwaj Duńczycy. Szefowie są Polakami, a projektanci są Włochami. Wszyscy pracownicy rozmawiają po angielsku, ale Daniel woli mówić po polsku.",
+    "translation": "Programmers from many countries work in Daniel's company. There are Poles, Germans, Ukrainians and two Danes. The bosses are Polish, and the designers are Italian. All the employees talk in English, but Daniel prefers to speak Polish."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

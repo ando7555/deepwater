@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.noun.gender",
   "sortOrder": 2,
+  "story": {
+    "title": "Nowe mieszkanie",
+    "text": "To jest moje mieszkanie. Ten pokój jest mały, ale ta kuchnia jest duża. To okno jest stare. Ten stół jest nowy, a ta lampa jest piękna. Pani Ewa przynosi mi krzesło i kwiatek.",
+    "translation": "This is my flat. This room is small, but this kitchen is big. This window is old. This table is new, and this lamp is beautiful. Mrs Ewa brings me a chair and a little flower."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

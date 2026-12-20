@@ -38,6 +38,18 @@ Subject: $ARGUMENTS
 - **Keep score openly.** After every 3-4 questions, show a short list: *holds*, *weak*,
   *unknown*, *decided just now*.
 
+## Unattended mode (agent against agent)
+
+When another agent hands you a spec to grill with no person present (for example the `story`
+skill in CI), the rules change in three ways and stay the same otherwise:
+
+- Ask your questions in one list per area, not one per message, and have the author answer them
+  all from **evidence only** (a file and line, a test, the ticket text, an owner comment).
+- An answer without evidence is not "weak": it is **Unknown**, and it becomes an open decision
+  for the owner with the author's recommended option. Never accept "I think".
+- You never decide for the owner. Stop after the question bank is covered or 15 questions, and
+  return the grill record as text; the author puts it in the spec.
+
 ## The question bank (pick, do not recite)
 
 | Area | Questions that usually find the hole |

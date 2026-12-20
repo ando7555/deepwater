@@ -1,0 +1,58 @@
+{
+  "id": "es-a1-02-genero",
+  "languageCode": "es",
+  "title": "El piso, la casa: gender and plural",
+  "level": "A1 · Primeros pasos",
+  "topic": "Gender and plural",
+  "objective": "Use el, la, un, una, make nouns plural and make adjectives agree.",
+  "explanation": "Every Spanish noun is masculine or feminine. Most nouns in -o are masculine (el piso, un libro) and most in -a are feminine (la casa, una mesa). Learn the exceptions with their article: el día, el mapa, el problema, la mano. Nouns in -ción and -dad are feminine: la canción, la ciudad. Plural: add -s after a vowel (las casas) and -es after a consonant (las ciudades, los balcones). Articles: el/la → los/las, un/una → unos/unas. Adjectives agree with the noun: un piso pequeño, una cocina pequeña.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.nouns.gender",
+  "sortOrder": 2,
+  "story": {
+    "title": "El piso de Emma",
+    "text": "El piso de Emma es pequeño, pero bonito. Tiene una cocina, un baño y dos habitaciones. La terraza es grande y tiene unas plantas. Pero hay un problema: el ventilador no funciona, y en Valencia hace mucho calor. Doña Carmen trae un ventilador nuevo.",
+    "translation": "Emma's flat is small but pretty. It has a kitchen, a bathroom and two bedrooms. The terrace is big and has some plants. But there is a problem: the fan does not work, and it is very hot in Valencia. Doña Carmen brings a new fan."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "___ problema",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: problema ends in -a but is masculine: el problema.",
+      "feedbackIncorrect": "problema is one of the masculine exceptions: el problema.",
+      "options": [
+        {
+          "key": "A",
+          "text": "el"
+        },
+        {
+          "key": "B",
+          "text": "la"
+        },
+        {
+          "key": "C",
+          "text": "los"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Make it plural: la ciudad → las ___",
+      "expectedAnswer": "ciudades",
+      "feedbackCorrect": "Correct: after a consonant add -es.",
+      "feedbackIncorrect": "After a consonant add -es: ciudades."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: una cocina ___ (pequeño)",
+      "expectedAnswer": "pequeña",
+      "feedbackCorrect": "Correct: the adjective agrees: pequeña.",
+      "feedbackIncorrect": "cocina is feminine, so pequeña."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe your room or flat in four sentences with el, la, un and una."
+    }
+  ]
+}

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.subclause.adverb",
   "sortOrder": 30,
+  "story": {
+    "title": "Sofie og fredagsbaren",
+    "text": "Ana har fået en ny kollega, Sofie. Sofie spørger, om Ana vil med til fredagsbar. Ana siger nej, fordi hun ikke har tid. Hun siger, at hun altid læser dansk om fredagen. Sofie griner: „Hvis du aldrig kommer med, lærer du ikke rigtigt dansk!“",
+    "translation": "Ana has a new colleague, Sofie. Sofie asks if Ana wants to come to the Friday bar. Ana says no, because she does not have time. She says that she always studies Danish on Fridays. Sofie laughs: “If you never come along, you won't really learn Danish!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

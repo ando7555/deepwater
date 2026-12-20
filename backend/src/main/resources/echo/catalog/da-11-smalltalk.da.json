@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.functional.small-talk",
   "sortOrder": 11,
+  "story": {
+    "title": "Sikke et vejr",
+    "text": "Mandag morgen møder Ana Mikkel på trappen. „Hej! Hvordan går det?“ „Det går godt, tak. Og dig?“ „Fint! Sikke et vejr, hva'?“ „Ja, det blæser meget i dag.“ „Det er Danmark,“ griner Mikkel.",
+    "translation": "On Monday morning Ana meets Mikkel on the stairs. “Hi! How are you?” “Fine, thanks. And you?” “Good! What weather, eh?” “Yes, it is very windy today.” “That is Denmark,” Mikkel laughs."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

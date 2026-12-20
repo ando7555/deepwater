@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.exam.b1-overview",
   "sortOrder": 33,
+  "story": {
+    "title": "Daniel zapisuje się na egzamin",
+    "text": "Daniel chce zdać egzamin B1 z polskiego. Kasia wyjaśnia: „Egzamin ma pięć części: słuchanie, czytanie, gramatykę, pisanie i mówienie. Pisz długopisem, nie ołówkiem!” Daniel robi plan: codziennie jeden test i trochę rozmowy z panią Ewą.",
+    "translation": "Daniel wants to pass the B1 Polish exam. Kasia explains: “The exam has five parts: listening, reading, grammar, writing and speaking. Write in pen, not pencil!” Daniel makes a plan: one test every day and a bit of conversation with Mrs Ewa."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

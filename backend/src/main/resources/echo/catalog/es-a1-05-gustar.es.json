@@ -1,0 +1,58 @@
+{
+  "id": "es-a1-05-gustar",
+  "languageCode": "es",
+  "title": "Me gusta, me gustan",
+  "level": "A1 · Primeros pasos",
+  "topic": "Likes",
+  "objective": "Say what you like and love with gustar and encantar.",
+  "explanation": "gustar works backwards: the thing you like is the subject. Me gusta el café (the coffee pleases me). With a plural thing the verb is plural: Me gustan las naranjas. With a verb: Me gusta bailar. The person goes first: me, te, le, nos, os, les. To stress or make clear who: A mí me gusta … / A Emma le gusta la playa. encantar (to love) works the same way: Me encanta Valencia. To agree: A mí también. / A mí tampoco.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.verbs.gustar",
+  "sortOrder": 5,
+  "story": {
+    "title": "Las Fallas",
+    "text": "En marzo, Valencia celebra las Fallas. A Emma le encantan los monumentos de colores. Le gusta mucho la música, pero no le gustan los petardos: ¡hacen mucho ruido! Javier se ríe: «A mí me encanta el ruido.» Doña Carmen prepara buñuelos. «¿Te gustan?» «¡Me encantan!»",
+    "translation": "In March, Valencia celebrates the Fallas. Emma loves the colourful monuments. She really likes the music, but she does not like the firecrackers: they make so much noise! Javier laughs: “I love the noise.” Doña Carmen makes fritters. “Do you like them?” “I love them!”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Me ___ las fiestas.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: las fiestas is plural → gustan.",
+      "feedbackIncorrect": "The thing you like is plural, so gustan.",
+      "options": [
+        {
+          "key": "A",
+          "text": "gusta"
+        },
+        {
+          "key": "B",
+          "text": "gustan"
+        },
+        {
+          "key": "C",
+          "text": "gusto"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: A Emma ___ gusta la playa.",
+      "expectedAnswer": "le",
+      "feedbackCorrect": "Correct: a ella → le.",
+      "feedbackIncorrect": "For she/he use le: A Emma le gusta …"
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Me ___ bailar. (encantar)",
+      "expectedAnswer": "encanta",
+      "feedbackCorrect": "Correct: with a verb, use the singular: encanta.",
+      "feedbackIncorrect": "With an infinitive use the singular: me encanta bailar."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three things you like and one thing you don't like, and say why."
+    }
+  ]
+}

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.writing.email",
   "sortOrder": 36,
+  "story": {
+    "title": "Tak for samtalen",
+    "text": "Efter samtalen skriver Ana en mail: „Kære Mette. Tak for en god samtale i dag. Jeg vil gerne høre, hvornår I forventer at have et svar. Jeg ser frem til at høre fra jer. Venlig hilsen Ana Morales.“ Tre dage senere får hun svaret: Hun har fået jobbet!",
+    "translation": "After the interview Ana writes an email: “Dear Mette. Thank you for a good interview today. I would like to know when you expect to have an answer. I look forward to hearing from you. Kind regards, Ana Morales.” Three days later she gets the answer: she has got the job!"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -16,8 +16,11 @@ import Amber from './amber/Amber.jsx';
 import Workspace from './workspace/Workspace.jsx';
 import Home from './Home.jsx';
 import Savour from './savour/Savour.jsx';
+import StoryPage from './story/StoryPage.jsx';
+import StoryLesson from './story/StoryLesson.jsx';
 import AiNewsFeed from './news/AiNewsFeed.jsx';
 import CourseManager from './course/CourseManager.jsx';
+import StoryEpisode from './course/StoryEpisode.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
 import Auth from './Auth.jsx';
@@ -124,9 +127,9 @@ function App() {
   }, []);
 
   /** Switching product starts clean: a banner from Echo does not follow you into Harbor. */
-  function chooseProduct(next) {
+  function chooseProduct(next, nextTab) {
     setError(''); setNotice(''); setCourseOpen(false); setProduct(next);
-    if (next === 'echo') setTab(current => (current === 'profile' ? 'today' : current));
+    if (next === 'echo') setTab(current => nextTab || (current === 'profile' ? 'today' : current));
     window.scrollTo({ top: 0 });
   }
 
@@ -377,6 +380,7 @@ function App() {
     {screen === 'ask' && <AskDeepwater page onClose={() => chooseProduct('home')} />}
     {screen === 'workspace' && <Workspace onClose={() => chooseProduct('home')} />}
     {screen === 'savour' && <Savour user={user} />}
+    {screen === 'story' && <StoryPage onOpen={chooseProduct} />}
     {screen === 'echo' && <>
     {!home && (homeError ? <ErrorState title={`${productName('echo')} didn’t load`} error={homeError} onRetry={loadHome} /> : <Loading label="Loading your Echo workspace…" />)}
     {home && tab !== 'profile' && <div className="echo-toolbar">
@@ -429,6 +433,10 @@ function App() {
       {tab === 'cards' && <PhraseCards cards={cards} languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)}
         busy={busy} onSave={saveCard} onSaveMany={saveCards} onReview={reviewCard} onDelete={deleteCard} />}
 
+      {tab === 'story' && <StoryLesson key={home.profile.languageCode} languageCode={home.profile.languageCode}
+        onCardsSaved={code => { if (code === home.profile.languageCode) loadCards(); }}
+        onExam={id => { setExamId(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
+
       {tab === 'writing' && <WritingPractice languageCode={home.profile.languageCode} languageName={languageName(home.profile.languageCode)} />}
 
       {tab === 'progress' && <CalmProgress home={home} cards={cards} />}
@@ -454,6 +462,7 @@ function App() {
             <div className="lesson-topline"><span className="pill">{lesson.level}</span><span className="pill soft">{lesson.topic}</span></div>
             <h2>{lesson.title}</h2>
             <p className="objective">{lesson.objective}</p>
+            <StoryEpisode story={lesson.story} languageCode={home.profile.languageCode} />
             {lesson.audio && <section className="audio-experience" aria-labelledby={`audio-title-${lesson.id}`}>
               <div className="audio-heading"><div><p className="eyebrow">{lesson.audio.mediaType === 'MUSIC' ? 'ECHO · MUSIC LISTENING' : 'ECHO · PODCAST LISTENING'}</p><h3 id={`audio-title-${lesson.id}`}>{lesson.audio.sourceTitle}</h3><p>By {lesson.audio.creator}</p></div><span className="pill">{BAND_LABELS[lesson.audio.editorialBand]}</span></div>
               {home.recommendedAudioLessonId === lesson.id && <div className="audio-reason"><b>Why Echo suggested this</b><p>{home.recommendedAudioReason}</p></div>}
@@ -497,7 +506,7 @@ function App() {
     </>}
     </>}
     {screen === 'harbor' && <Harbor onOpenEcho={() => chooseProduct('echo')} />}
-    {screen === 'amber' && <Amber onOpenProfile={openProfile} />}
+    {screen === 'amber' && <Amber onOpenProfile={openProfile} onOpenStory={() => chooseProduct('story')} />}
     </ErrorBoundary>}
     {!courseOpen && screen === 'echo' && home && (tab === 'profile' || (!home.onboarded && !examId)) && <DeleteAccount email={user.email} onDeleted={logout} />}
     <footer>{BRAND.name} · {BRAND.tagline}</footer>

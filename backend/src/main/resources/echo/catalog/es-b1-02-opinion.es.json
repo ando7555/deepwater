@@ -1,0 +1,58 @@
+{
+  "id": "es-b1-02-opinion",
+  "languageCode": "es",
+  "title": "Creo que, no creo que: giving opinions",
+  "level": "B1 · Trabajo y examen",
+  "topic": "Opinions",
+  "objective": "Give and contrast opinions, with the indicative after creo que and the subjunctive after no creo que.",
+  "explanation": "Positive opinion verbs take the indicative: Creo que es una buena idea. Pienso que tienes razón. Me parece que … When you negate them, the verb goes into the subjunctive: No creo que sea una buena idea. No pienso que tengas razón. Value judgements always take the subjunctive: Es importante que …, Es mejor que … Useful phrases for a discussion: En mi opinión …, Estoy de acuerdo con …, No estoy de acuerdo porque …, Por un lado … por otro lado …",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.functional.opinion",
+  "sortOrder": 21,
+  "story": {
+    "title": "¿Teletrabajo?",
+    "text": "En la reunión, el equipo discute el teletrabajo. «Creo que es una buena idea», dice Emma. «En casa trabajamos mejor.» Paula no está de acuerdo: «No creo que sea bueno para el equipo. Es importante que nos veamos.» Al final deciden: dos días en casa y tres en la oficina.",
+    "translation": "At the meeting, the team discusses working from home. “I think it is a good idea,” Emma says. “We work better at home.” Paula does not agree: “I don't think it is good for the team. It is important that we see each other.” In the end they decide: two days at home and three in the office."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "No creo que ___ tan difícil.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: no creo que → subjunctive.",
+      "feedbackIncorrect": "After no creo que use the subjunctive: sea.",
+      "options": [
+        {
+          "key": "A",
+          "text": "es"
+        },
+        {
+          "key": "B",
+          "text": "sea"
+        },
+        {
+          "key": "C",
+          "text": "ser"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Creo que Javier ___ razón. (tener)",
+      "expectedAnswer": "tiene",
+      "feedbackCorrect": "Correct: creo que → indicative.",
+      "feedbackIncorrect": "After creo que use the indicative: tiene."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Es mejor que ___ en bici. (ir, nosotros)",
+      "expectedAnswer": "vayamos",
+      "feedbackCorrect": "Correct: es mejor que → subjunctive: vayamos.",
+      "feedbackIncorrect": "Value judgements take the subjunctive; ir → vayamos."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Is it a good idea to work four days a week? Give your opinion in five sentences with creo que, no creo que and por un lado … por otro lado."
+    }
+  ]
+}

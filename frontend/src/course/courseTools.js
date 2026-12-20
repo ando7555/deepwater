@@ -17,6 +17,17 @@ export const COURSE_LEVELS = {
     { band: 'B2', title: 'Styl i urzędy', goal: 'Use the passive, the conditional and adverbial participles, and write formally to offices and employers.' },
     { band: 'C1', title: 'Precyzja', goal: 'Idioms, advanced argument and verbs of motion with prefixes.' },
   ],
+  de: [
+    { band: 'A0', title: 'Erste Wörter', goal: 'Say who you are with sein and learn every noun with der, die or das.' },
+    { band: 'A1', title: 'Ankommen', goal: 'Order in a café, put the verb second, say no with nicht and kein, and use separable verbs.' },
+    { band: 'A2', title: 'Alltag', goal: 'Tell what you did, use the dative, say what you can and must do, and join sentences with weil and dass.' },
+    { band: 'B1', title: 'Arbeit und Prüfung', goal: 'Tell a story in the past, describe people at work, make polite requests, write emails and know the Goethe-Zertifikat B1.' },
+  ],
+  es: [
+    { band: 'A1', title: 'Primeros pasos', goal: 'Introduce yourself, use el and la, choose ser or estar, and say what you like.' },
+    { band: 'A2', title: 'La vida diaria', goal: 'Tell what happened, what you have done and what you used to do, and make plans.' },
+    { band: 'B1', title: 'Trabajo y examen', goal: 'Use the subjunctive, give opinions, write a formal email and know the DELE B1.' },
+  ],
 };
 
 /** "A2 · everyday life" → "A2". Matches EchoCourseService.bandOf on the server. */

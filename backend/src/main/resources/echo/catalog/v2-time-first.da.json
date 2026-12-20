@@ -9,6 +9,11 @@
   "sourceReference": "Notion export: 5 August lesson; source example: “I dag arbejder jeg hjemme.”",
   "skillKey": "danish.main-clause.v2",
   "sortOrder": 8,
+  "story": {
+    "title": "En fridag ved havnen",
+    "text": "I dag har Ana fri. Om morgenen går hun en tur ved havnen. Klokken ti møder hun Mikkel. Om eftermiddagen køber de ind. I aften laver de mad sammen.",
+    "translation": "Today Ana has the day off. In the morning she goes for a walk by the harbour. At ten she meets Mikkel. In the afternoon they do the shopping. Tonight they cook together."
+  },
   "exercises": [
     {
       "taskType": "SELECT",
@@ -17,9 +22,18 @@
       "feedbackCorrect": "Correct. “I dag” is the first constituent; “arbejder” is the finite verb in the second.",
       "feedbackIncorrect": "Look for the finite verb immediately after the opening time phrase. The target pattern is “I dag arbejder jeg hjemme.”",
       "options": [
-        { "key": "A", "text": "I dag arbejder jeg hjemme." },
-        { "key": "B", "text": "I dag jeg arbejder hjemme." },
-        { "key": "C", "text": "Jeg i dag arbejder hjemme." }
+        {
+          "key": "A",
+          "text": "I dag arbejder jeg hjemme."
+        },
+        {
+          "key": "B",
+          "text": "I dag jeg arbejder hjemme."
+        },
+        {
+          "key": "C",
+          "text": "Jeg i dag arbejder hjemme."
+        }
       ]
     },
     {

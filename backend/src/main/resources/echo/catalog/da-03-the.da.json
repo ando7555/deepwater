@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.noun.definite",
   "sortOrder": 3,
+  "story": {
+    "title": "Køleskabet i kælderen",
+    "text": "Ana og Mikkel går ned i kælderen. Køleskabet står ved døren. Lampen virker ikke, men Mikkel har en lommelygte. De bærer køleskabet op ad trappen. Bagefter drikker de kaffen på altanen.",
+    "translation": "Ana and Mikkel go down to the basement. The fridge stands by the door. The lamp does not work, but Mikkel has a torch. They carry the fridge up the stairs. Afterwards they drink the coffee on the balcony."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

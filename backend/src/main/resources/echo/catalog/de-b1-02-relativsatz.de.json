@@ -1,0 +1,58 @@
+{
+  "id": "de-b1-02-relativsatz",
+  "languageCode": "de",
+  "title": "Der Kollege, der neben mir sitzt: relative clauses",
+  "level": "B1 · Arbeit und Prüfung",
+  "topic": "Relative clauses",
+  "objective": "Describe people and things with der, die, das as relative pronouns.",
+  "explanation": "A relative clause adds information about a noun. The relative pronoun takes the gender and number of the noun, but its case comes from its job inside the relative clause, and the verb goes to the end. Der Kollege, der neben mir sitzt (nominative). Der Kollege, den ich mag (accusative). Der Kollege, dem ich helfe (dative). Die Firma, die … / das Projekt, das … / die Leute, die … The dative plural is denen: die Kunden, denen wir schreiben. With a preposition: die Stadt, in der ich wohne.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.syntax.relative",
+  "sortOrder": 21,
+  "story": {
+    "title": "Das Team",
+    "text": "Lucas zeigt Mia ein Foto von seinem Team. „Das ist Jonas, der neben mir sitzt. Das ist Frau Wolf, die das Projekt leitet. Und das ist der Kaffeeautomat, den alle lieben!“ Mia fragt: „Und das Projekt, an dem du arbeitest?“ „Eine App für Menschen, die neu in Deutschland sind.“",
+    "translation": "Lucas shows Mia a photo of his team. “This is Jonas, who sits next to me. This is Mrs Wolf, who leads the project. And this is the coffee machine that everyone loves!” Mia asks: “And the project you are working on?” “An app for people who are new in Germany.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Das ist der Kollege, ___ ich jeden Tag helfe.",
+      "expectedAnswer": "C",
+      "feedbackCorrect": "Right: helfen takes the dative → dem.",
+      "feedbackIncorrect": "helfen takes the dative, so the pronoun is dem.",
+      "options": [
+        {
+          "key": "A",
+          "text": "der"
+        },
+        {
+          "key": "B",
+          "text": "den"
+        },
+        {
+          "key": "C",
+          "text": "dem"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Das ist die Firma, ___ mich eingestellt hat.",
+      "expectedAnswer": "die",
+      "feedbackCorrect": "Correct: die Firma is the subject → die.",
+      "feedbackIncorrect": "die Firma is feminine and the subject of the clause: die."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Das Projekt, an ___ ich arbeite, ist neu.",
+      "expectedAnswer": "dem",
+      "feedbackCorrect": "Correct: an + dative, das Projekt → dem.",
+      "feedbackIncorrect": "arbeiten an takes the dative: an dem."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe three people at your work or school with one relative clause each."
+    }
+  ]
+}

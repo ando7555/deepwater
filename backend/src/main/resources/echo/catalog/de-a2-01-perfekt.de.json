@@ -1,0 +1,58 @@
+{
+  "id": "de-a2-01-perfekt",
+  "languageCode": "de",
+  "title": "Ich habe gemacht, ich bin gefahren: the Perfekt",
+  "level": "A2 · Alltag",
+  "topic": "Past: Perfekt",
+  "objective": "Tell what you did with haben or sein and the past participle.",
+  "explanation": "In speech, Germans tell the past with the Perfekt: haben or sein in position two and the past participle at the end. Regular verbs: ge- + stem + -t: machen → gemacht, kaufen → gekauft. Many common verbs are irregular: essen → gegessen, sehen → gesehen, trinken → getrunken. Use sein with verbs of movement or change of state: fahren → ich bin gefahren, gehen → ich bin gegangen, also kommen, fliegen, aufstehen and bleiben. Separable verbs put ge in the middle: eingekauft, angerufen. Verbs ending in -ieren and verbs with be-, ver- or er- take no ge: studiert, besucht, verstanden.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.past.perfekt",
+  "sortOrder": 10,
+  "story": {
+    "title": "Wochenende in Hamburg",
+    "text": "Am Wochenende ist Lucas mit Mia nach Hamburg gefahren. Sie haben den Hafen gesehen und Fischbrötchen gegessen. Am Abend sind sie an der Elbe spazieren gegangen. Am Sonntag hat es geregnet, also haben sie ein Museum besucht. Lucas hat viele Fotos gemacht.",
+    "translation": "At the weekend Lucas went to Hamburg with Mia. They saw the harbour and ate fish rolls. In the evening they went for a walk by the Elbe. On Sunday it rained, so they visited a museum. Lucas took lots of photos."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Gestern ___ ich nach Hamburg gefahren.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: fahren is movement, so sein: ich bin gefahren.",
+      "feedbackIncorrect": "Verbs of movement take sein: ich bin gefahren.",
+      "options": [
+        {
+          "key": "A",
+          "text": "habe"
+        },
+        {
+          "key": "B",
+          "text": "bin"
+        },
+        {
+          "key": "C",
+          "text": "war"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Ich habe eine Pizza ___. (essen)",
+      "expectedAnswer": "gegessen",
+      "feedbackCorrect": "Correct: essen → gegessen.",
+      "feedbackIncorrect": "essen is irregular: gegessen."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Wir haben am Samstag ___. (einkaufen)",
+      "expectedAnswer": "eingekauft",
+      "feedbackCorrect": "Correct: ge goes in the middle: eingekauft.",
+      "feedbackIncorrect": "Separable verbs put ge between prefix and stem: eingekauft."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write five sentences about your last weekend in the Perfekt. Use at least two verbs with sein."
+    }
+  ]
+}

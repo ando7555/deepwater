@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.conjunction.basic",
   "sortOrder": 27,
+  "story": {
+    "title": "Ana flytter",
+    "text": "Ana tager lejligheden, fordi den er lys og billig. Den ligger tæt på skoven, men den er langt fra hendes arbejde. Når hun flytter, hjælper Mikkel og hans søster. Da de er færdige, spiser de pizza på gulvet, for Ana har ikke noget bord endnu.",
+    "translation": "Ana takes the flat because it is bright and cheap. It is close to the forest, but it is far from her work. When she moves, Mikkel and his sister help. When they are done, they eat pizza on the floor, because Ana does not have a table yet."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

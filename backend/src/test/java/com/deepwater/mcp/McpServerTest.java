@@ -26,23 +26,42 @@ import tools.jackson.databind.ObjectMapper;
 @AutoConfigureTestRestTemplate
 class McpServerTest {
     private static final ObjectMapper JSON = new ObjectMapper();
-    @Autowired TestRestTemplate http;
-    @Autowired EchoService echo;
-    @Autowired PlatformService platform;
+
+    @Autowired
+    TestRestTemplate http;
+
+    @Autowired
+    EchoService echo;
+
+    @Autowired
+    PlatformService platform;
 
     @Test
     void refusesCallsWithoutADeepwaterSession() {
         var response = post(null, rpc(1, "tools/list", Map.of()));
         assertThat(response.getStatusCode().value()).isEqualTo(401);
         assertThat(response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer");
-        assertThat(post("not-a-real-token", rpc(1, "tools/list", Map.of())).getStatusCode().value()).isEqualTo(401);
+        assertThat(post("not-a-real-token", rpc(1, "tools/list", Map.of()))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(401);
     }
 
     @Test
     void handshakeAndToolListFollowTheProtocol() throws Exception {
         String token = register("Mcp Tester");
-        JsonNode init = body(post(token, rpc(1, "initialize", Map.of("protocolVersion", "2025-06-18",
-                "capabilities", Map.of(), "clientInfo", Map.of("name", "test", "version", "1")))));
+        JsonNode init = body(post(
+                token,
+                rpc(
+                        1,
+                        "initialize",
+                        Map.of(
+                                "protocolVersion",
+                                "2025-06-18",
+                                "capabilities",
+                                Map.of(),
+                                "clientInfo",
+                                Map.of("name", "test", "version", "1")))));
         assertThat(init.get("id").asInt()).isEqualTo(1);
         assertThat(init.at("/result/protocolVersion").asString()).isEqualTo("2025-06-18");
         assertThat(init.at("/result/serverInfo/name").asString()).isEqualTo("deepwater");
@@ -50,15 +69,29 @@ class McpServerTest {
 
         // An unknown version gets the newest one we speak.
         JsonNode other = body(post(token, rpc(2, "initialize", Map.of("protocolVersion", "1999-01-01"))));
-        assertThat(other.at("/result/protocolVersion").asString()).isEqualTo(McpController.PROTOCOL_VERSIONS.getFirst());
+        assertThat(other.at("/result/protocolVersion").asString())
+                .isEqualTo(McpController.PROTOCOL_VERSIONS.getFirst());
 
         var notification = new HashMap<String, Object>(Map.of("jsonrpc", "2.0", "method", "notifications/initialized"));
         assertThat(post(token, notification).getStatusCode().value()).isEqualTo(202);
 
         JsonNode tools = body(post(token, rpc(3, "tools/list", Map.of()))).at("/result/tools");
-        assertThat(tools.findValuesAsString("name")).containsExactly("echo_overview", "echo_cards", "echo_add_card",
-                "harbor_find_jobs", "harbor_applications", "polish_b1_results", "danish_pd3_results", "german_b1_results",
-                "amber_my_profile");
+        assertThat(tools.findValuesAsString("name"))
+                .containsExactly(
+                        "echo_overview",
+                        "echo_cards",
+                        "echo_add_card",
+                        "harbor_find_jobs",
+                        "harbor_applications",
+                        "polish_b1_results",
+                        "danish_pd3_results",
+                        "german_b1_results",
+                        "amber_my_profile",
+                        "harbor_apply_queue",
+                        "harbor_apply_report",
+                        "tell_story",
+                        "story_to_lesson",
+                        "my_story_signals");
         for (JsonNode tool : tools) {
             assertThat(tool.at("/inputSchema/type").asString()).isEqualTo("object");
             assertThat(tool.get("description").asString()).isNotBlank();
@@ -66,9 +99,16 @@ class McpServerTest {
         // Nothing about other Amber members is offered.
         assertThat(tools.toString()).doesNotContain("amber_suggestions", "amber_messages");
 
-        assertThat(body(post(token, rpc(4, "nope/nope", Map.of()))).at("/error/code").asInt()).isEqualTo(-32601);
-        assertThat(body(post(token, rpc(5, "tools/call", Map.of("name", "nope")))).at("/error/code").asInt()).isEqualTo(-32602);
-        assertThat(http.getForEntity("/mcp", String.class).getStatusCode().value()).isEqualTo(405);
+        assertThat(body(post(token, rpc(4, "nope/nope", Map.of())))
+                        .at("/error/code")
+                        .asInt())
+                .isEqualTo(-32601);
+        assertThat(body(post(token, rpc(5, "tools/call", Map.of("name", "nope"))))
+                        .at("/error/code")
+                        .asInt())
+                .isEqualTo(-32602);
+        assertThat(http.getForEntity("/mcp", String.class).getStatusCode().value())
+                .isEqualTo(405);
     }
 
     @Test
@@ -88,7 +128,10 @@ class McpServerTest {
 
         JsonNode annaCards = text(call(anna, "echo_cards", Map.of("dueOnly", false)));
         assertThat(annaCards.get("count").asInt()).isEqualTo(1);
-        assertThat(text(call(bo, "echo_cards", Map.of("dueOnly", false))).get("count").asInt()).isZero();
+        assertThat(text(call(bo, "echo_cards", Map.of("dueOnly", false)))
+                        .get("count")
+                        .asInt())
+                .isZero();
 
         // A rule saying no comes back as a tool error the assistant can read, not a crash.
         JsonNode missing = call(anna, "echo_add_card", Map.of("front", "hej"));
@@ -99,13 +142,26 @@ class McpServerTest {
     @Test
     void readToolsAnswerForANewMember() throws Exception {
         String token = register("Newcomer");
-        assertThat(text(call(token, "echo_overview", Map.of())).has("nextAction")).isTrue();
+        assertThat(text(call(token, "echo_overview", Map.of())).has("nextAction"))
+                .isTrue();
         JsonNode jobs = text(call(token, "harbor_find_jobs", Map.of("max", 3, "visa", "OPEN_TO_ME")));
         assertThat(jobs.get("jobs").size()).isLessThanOrEqualTo(3);
-        assertThat(text(call(token, "harbor_applications", Map.of())).get("applications").isArray()).isTrue();
-        assertThat(text(call(token, "polish_b1_results", Map.of())).get("attempts").isArray()).isTrue();
-        assertThat(text(call(token, "danish_pd3_results", Map.of())).get("attempts").isArray()).isTrue();
-        assertThat(text(call(token, "german_b1_results", Map.of())).get("attempts").isArray()).isTrue();
+        assertThat(text(call(token, "harbor_applications", Map.of()))
+                        .get("applications")
+                        .isArray())
+                .isTrue();
+        assertThat(text(call(token, "polish_b1_results", Map.of()))
+                        .get("attempts")
+                        .isArray())
+                .isTrue();
+        assertThat(text(call(token, "danish_pd3_results", Map.of()))
+                        .get("attempts")
+                        .isArray())
+                .isTrue();
+        assertThat(text(call(token, "german_b1_results", Map.of()))
+                        .get("attempts")
+                        .isArray())
+                .isTrue();
         JsonNode amber = text(call(token, "amber_my_profile", Map.of()));
         assertThat(amber.get("joined").asBoolean()).isFalse();
     }
@@ -121,10 +177,19 @@ class McpServerTest {
         profile.put("intents", List.of("FRIENDS"));
         profile.put("interests", List.of("Jazz"));
         profile.put("visible", true);
-        assertThat(http.exchange("/api/v1/amber/profile", HttpMethod.PUT, new HttpEntity<>(profile, headers(mia)), String.class)
-                .getStatusCode().value()).isEqualTo(200);
+        assertThat(http.exchange(
+                                "/api/v1/amber/profile",
+                                HttpMethod.PUT,
+                                new HttpEntity<>(profile, headers(mia)),
+                                String.class)
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(200);
 
-        assertThat(text(call(mia, "amber_my_profile", Map.of())).get("displayName").asString()).isEqualTo("Mia");
+        assertThat(text(call(mia, "amber_my_profile", Map.of()))
+                        .get("displayName")
+                        .asString())
+                .isEqualTo("Mia");
         String stranger = register("Stranger");
         JsonNode theirs = text(call(stranger, "amber_my_profile", Map.of()));
         assertThat(theirs.get("joined").asBoolean()).isFalse();
@@ -168,8 +233,16 @@ class McpServerTest {
     }
 
     private String register(String name) {
-        var body = http.postForObject("/api/v1/auth/register", Map.of("name", name,
-                "email", "mcp-" + UUID.randomUUID() + "@example.test", "password", "A-good-demo-password-2026"), Map.class);
+        var body = http.postForObject(
+                "/api/v1/auth/register",
+                Map.of(
+                        "name",
+                        name,
+                        "email",
+                        "mcp-" + UUID.randomUUID() + "@example.test",
+                        "password",
+                        "A-good-demo-password-2026"),
+                Map.class);
         return (String) body.get("token");
     }
 }

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.future",
   "sortOrder": 14,
+  "story": {
+    "title": "Plany na weekend",
+    "text": "W piątek Kasia pyta: „Co będziesz robić w weekend?” „W sobotę będę sprzątać mieszkanie. W niedzielę pojadę do Zakopanego.” „Będziesz chodzić po górach?” „Tak, będę chodzić cały dzień!”",
+    "translation": "On Friday Kasia asks: “What will you do at the weekend?” “On Saturday I will clean the flat. On Sunday I will go to Zakopane.” “Will you go hiking in the mountains?” “Yes, I will walk all day!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

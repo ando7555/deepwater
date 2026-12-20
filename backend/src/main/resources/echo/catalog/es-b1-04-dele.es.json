@@ -1,0 +1,72 @@
+{
+  "id": "es-b1-04-dele",
+  "languageCode": "es",
+  "title": "El DELE B1: four tests and how to prepare",
+  "level": "B1 · DELE",
+  "topic": "Exam readiness",
+  "objective": "Know the four tests of the DELE B1 and how they are scored.",
+  "explanation": "The DELE B1 diploma is awarded by the Instituto Cervantes and does not expire. It has four tests: reading comprehension (70 minutes), listening comprehension (40 minutes), written expression and interaction (60 minutes, two tasks) and oral expression and interaction (15 minutes plus 15 minutes to prepare, sometimes on another day). Each test gives up to 25 points. The tests form two groups of 50 points, reading with writing and listening with speaking, and you need at least 30 points in each group to pass. Check the current rules and dates at examenes.cervantes.es before you register.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.exam.dele-b1",
+  "sortOrder": 23,
+  "story": {
+    "title": "El día del examen",
+    "text": "Es noviembre y Emma hace el DELE B1. Por la mañana tiene las pruebas de lectura, audición y escritura. Por la tarde hace la prueba oral: habla de su vida en Valencia. Cuando sale, Javier y doña Carmen la esperan con buñuelos. «¿Qué tal?» «¡Creo que he aprobado!»",
+    "translation": "It is November and Emma is taking the DELE B1. In the morning she has the reading, listening and writing tests. In the afternoon she does the oral test: she talks about her life in Valencia. When she comes out, Javier and Doña Carmen are waiting for her with fritters. “How did it go?” “I think I passed!”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "How many points do you need in each group of 50?",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: at least 30 of 50 in each group.",
+      "feedbackIncorrect": "You need at least 30 of 50 in each group.",
+      "options": [
+        {
+          "key": "A",
+          "text": "25"
+        },
+        {
+          "key": "B",
+          "text": "30"
+        },
+        {
+          "key": "C",
+          "text": "40"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which test lasts 70 minutes?",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: reading comprehension is 70 minutes.",
+      "feedbackIncorrect": "Reading is the longest test: 70 minutes.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reading"
+        },
+        {
+          "key": "B",
+          "text": "Listening"
+        },
+        {
+          "key": "C",
+          "text": "Writing"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Who awards the DELE? Instituto ___",
+      "expectedAnswer": "Cervantes",
+      "feedbackCorrect": "Correct: the Instituto Cervantes.",
+      "feedbackIncorrect": "The DELE is awarded by the Instituto Cervantes."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Make your own six-week plan for the DELE B1: what you practise for each test, and when."
+    }
+  ]
+}

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.verb.conditional",
   "sortOrder": 50,
+  "story": {
+    "title": "Hvis jeg havde tid",
+    "text": "Efter prøven sidder Ana og Sofie på en café. „Hvis jeg havde mere tid, ville jeg lære at sejle,“ siger Ana. „Hvis jeg var dig, ville jeg tage et kursus til sommer,“ svarer Sofie. „Og hvis jeg vandt i Lotto, ville jeg købe det gule hus ved vandet,“ griner Ana.",
+    "translation": "After the exam Ana and Sofie are sitting in a café. “If I had more time, I would learn to sail,” Ana says. “If I were you, I would take a course this summer,” Sofie answers. “And if I won the lottery, I would buy the yellow house by the water,” Ana laughs."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

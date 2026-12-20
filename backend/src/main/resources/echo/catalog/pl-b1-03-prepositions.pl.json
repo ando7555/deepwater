@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.preposition.place",
   "sortOrder": 22,
+  "story": {
+    "title": "Gdzie są klucze?",
+    "text": "Daniel nie może znaleźć kluczy. Nie ma ich na stole ani pod stołem. Nie ma ich obok okna. Pani Ewa pomaga szukać. „Może za kanapą?” W końcu znajdują je w lodówce, między mlekiem a masłem!",
+    "translation": "Daniel can't find his keys. They are not on the table or under the table. They are not next to the window. Mrs Ewa helps him look. “Maybe behind the sofa?” In the end they find them in the fridge, between the milk and the butter!"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -8,6 +8,12 @@
   "explanation": "In a German declarative main clause, the finite verb is always in the second constituent position — not the second word, but the second constituent. When a time phrase like \"Heute\" opens the sentence, the verb must still come second and the subject follows it: \"Heute arbeite ich zu Hause.\" This is the same V2 pattern as in Danish. Subordinate clauses and questions follow different rules and should be treated separately.",
   "sourceReference": "Teacher-authored example. V2 rule verified against standard German grammar: the finite verb occupies the second syntactic position in a declarative main clause.",
   "skillKey": "german.main-clause.v2",
+  "sortOrder": 4,
+  "story": {
+    "title": "Montag in Berlin",
+    "text": "Am Montag beginnt Lucas einen Deutschkurs. Um acht Uhr fährt er mit der U-Bahn. Im Kurs lernt er viele neue Wörter. Nach dem Kurs trinkt er einen Kaffee bei Mia. Am Abend telefoniert er mit seiner Mutter.",
+    "translation": "On Monday Lucas starts a German course. At eight o'clock he takes the underground. In the course he learns many new words. After the course he has a coffee at Mia's café. In the evening he talks to his mother on the phone."
+  },
   "exercises": [
     {
       "taskType": "SELECT",
@@ -16,9 +22,18 @@
       "feedbackCorrect": "Correct. \"Heute\" is the first constituent; \"arbeite\" is the finite verb in second position; \"ich\" (subject) follows.",
       "feedbackIncorrect": "The finite verb must come directly after the opening time phrase. The target pattern is \"Heute arbeite ich zu Hause.\"",
       "options": [
-        { "key": "A", "text": "Heute arbeite ich zu Hause." },
-        { "key": "B", "text": "Heute ich arbeite zu Hause." },
-        { "key": "C", "text": "Ich heute arbeite zu Hause." }
+        {
+          "key": "A",
+          "text": "Heute arbeite ich zu Hause."
+        },
+        {
+          "key": "B",
+          "text": "Heute ich arbeite zu Hause."
+        },
+        {
+          "key": "C",
+          "text": "Ich heute arbeite zu Hause."
+        }
       ]
     },
     {

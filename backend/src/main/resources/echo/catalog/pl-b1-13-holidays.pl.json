@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.culture.holidays",
   "sortOrder": 32,
+  "story": {
+    "title": "Wigilia u pani Ewy",
+    "text": "W grudniu pani Ewa zaprasza Daniela na Wigilię. Dwudziestego czwartego grudnia, kiedy na niebie pojawia się pierwsza gwiazdka, wszyscy dzielą się opłatkiem. Na stole jest dwanaście potraw i jedno wolne nakrycie dla gościa. „W Danii jemy kaczkę,” mówi Daniel, „ale barszcz z uszkami bardzo mi smakuje.”",
+    "translation": "In December Mrs Ewa invites Daniel to Christmas Eve. On the twenty-fourth of December, when the first star appears in the sky, everyone shares the Christmas wafer. There are twelve dishes on the table and one empty place for a guest. “In Denmark we eat duck,” Daniel says, “but I really like beetroot soup with little dumplings.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

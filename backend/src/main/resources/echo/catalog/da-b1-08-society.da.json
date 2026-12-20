@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.vocabulary.society",
   "sortOrder": 37,
+  "story": {
+    "title": "Post i e-Boks",
+    "text": "Ana logger på e-Boks med MitID. Der er et brev fra kommunen. Det bekræfter, at hun har meldt flytning, og at hendes CPR-nummer er det samme. Der er også et brev fra Skattestyrelsen om hendes forskudsopgørelse, fordi hun har fået nyt job. Mikkel hjælper hende med de svære ord.",
+    "translation": "Ana logs on to e-Boks with MitID. There is a letter from the municipality. It confirms that she has registered her move and that her CPR number stays the same. There is also a letter from the tax agency about her preliminary income assessment, because she has a new job. Mikkel helps her with the difficult words."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

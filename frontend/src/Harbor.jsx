@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FOCUS_COUNTRIES, NORDICS_AND_SWISS, countryOptions, defaultVisaFilter, resultCountText, visibleCompanies } from './harborFilters.js';
 import { API, restClient } from './app/http.js';
-import { ErrorState, Loading, Notice, Tabs } from './ui/index.jsx';
+import { ErrorState, Icon, Loading, Notice, Tabs } from './ui/index.jsx';
 import HarborMove from './HarborMove.jsx';
 import { LIMITS, OPTIONS, tabsWith } from './app/content.js';
+import { aiLabel, explanationPath, scoreParts, workStyleBadge, workStyleEvidence } from './harborExplain.js';
 
 // Harbor: a talent profile from your CV, matched jobs with visa filters, and your own application tracker.
 
@@ -66,10 +67,59 @@ export default function Harbor({ onOpenEcho }) {
     <Tabs label="Harbor sections" value={view} onChange={setView} items={tabsWith('harbor')} />
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {view === 'move' && <HarborMove onOpenJobs={() => setView('jobs')} onOpenEcho={onOpenEcho} />}
+    {view === 'profile' && <StorySuggestion onSaved={next => { setProfile(next); setError(''); }} />}
     {view === 'profile' && <ProfileView profile={profile} sources={sources} onSaved={next => { setProfile(next); setError(''); }} onDone={() => setView('jobs')} />}
     {view === 'jobs' && <JobsView profile={profile} sources={sources} companies={companies} onSources={setSources} goToProfile={() => setView('profile')} />}
+    {view === 'autoapply' && <AutoApplyView goToProfile={() => setView('profile')} />}
     {view === 'applications' && <ApplicationsView />}
   </div>;
+}
+
+/**
+ * From "Your story", only when the person shares a story with Harbor: a job title, skills and a career story
+ * paragraph. Nothing is saved until the person ticks what they want and confirms.
+ */
+function StorySuggestion({ onSaved }) {
+  const [suggestion, setSuggestion] = useState(null);
+  const [headline, setHeadline] = useState(true);
+  const [skills, setSkills] = useState([]);
+  const [story, setStory] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    harbor('/story').then(next => {
+      if (!next) return;
+      setSuggestion(next); setSkills(next.skills); setStory(next.careerStory ?? ''); setHeadline(Boolean(next.profession));
+    }).catch(() => setSuggestion(null));
+  }, []);
+  if (!suggestion) return null;
+
+  async function confirm() {
+    setBusy(true); setError('');
+    try {
+      onSaved(await harbor('/story/accept', { method: 'POST', body: {
+        storyId: suggestion.storyId, headline: headline ? suggestion.profession : null, skills, careerStory: story.trim() || null,
+      } }));
+      setSuggestion(null);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  async function dismiss() {
+    try { await harbor(`/story/${suggestion.storyId}`, { method: 'DELETE' }); } finally { setSuggestion(null); }
+  }
+
+  return <section className="panel harbor-story" aria-labelledby="harbor-story-title">
+    <h3 id="harbor-story-title"><Icon name="story" size={18} /> From your story</h3>
+    {suggestion.profession && <label className="choice"><input type="checkbox" checked={headline} onChange={e => setHeadline(e.target.checked)} /><span>Headline: <b>{suggestion.profession}</b></span></label>}
+    {suggestion.skills.length > 0 && <div className="harbor-chips">{suggestion.skills.map(skill => <label key={skill} className="choice"><input type="checkbox" checked={skills.includes(skill)}
+      onChange={() => setSkills(current => current.includes(skill) ? current.filter(s => s !== skill) : [...current, skill])} /><span>{skill}</span></label>)}</div>}
+    {suggestion.careerStory !== null && <label className="ui-field wide"><span className="ui-label">Career story for your CV</span>
+      <textarea rows={3} maxLength={600} value={story} onChange={e => setStory(e.target.value)} /><small>Edit it or clear it.</small></label>}
+    {error && <Notice tone="error">{error}</Notice>}
+    <div className="harbor-story-actions">
+      <button type="button" onClick={confirm} disabled={busy}>Add to profile</button>
+      <button type="button" className="ui-button-quiet" onClick={dismiss}>Not now</button>
+    </div>
+  </section>;
 }
 
 function ProfileView({ profile, sources, onSaved, onDone }) {
@@ -159,7 +209,7 @@ function ProfileView({ profile, sources, onSaved, onDone }) {
 }
 
 function JobsView({ profile, sources, companies, onSources, goToProfile }) {
-  const [filters, setFilters] = useState({ q: '', country: 'ANY', visa: defaultVisaFilter(profile.citizenship), remote: 'ANY', minScore: '', source: 'ALL', category: 'ANY', language: 'ANY', company: 'ANY' });
+  const [filters, setFilters] = useState({ q: '', country: 'ANY', visa: defaultVisaFilter(profile.citizenship), remote: 'ANY', minScore: '', source: 'ALL', category: 'ANY', language: 'ANY', company: 'ANY', pivot: 'ANY' });
   const [result, setResult] = useState(null);
   const [more, setMore] = useState({ jobs: [], busy: false });
   const [error, setError] = useState('');
@@ -230,6 +280,7 @@ function JobsView({ profile, sources, companies, onSources, goToProfile }) {
       <label>Remote<select value={filters.remote} onChange={e => set('remote', e.target.value)}>{OPTIONS.harborRemoteFilter.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label>Match<select value={filters.minScore} onChange={e => set('minScore', e.target.value)}>{OPTIONS.harborMatch.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label>Source<select value={filters.source} onChange={e => set('source', e.target.value)}>{OPTIONS.harborSource.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label>Career move<select value={filters.pivot} onChange={e => set('pivot', e.target.value)}>{OPTIONS.harborPivot.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label>Local language<select value={filters.language} onChange={e => set('language', e.target.value)}>{OPTIONS.harborLocalLanguage.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     </form>
     {result?.categoryLabels && <div className="harbor-categories" role="group" aria-label="Job family">
@@ -239,12 +290,13 @@ function JobsView({ profile, sources, companies, onSources, goToProfile }) {
     </div>}
     {profile.citizenship === 'UNKNOWN' && <p className="harbor-hint">Tell Harbor your citizenship group in your <button className="link" onClick={goToProfile}>talent profile</button> to see whether you need a work permit for each job.</p>}
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {result?.pivot && <PivotPanel pivot={result.pivot} onClear={() => set('pivot', 'ANY')} />}
 
     <div className="harbor-results-grid">
       <section aria-label="Matched jobs" className="harbor-results">
         {!result && !error && <Loading label="Finding jobs that fit you…" />}
         {result && <p className="harbor-count" role="status">{resultCountText({ shown: jobs.length, matched, total: result.totalJobs })}</p>}
-        {jobs.map(item => <JobCard key={item.job.id} item={item} onTrack={track} />)}
+        {jobs.map(item => <JobCard key={item.job.id} item={item} onTrack={track} pivot={filters.pivot} />)}
         {result && jobs.length < matched && <button type="button" className="secondary harbor-more" disabled={more.busy} onClick={showMore}>
           {more.busy ? 'Loading…' : `Show ${Math.min(100, matched - jobs.length)} more`}</button>}
         {result && !matched && <div className="panel harbor-card">
@@ -316,8 +368,68 @@ function postedLabel(postedAt) {
   return days <= 0 ? 'Posted today' : days === 1 ? 'Posted yesterday' : days < 60 ? `Posted ${days} days ago` : `Posted ${new Date(postedAt).toLocaleDateString()}`;
 }
 
-function JobCard({ item, onTrack }) {
+/** What the person's developer skills show for the career move they chose. */
+function PivotPanel({ pivot, onClear }) {
+  return <section className="panel harbor-card harbor-pivot" aria-label="Your experience, translated">
+    <div className="harbor-pivot-head">
+      <h3><Icon name="move" /> Your experience for {pivot.label}</h3>
+      <button type="button" className="link" onClick={onClear}>Stay on my path</button>
+    </div>
+    {pivot.translated.length
+      ? <ul>{pivot.translated.map(b => <li key={b.skill}><b>{b.skill}</b> → {b.shows}</li>)}</ul>
+      : <p>Add skills to your profile to see what they show for this move.</p>}
+    <small>Only {pivot.label} roles are shown. Rules, no AI.</small>
+  </section>;
+}
+
+/** "Why this score": the rule parts with their evidence, the posting's own criteria, and an optional, labelled AI reading. */
+function MatchDetails({ job, match, pivot }) {
+  const [details, setDetails] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [raw, setRaw] = useState(false);
+  const [error, setError] = useState('');
+  async function load(ai) {
+    setBusy(true);
+    try { setDetails(await harbor(explanationPath(job.id, { pivot, ai }))); setError(''); } catch (e) { setError(e.message); }
+    setBusy(false);
+  }
+  const ai = details?.ai;
+  return <details className="harbor-why" onToggle={e => { if (e.currentTarget.open && !details && !busy) load(false); }}>
+    <summary>Why {match.score}%?</summary>
+    <ol className="harbor-parts">{scoreParts(match.parts).map(part => <li key={part.rule}>
+      <span className="harbor-part-head"><b>{part.label}</b><span>{part.points} / {part.max}</span></span>
+      <span className="harbor-part-bar" style={{ '--share': part.share }} aria-hidden="true" />
+      {part.evidence.map(line => <small key={line}>{line}</small>)}
+    </li>)}</ol>
+    <p className="harbor-rule-tag"><Badge kind="muted">Rules</Badge> The score above comes only from these rules. No AI.</p>
+    {match.missingSkills.length > 0 && <p><b>Missing:</b> {match.missingSkills.join(', ')}</p>}
+    {busy && !details && <Loading label="Reading the posting…" />}
+    {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {details && <>
+      {ai?.used
+        ? <div className="harbor-ai" role="note" aria-label="AI explanation">
+            <Badge kind="accent">{aiLabel(ai)}</Badge>
+            <p>{ai.summary}</p>
+            {ai.workStyleWhy && <p><small>{ai.workStyleWhy}</small></p>}
+            {ai.talkingPoints.length > 0 && <ul>{ai.talkingPoints.map(point => <li key={point}>{point}</li>)}</ul>}
+          </div>
+        : <div className="harbor-ai-ask">
+            {ai?.note && <small>{ai.note}</small>}
+            {ai?.available !== false && <button type="button" className="secondary" disabled={busy} onClick={() => load(true)}>
+              {busy ? 'Asking…' : `Explain with AI (${ai?.sharesWith || 'AI'})`}</button>}
+            {ai?.available !== false && <small>Sends the posting’s requirements and your skill names. No name, no CV text.</small>}
+          </div>}
+      <button type="button" className="link" aria-expanded={raw} onClick={() => setRaw(!raw)}>{raw ? 'Hide' : 'Show'} the posting’s own criteria (no AI)</button>
+      {raw && (details.requirements.length
+        ? <ul className="harbor-raw">{details.requirements.map(line => <li key={line}>{line}</li>)}</ul>
+        : <p><small>The posting lists no clear requirement lines. Read the full posting below.</small></p>)}
+    </>}
+  </details>;
+}
+
+function JobCard({ item, onTrack, pivot }) {
   const { job, match, applicationStatus } = item;
+  const style = workStyleBadge(job.workStyle);
   const [visaKind, visaLabel] = VISA_BADGE[job.visaSignal] || VISA_BADGE.UNKNOWN;
   const [permitKind, permitLabel] = PERMIT_BADGE[match.workPermit] || PERMIT_BADGE.CHECK;
   const sample = job.source === 'SAMPLE';
@@ -334,6 +446,7 @@ function JobCard({ item, onTrack }) {
           <Badge kind={visaKind}>{visaLabel}</Badge>
           <Badge kind={permitKind}>{permitLabel}</Badge>
           {LANGUAGE_BADGE[job.languageNeed] && <Badge kind={LANGUAGE_BADGE[job.languageNeed][0]}>{LANGUAGE_BADGE[job.languageNeed][1](job.localLanguage)}</Badge>}
+          {style && <span title={workStyleEvidence(job.workStyle)}><Badge kind={style[0]}>{style[1]}</Badge></span>}
           {applicationStatus && <Badge kind="accent">{STATUS_LABELS[applicationStatus]}</Badge>}
         </div>
       </div>
@@ -341,6 +454,7 @@ function JobCard({ item, onTrack }) {
     </div>
     {!sample && <HiringSteps process={job.hiringProcess} company={job.company} />}
     <ul className="harbor-reasons">{match.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
+    {match.parts && <MatchDetails job={job} match={match} pivot={pivot} />}
     {job.languageNeed !== 'ENGLISH_OK' && ['Danish', 'German'].includes(job.localLanguage) && <p className="harbor-hint">{job.localLanguage} {job.languageNeed === 'REQUIRED' ? 'is required here' : 'helps here'}: practise it in Echo, a few minutes a day.</p>}
     <details><summary>Read the posting</summary><p className="harbor-description">{job.description}</p>{job.tags.length > 0 && <small>Tags: {job.tags.join(', ')}</small>}</details>
     <div className="harbor-actions">
@@ -374,7 +488,7 @@ function ApplicationsView() {
     <div className="panel harbor-card">
       <p className="eyebrow">YOUR TRACKER</p>
       <h2>{items.length ? `${items.length} role${items.length === 1 ? '' : 's'} you are following` : 'Nothing saved yet'}</h2>
-      <p>Harbor never sends anything to employers. You apply on the original posting, then keep track here. Only you can see this list.</p>
+      <p>Harbor’s server never contacts employers. Apply on the posting, or let your own agent send what you approved in Auto-apply. Only you see this list.</p>
       {counts.length > 0 && <div className="harbor-badges">{counts.map(([s, n]) => <Badge key={s} kind="accent">{STATUS_LABELS[s]}: {n}</Badge>)}</div>}
     </div>
     {items.map(item => <article className="panel harbor-job harbor-application" key={item.job.id}>
@@ -386,6 +500,121 @@ function ApplicationsView() {
       </div>
       <div className="harbor-actions">{item.job.url && <a href={item.job.url} target="_blank" rel="noreferrer">Open posting ↗</a>}<button type="button" className="link" onClick={() => remove(item)}>Stop tracking</button></div>
     </article>)}
+  </section>;
+}
+
+const AUTO_STATUS = {
+  DRAFT: ['accent', 'Waiting for you'], APPROVED: ['good', 'Approved · agent will send'], SENT: ['good', 'Sent'],
+  NEEDS_YOU: ['warn', 'Agent needs you'], SKIPPED: ['muted', 'Skipped'],
+};
+
+/**
+ * Auto-apply: Harbor drafts a cover letter for each of your best matches; you edit and approve each one. Only
+ * approved letters reach your sending agent (Claude with a browser on your own computer), and any edit after
+ * approving takes it back until you approve again.
+ */
+function AutoApplyView({ goToProfile }) {
+  const [data, setData] = useState(null);
+  const [letters, setLetters] = useState({});
+  const [rules, setRules] = useState(null);
+  const [countryText, setCountryText] = useState('');
+  const [busy, setBusy] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const load = () => harbor('/auto-apply').then(next => { setData(next); setError(''); }).catch(e => setError(e.message));
+  useEffect(() => {
+    load();
+    harbor('/auto-apply/rules').then(r => { setRules(r); setCountryText(r.countries.join(', ')); }).catch(() => {});
+  }, []);
+
+  async function act(key, action, done) {
+    setBusy(key); setError(''); setMessage('');
+    try { await action(); await load(); if (done) setMessage(done); } catch (e) { setError(e.message); } finally { setBusy(''); }
+  }
+  const textOf = draft => letters[draft.id] ?? draft.coverLetter;
+  const changed = draft => letters[draft.id] !== undefined && letters[draft.id] !== draft.coverLetter;
+  const forget = id => setLetters(current => { const next = { ...current }; delete next[id]; return next; });
+
+  const setRule = (key, value) => setRules(current => ({ ...current, [key]: value }));
+  const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (!running) return undefined;
+    // The assistant works in the background: show new drafts as they come, until the run ends.
+    const timer = setInterval(async () => {
+      try {
+        const run = await harbor('/auto-apply/run');
+        await load();
+        if (!run.running) {
+          setRunning(false);
+          if (run.problem) setError(run.problem);
+          else setMessage(run.drafted ? `${run.drafted} new application${run.drafted === 1 ? '' : 's'}${rules?.autoApprove ? ' approved for your agent' : ' to read'}.` : 'No new roles fit your rules.');
+        }
+      } catch (e) { setRunning(false); setError(e.message); }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [running]);
+  function findRoles() {
+    act('run', async () => {
+      const countries = countryText.split(/[\s,]+/).filter(Boolean);
+      setRules(await harbor('/auto-apply/rules', { method: 'PUT', body: { ...rules, countries } }));
+      await harbor('/auto-apply/run', { method: 'POST' });
+      setRunning(true);
+    });
+  }
+  function approveAll(drafts) {
+    act('all', async () => {
+      const result = await harbor('/auto-apply/approve', { method: 'POST', body: drafts.map(d => ({ id: d.id, coverLetter: d.coverLetter })) });
+      setMessage(result.leftOut.length ? `${result.approved.length} approved. ${result.leftOut.length} changed, read again.` : `${result.approved.length} approved. Your agent may send them.`);
+    });
+  }
+  function save(draft) { act(draft.id, async () => { await harbor(`/auto-apply/${draft.id}`, { method: 'PUT', body: { coverLetter: textOf(draft) } }); forget(draft.id); }, 'Saved. Read it once more, then approve.'); }
+  function approve(draft) { act(draft.id, () => harbor(`/auto-apply/${draft.id}/approve`, { method: 'POST', body: { coverLetter: draft.coverLetter } }), 'Approved. Your agent may send it now.'); }
+  function skip(draft) { act(draft.id, async () => { await harbor(`/auto-apply/${draft.id}/skip`, { method: 'POST' }); forget(draft.id); }); }
+
+  if (!data) return error ? <ErrorState title="Hiring assistant didn’t load" error={error} onRetry={load} /> : <Loading label="Loading your drafts…" />;
+  const open = data.drafts.filter(d => d.status !== 'SKIPPED');
+  const ready = open.filter(d => (d.status === 'DRAFT' || d.status === 'NEEDS_YOU') && !changed(d));
+  const waiting = open.filter(d => d.status === 'DRAFT' || d.status === 'NEEDS_YOU').length;
+
+  return <section className="harbor-applications">
+    {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {message && <Notice tone="good" onDismiss={() => setMessage('')}>{message}</Notice>}
+    <div className="panel harbor-card">
+      <p className="eyebrow">AI HIRING ASSISTANT · YOU APPROVE</p>
+      <h2>{waiting ? `${waiting} to read` : 'Find your next roles'}</h2>
+      <p>Finds roles that fit your rules and writes each letter{data.writtenBy === 'template' ? ' from a template' : ` with ${data.writtenBy}`}. Nothing is sent before you approve.</p>
+      {rules && <div className="harbor-inline">
+        <label>Match<select value={String(rules.minScore)} onChange={e => setRule('minScore', Number(e.target.value))}>{OPTIONS.harborMatch.filter(o => o.value).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+        <label>Countries<input value={countryText} maxLength={40} placeholder="DK, SE" onChange={e => setCountryText(e.target.value)} /></label>
+        <label>Words<input value={rules.keywords} maxLength={LIMITS.harborAssistantWords} placeholder="java backend" onChange={e => setRule('keywords', e.target.value)} /></label>
+        <label>Per run<select value={String(rules.perRun)} onChange={e => setRule('perRun', Number(e.target.value))}>{[5, 10, 25, 50].map(n => <option key={n} value={n}>{n === 50 ? 'All (50)' : n}</option>)}</select></label>
+        <label className="harbor-check"><input type="checkbox" checked={!!rules.autoApprove} onChange={e => setRule('autoApprove', e.target.checked)} />Auto-approve roles that fit</label>
+      </div>}
+      {rules?.autoApprove && <Notice>Letters for roles that fit these rules go to your agent without your tap. You can still skip them before it sends.</Notice>}
+      <div className="harbor-actions">
+        <button type="button" onClick={findRoles} disabled={!!busy || running || !rules}>{busy === 'run' || running ? 'Finding…' : 'Find roles'}</button>
+        {ready.length > 1 && <button type="button" onClick={() => approveAll(ready)} disabled={!!busy}>{busy === 'all' ? 'Approving…' : `Approve all ${ready.length}`}</button>}
+        <button type="button" className="link" onClick={goToProfile}>Profile</button>
+      </div>
+    </div>
+    {open.map(draft => {
+      const [kind, label] = AUTO_STATUS[draft.status] || ['muted', draft.status];
+      const editable = ['DRAFT', 'APPROVED', 'NEEDS_YOU'].includes(draft.status);
+      return <article className="panel harbor-job harbor-application" key={draft.id}>
+        <div className="harbor-job-title"><h3>{draft.job.title}</h3><p>{draft.job.company} · {draft.job.location || draft.job.countryName} · {draft.score}% match</p></div>
+        <div className="harbor-badges"><Badge kind={kind}>{label}</Badge>{draft.writtenBy !== 'template' && <Badge kind="muted">AI draft</Badge>}</div>
+        {draft.agentNote && <Notice tone={draft.status === 'SENT' ? 'good' : 'info'}>{draft.agentNote}</Notice>}
+        <label className="harbor-letter">Cover letter
+          <textarea rows={10} maxLength={LIMITS.harborCoverLetter} value={textOf(draft)} readOnly={!editable}
+            onChange={e => setLetters(current => ({ ...current, [draft.id]: e.target.value }))} /></label>
+        <div className="harbor-actions">
+          {editable && changed(draft) && <button type="button" onClick={() => save(draft)} disabled={!!busy}>Save</button>}
+          {(draft.status === 'DRAFT' || draft.status === 'NEEDS_YOU') && !changed(draft) && <button type="button" onClick={() => approve(draft)} disabled={!!busy}>Approve</button>}
+          {draft.job.url && <a href={draft.job.url} target="_blank" rel="noreferrer">Open posting ↗</a>}
+          {draft.status !== 'SENT' && <button type="button" className="link" onClick={() => skip(draft)} disabled={!!busy}>Skip</button>}
+        </div>
+      </article>;
+    })}
   </section>;
 }
 

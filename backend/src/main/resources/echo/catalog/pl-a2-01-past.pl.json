@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.past",
   "sortOrder": 10,
+  "story": {
+    "title": "Wycieczka do Wieliczki",
+    "text": "W sobotę Daniel i Kasia byli w Wieliczce. Daniel jechał rowerem i trochę się bał. Kasia jechała szybko. Wieczorem Daniel napisał do mamy: „Byłem w kopalni soli. Widziałem kaplicę z soli. Kasia była świetną przewodniczką.”",
+    "translation": "On Saturday Daniel and Kasia were in Wieliczka. Daniel rode the bike and was a bit scared. Kasia rode fast. In the evening Daniel wrote to his mum: “I was in a salt mine. I saw a chapel made of salt. Kasia was a great guide.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -128,3 +128,63 @@ opened directly and should be re-read once those hosts are allowed. Amounts show
 Supplementary DKK 446,000 for 2026, fee DKK 6,810) change every year. Not included because they could not be verified:
 NemKonto, Digital Post, a-kasse, an EU-track bank step, exact deadlines for address registration. Only Denmark for now;
 Sweden, Norway and Switzerland would be new guide files.
+
+## Career move and "Why this score" (workspace task e795b2b8, 2026-12-18)
+
+Two news-driven asks, added to PR #145 at the owner's request:
+career-pivot skill translation ([source](https://isellsoap.net/articles/ai-made-me-quit-my-developer-career/)) and
+explainable matching with AI transparency ([InfoQ](https://www.infoq.com/news/2026/12/ethics-regulation-AI-software/),
+[HN](https://news.ycombinator.com/item?id=50890747)).
+
+- **Career move** (filter "Career move", `GET /jobs?pivot=PRODUCT|ARCHITECTURE|ENGINEERING`): only roles of that
+  move are shown (titles in `backend/src/main/resources/harbor/career-pivot.json`), the title points go to the move's
+  titles, "missing" lists the move's skills the posting asks for, and a panel shows what each developer skill shows
+  for the move ("Kafka → has designed event flows between services"). Rules only. "Hands-on engineering" is our
+  reading of "traditional engineering": platform, DevOps, SRE, embedded, test and systems roles.
+- **Work style** on every posting: AI-assisted coding, strategic/cross-functional, both, or not stated, from fixed
+  phrases in the posting (`WorkStyle`); the phrases found are kept as evidence (tooltip on the badge).
+- **Why this score** on every job card: the three rule parts (skills 60, title 25, place 15) with points and evidence,
+  missing skills, and the posting's own requirement lines word for word (`GET /jobs/{id}/explanation`). The score
+  never comes from AI.
+- **Explain with AI** (`?ai=true`): Gemini (same settings as Ask AI; `HARBOR_AI_MODEL` to override) writes a short
+  summary, its reading of the work style and up to three talking points. Labelled "AI · Google <model> · may be wrong".
+  Sends the posting's title, employer, country, requirement lines and the matched/missing skill names; never the
+  person's name, email or CV text. Off or failing: the card says only the rules are shown.
+- Without a career move the score rule is unchanged (`CareerPivotTest.withoutAMoveTheScoreIsExactlyTheStandardRule`);
+  work style is read once per posting and cached with the other posting facts.
+- Not verified: the AI path against live Gemini (the live model timed out on other features on 2026-12-18), and how
+  many real postings say anything about AI coding.
+
+## Auto-apply (approve, then the agent sends)
+
+Owner ask 2026-12-18: "an agent that applies to roles automatically after my approval". Owner chose the browser agent
+on his own PC.
+
+1. **Draft** (Auto-apply tab, "Draft up to 5"): Harbor takes the best real matches at or above the chosen match level
+   (never demo samples, never jobs already tracked) and writes a cover letter for each. With
+   `ASSISTANT_PROVIDER=gemini` + `OPENAI_COMPAT_API_KEY` the body comes from the model (only headline, summary, skills,
+   years and languages go out with the posting, never name, email or CV); otherwise from a template. Greeting and
+   signature are added by Harbor.
+2. **Approve**: the person reads, edits and approves each letter. The approval stores the SHA-256 of the exact text;
+   approving text other than what is stored is refused (409), and any edit after approval goes back to DRAFT.
+3. **Send**: the `harbor-apply` Claude Code skill (`.claude/skills/harbor-apply/`) runs on the owner's computer with a
+   browser. It reads only `harbor_apply_queue` (approved rows whose text still matches the hash), fills the employer's
+   form, submits, and calls `harbor_apply_report` (SENT moves the job to APPLIED in the tracker; NEEDS_YOU hands it back
+   with a reason). The MCP tools are not offered to Ask Deepwater.
+
+Why not send from the server: Greenhouse and Lever only accept applications with the employer's own API key.
+LinkedIn Easy Apply is excluded (LinkedIn forbids bots). Status: DRAFT, APPROVED, SENT, NEEDS_YOU, SKIPPED
+(`harbor_auto_apply` table).
+
+### AI hiring assistant (2026-12-20)
+
+Owner ask: "add an agent which will automatically apply to roles, AI hiring assistant". The Auto-apply tab is now
+**Assistant**: standing rules per person (match level, countries, search words, drafts per run; table
+`harbor_hiring_assistant`), "Find roles" drafts letters for new roles that fit, and "Approve all N" approves a batch in
+one tap. Each letter in a batch is approved only if it is still exactly the text shown (`POST
+/api/v1/harbor/auto-apply/approve`); changed ones come back as `leftOut`. Sending is unchanged (harbor-apply skill).
+
+Owner 2026-12-20: "it should apply all roles", "automatically apply if matches with common conditions". So:
+runs draft every fitting role (up to 50 per run, in the background; `POST/GET /api/v1/harbor/auto-apply/run`), and an
+opt-in **Auto-approve roles that fit** switch (`auto_approve`, off by default) approves those letters as written, so
+the agent sends them without a tap. The person can still skip an approved letter before the agent sends it.

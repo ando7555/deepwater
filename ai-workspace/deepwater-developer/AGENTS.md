@@ -15,6 +15,7 @@ assistant how to use it when it is not running as a Claude Code plugin.
 | `skills/ai-provider-integration/` | Provider-independent AI in an application: one port, adapters for Claude, OpenAI and OpenAI-compatible services, a compiled Java reference | "Add a model call to this project without tying it to one vendor" |
 | `skills/spec-driven-delivery/` | The delivery method: ticket → specification → smallest slice → tests → definition of done | (used by the commands below) |
 | `skills/init/`, `skills/spec/`, `skills/feature/`, `skills/dod/` | The four delivery commands | "Follow skills/feature/SKILL.md for ticket 42" |
+| `skills/story/` | Unattended story: `spec` stage (spec + agent-vs-agent grill, posted on the ticket) and `build` stage (plan, validate, test-first, review, draft PR) | "Run story 42", CI story autopilot |
 | `skills/grill-me/`, `discovery-and-docs/`, `spring-boot-testing/`, `tdd/`, `bdd/`, `clean-code/`, `design-principles/`, `design-patterns/`, `docker/`, `kubernetes/` | Engineering skills | "Grill me on this plan", "Write this test-first" |
 | `skills/role-product-manager/`, `role-business-analyst/`, `role-ai-architect/`, `role-software-architect/`, `role-ux-designer/`, `role-qa-engineer/` | Role skills; each reads the repository's app guide (named in `docs/delivery/repository-mapping.md`) | "Review this as the AI architect" |
 

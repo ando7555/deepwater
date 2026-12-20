@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.particles.modal",
   "sortOrder": 60,
+  "story": {
+    "title": "Det ved du jo godt",
+    "text": "Avisen trykker Anas indlæg. Mikkel læser det højt i bageriet. „Du skriver jo bedre dansk end mig!“ „Det passer da ikke,“ siger Ana. „Men du er vel stolt?“ „Nu skal du ikke være så beskeden,“ siger Mikkel. „Det ved du jo godt.“",
+    "translation": "The paper prints Ana's letter. Mikkel reads it aloud in the bakery. “You write better Danish than me, you know!” “That's surely not true,” Ana says. “But you are proud, I suppose?” “Now don't be so modest,” Mikkel says. “You know that perfectly well.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

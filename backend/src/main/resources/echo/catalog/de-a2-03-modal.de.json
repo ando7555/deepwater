@@ -1,0 +1,58 @@
+{
+  "id": "de-a2-03-modal",
+  "languageCode": "de",
+  "title": "Können, müssen, dürfen, wollen: modal verbs",
+  "level": "A2 · Alltag",
+  "topic": "Modal verbs",
+  "objective": "Say what you can, must, may and want to do.",
+  "explanation": "A modal verb sits in position two and sends the main verb to the end as an infinitive: Ich kann gut kochen. Ich muss morgen arbeiten. The ich and er/sie forms have no ending and often another vowel: ich kann, er kann; ich muss; ich darf; ich will; ich soll; ich möchte. können = can, müssen = must, have to, dürfen = be allowed to, wollen = want to, sollen = be supposed to, möchten = would like. Careful: nicht müssen = don't have to, but nicht dürfen = must not: Hier darf man nicht rauchen.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.verbs.modal",
+  "sortOrder": 12,
+  "story": {
+    "title": "Lucas sucht Arbeit",
+    "text": "Lucas will in Berlin arbeiten. Er kann gut programmieren, aber er muss besser Deutsch sprechen. Im Kurs darf man nur Deutsch sprechen. Mia sagt: „Du sollst jeden Tag zehn Minuten Nachrichten hören.“ Lucas möchte im Frühling einen Job finden.",
+    "translation": "Lucas wants to work in Berlin. He can program well, but he has to speak better German. In the course you may only speak German. Mia says: “You should listen to the news for ten minutes every day.” Lucas would like to find a job in the spring."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Hier ___ man nicht parken. (it is forbidden)",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: nicht dürfen means must not.",
+      "feedbackIncorrect": "Forbidden = nicht dürfen: Hier darf man nicht parken.",
+      "options": [
+        {
+          "key": "A",
+          "text": "muss"
+        },
+        {
+          "key": "B",
+          "text": "darf"
+        },
+        {
+          "key": "C",
+          "text": "will"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Lucas ___ gut Gitarre spielen. (können)",
+      "expectedAnswer": "kann",
+      "feedbackCorrect": "Correct: er kann, with no ending.",
+      "feedbackIncorrect": "With er/sie, können is kann."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Ich muss morgen früh ___. (aufstehen)",
+      "expectedAnswer": "aufstehen",
+      "feedbackCorrect": "Correct: the infinitive goes to the end in one piece.",
+      "feedbackIncorrect": "After a modal verb: … früh aufstehen."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four sentences about your week: something you can, must, want to and may not do."
+    }
+  ]
+}

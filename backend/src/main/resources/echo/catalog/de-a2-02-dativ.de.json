@@ -1,0 +1,58 @@
+{
+  "id": "de-a2-02-dativ",
+  "languageCode": "de",
+  "title": "Mit dem Bus, bei der Arbeit: the dative",
+  "level": "A2 · Alltag",
+  "topic": "Dative",
+  "objective": "Use the dative after mit, bei, zu, von, aus, nach, seit and for the person who gets something.",
+  "explanation": "The dative answers wem? (to whom?) and always follows aus, bei, mit, nach, seit, von and zu. The articles change: der → dem, die → der, das → dem, plural die → den (and the noun adds -n). ein → einem, eine → einer. Ich fahre mit dem Bus. Ich wohne bei einer Familie. zu + dem = zum, zu + der = zur: Ich gehe zum Arzt, zur Arbeit. Verbs like geben, helfen, danken and gefallen take the person in the dative: Ich helfe der Nachbarin. Das Buch gefällt mir.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.cases.dative",
+  "sortOrder": 11,
+  "story": {
+    "title": "Ein Geschenk für Frau Becker",
+    "text": "Frau Becker hat Geburtstag. Lucas fährt mit dem Fahrrad zum Markt und kauft Blumen. Bei der Bäckerei holt er einen Kuchen. Er gibt der Nachbarin die Blumen. „Die Blumen gefallen mir sehr!“, sagt sie. „Du wohnst erst seit einem Monat hier, und schon bist du wie ein Sohn für mich.“",
+    "translation": "It is Mrs Becker's birthday. Lucas cycles to the market and buys flowers. At the bakery he picks up a cake. He gives the neighbour the flowers. “I really like the flowers!” she says. “You have only lived here for a month, and you are already like a son to me.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Ich fahre mit ___ U-Bahn. (die U-Bahn)",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: mit takes the dative, die → der.",
+      "feedbackIncorrect": "mit + dative: feminine die becomes der.",
+      "options": [
+        {
+          "key": "A",
+          "text": "die"
+        },
+        {
+          "key": "B",
+          "text": "der"
+        },
+        {
+          "key": "C",
+          "text": "dem"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete with one word: Ich gehe heute ___ Arzt. (zu + dem)",
+      "expectedAnswer": "zum",
+      "feedbackCorrect": "Correct: zu + dem = zum.",
+      "feedbackIncorrect": "zu + dem contracts to zum."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Lucas hilft ___ Nachbarin. (die Nachbarin)",
+      "expectedAnswer": "der",
+      "feedbackCorrect": "Correct: helfen takes the dative: der Nachbarin.",
+      "feedbackIncorrect": "helfen takes the dative, so die → der."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write how you get to work or school and who you go with. Use mit, zu and bei."
+    }
+  ]
+}

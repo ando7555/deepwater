@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.functional.ordering",
   "sortOrder": 7,
+  "story": {
+    "title": "På Mikkels bageri",
+    "text": "Ana går ind på bageriet. „Hej! Jeg vil gerne have et rundstykke og en kop kaffe.“ „Værsgo. Ellers andet?“ „Nej tak. Hvad koster det?“ „Det koster 42 kroner.“ „Tak!“ Mikkel smiler: „Du taler godt dansk!“",
+    "translation": "Ana goes into the bakery. “Hi! I would like a bread roll and a cup of coffee.” “Here you are. Anything else?” “No, thank you. What does it cost?” “It costs 42 kroner.” “Thanks!” Mikkel smiles: “You speak good Danish!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.motion-prefixes",
   "sortOrder": 52,
+  "story": {
+    "title": "Wieczorny spacer",
+    "text": "Wieczorem Daniel wychodzi z domu i przechodzi przez ulicę. Obchodzi Rynek dookoła i wchodzi do małej księgarni. Potem podchodzi pod Wawel i schodzi nad Wisłę. Kiedyś nie rozumiał tu ani słowa. Dziś Kraków jest jego domem.",
+    "translation": "In the evening Daniel leaves the house and crosses the street. He walks around the market square and goes into a small bookshop. Then he walks up to Wawel and goes down to the Vistula. Once he did not understand a word here. Today Kraków is his home."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

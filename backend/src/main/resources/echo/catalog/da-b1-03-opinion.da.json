@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.functional.opinion",
   "sortOrder": 32,
+  "story": {
+    "title": "Fire dages arbejdsuge?",
+    "text": "I frokostpausen diskuterer kollegerne en fire dages arbejdsuge. „Jeg synes, det er en god idé,“ siger Sofie. „Jeg tror, folk bliver mere effektive.“ Chefen, Lars, mener noget andet: „Jeg mener, at kunderne har brug for os fem dage om ugen.“ Ana er enig med Sofie, fordi hun gerne vil have mere tid til at lære dansk.",
+    "translation": "In the lunch break the colleagues discuss a four-day working week. “I think it is a good idea,” Sofie says. “I believe people will be more efficient.” The boss, Lars, has another view: “In my opinion the customers need us five days a week.” Ana agrees with Sofie, because she would like more time to learn Danish."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

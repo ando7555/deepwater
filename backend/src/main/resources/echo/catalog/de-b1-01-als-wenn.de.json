@@ -1,0 +1,58 @@
+{
+  "id": "de-b1-01-als-wenn",
+  "languageCode": "de",
+  "title": "Als ich ankam: Präteritum, als and wenn",
+  "level": "B1 · Arbeit und Prüfung",
+  "topic": "Past: Präteritum",
+  "objective": "Tell a story in the past with war, hatte and modal verbs, and choose als or wenn.",
+  "explanation": "In writing, and with a few very common verbs in speech, German uses the Präteritum: sein → war, haben → hatte, and the modals konnte, musste, wollte, durfte. es gab = there was. For one single moment or period in the past, use als: Als ich nach Berlin kam, konnte ich kein Deutsch. For repeated events in the past, and for the present and future, use wenn: Immer wenn ich Oma besuchte, … / Wenn ich Zeit habe, … Both send the verb to the end.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.past.praeteritum",
+  "sortOrder": 20,
+  "story": {
+    "title": "Als Lucas ankam",
+    "text": "Lucas hat jetzt einen Job! Beim ersten Teamtreffen erzählt er: „Als ich nach Berlin kam, konnte ich kaum Deutsch. Ich hatte keine Wohnung und kannte niemanden. Immer wenn ich etwas nicht verstand, half mir meine Nachbarin. Es war schwer, aber ich wollte nicht aufgeben.“ Sein Kollege Jonas nickt: „Das kenne ich.“",
+    "translation": "Lucas has a job now! At the first team meeting he says: “When I came to Berlin, I hardly knew any German. I had no flat and knew nobody. Whenever I did not understand something, my neighbour helped me. It was hard, but I did not want to give up.” His colleague Jonas nods: “I know that feeling.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "___ ich zehn Jahre alt war, wohnten wir in São Paulo.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: one period in the past → als.",
+      "feedbackIncorrect": "One time or period in the past takes als.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Wenn"
+        },
+        {
+          "key": "B",
+          "text": "Als"
+        },
+        {
+          "key": "C",
+          "text": "Ob"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Gestern ___ ich keine Zeit. (haben, Präteritum)",
+      "expectedAnswer": "hatte",
+      "feedbackCorrect": "Correct: haben → hatte.",
+      "feedbackIncorrect": "The Präteritum of haben is hatte."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Früher ___ ich nicht schwimmen. (können, Präteritum)",
+      "expectedAnswer": "konnte",
+      "feedbackCorrect": "Correct: können → konnte.",
+      "feedbackIncorrect": "The Präteritum of können is konnte."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write about your first day in a new city or job: five sentences with als, war, hatte and a modal verb in the Präteritum."
+    }
+  ]
+}

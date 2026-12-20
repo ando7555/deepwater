@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.functional.asking-information",
   "sortOrder": 31,
+  "story": {
+    "title": "W urzędzie",
+    "text": "Daniel jest w urzędzie wojewódzkim. „Przepraszam, czy mogę zapytać, gdzie składa się wniosek o kartę pobytu?” „Pokój 12, na pierwszym piętrze.” „Czy mógłby pan powiedzieć, jakie dokumenty są potrzebne?” „Paszport, zdjęcie i umowa o pracę.” „Dziękuję bardzo, to bardzo uprzejme z pana strony.”",
+    "translation": "Daniel is at the regional office. “Excuse me, may I ask where to submit an application for a residence card?” “Room 12, on the first floor.” “Could you tell me which documents are needed?” “A passport, a photo and an employment contract.” “Thank you very much, that is very kind of you.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -1,0 +1,58 @@
+{
+  "id": "es-a1-04-presente",
+  "languageCode": "es",
+  "title": "Hablo, como, vivo: the present tense",
+  "level": "A1 · Primeros pasos",
+  "topic": "Present tense",
+  "objective": "Conjugate regular -ar, -er and -ir verbs in the present.",
+  "explanation": "Spanish verbs end in -ar, -er or -ir. Take off the ending and add: -ar (hablar): hablo, hablas, habla, hablamos, habláis, hablan. -er (comer): como, comes, come, comemos, coméis, comen. -ir (vivir): vivo, vives, vive, vivimos, vivís, viven. The ending already shows the person, so the pronoun is usually left out: Trabajo en una oficina. Some common verbs change their stem: querer → quiero, poder → puedo, dormir → duermo, but not in nosotros and vosotros.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.verbs.present",
+  "sortOrder": 4,
+  "story": {
+    "title": "Un día normal",
+    "text": "Emma trabaja en una empresa de diseño. Por la mañana toma un café con leche y lee las noticias. A las nueve empieza a trabajar. Come con sus compañeros a las dos: ¡muy tarde para una sueca! Por la tarde aprende español con Javier, y él aprende inglés con ella.",
+    "translation": "Emma works at a design company. In the morning she has a white coffee and reads the news. At nine she starts work. She has lunch with her colleagues at two: very late for a Swede! In the afternoon she learns Spanish with Javier, and he learns English with her."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Nosotros ___ en Valencia.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: nosotros → vivimos.",
+      "feedbackIncorrect": "The nosotros form of vivir is vivimos.",
+      "options": [
+        {
+          "key": "A",
+          "text": "vivo"
+        },
+        {
+          "key": "B",
+          "text": "vivimos"
+        },
+        {
+          "key": "C",
+          "text": "viven"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Emma ___ español todos los días. (hablar)",
+      "expectedAnswer": "habla",
+      "feedbackCorrect": "Correct: ella habla.",
+      "feedbackIncorrect": "For ella, -ar verbs end in -a: habla."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ¿Tú ___ carne? (comer)",
+      "expectedAnswer": "comes",
+      "feedbackCorrect": "Correct: tú comes.",
+      "feedbackIncorrect": "For tú, -er verbs end in -es: comes."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write five sentences about your normal day with five different verbs."
+    }
+  ]
+}
