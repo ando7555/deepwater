@@ -49,15 +49,7 @@ public class HiringAssistantService {
         int perRun = input.perRun() == null ? AutoApplyService.MAX_DRAFTS_PER_RUN : input.perRun();
         if (perRun < 1 || perRun > AutoApplyService.MAX_DRAFTS_PER_RUN)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Draft between 1 and 5 applications per run.");
-        List<String> countries = new ArrayList<>();
-        for (String code : input.countries() == null ? List.<String>of() : input.countries()) {
-            String clean = code == null ? "" : code.strip().toUpperCase(Locale.ROOT);
-            if (!clean.matches("[A-Z]{2}"))
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use two-letter country codes, like DK.");
-            if (!countries.contains(clean)) countries.add(clean);
-        }
-        if (countries.size() > 10)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pick at most 10 countries.");
+        List<String> countries = countryCodes(input.countries());
         String keywords = input.keywords() == null ? "" : input.keywords().strip();
         if (keywords.length() > 200)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Keep the search words under 200 characters.");
@@ -103,11 +95,24 @@ public class HiringAssistantService {
             try {
                 autoApply.approve(accountId, item.id(), item.coverLetter());
                 approved.add(item.id());
-            } catch (ResponseStatusException notApproved) {
+            } catch (ResponseStatusException _) {
                 leftOut.add(item.id());
             }
         }
         return new BatchResult(approved, leftOut);
+    }
+
+    private static List<String> countryCodes(List<String> codes) {
+        List<String> countries = new ArrayList<>();
+        for (String code : codes == null ? List.<String>of() : codes) {
+            String clean = code == null ? "" : code.strip().toUpperCase(Locale.ROOT);
+            if (!clean.matches("[A-Z]{2}"))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use two-letter country codes, like DK.");
+            if (!countries.contains(clean)) countries.add(clean);
+        }
+        if (countries.size() > 10)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pick at most 10 countries.");
+        return countries;
     }
 
     private static List<String> split(String csv) {
