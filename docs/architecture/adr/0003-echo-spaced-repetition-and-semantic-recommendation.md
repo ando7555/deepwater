@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed (2026-11-30)
+Proposed (2026-11-30). Amended 2026-12-20: grammar-map semantic search (§6) after the owner
+approved the grammar map design; open question 2 answered (Gemini).
 
 ## Context
 
@@ -120,6 +121,48 @@ No configuration change is needed to operate in fallback mode. The vector adapte
 only when `echo.recommendation.vector.enabled=true` is set and a `TextEmbeddingPort` bean is
 present on the classpath.
 
+### 6. Grammar-map semantic search (amendment, 2026-12-20)
+
+Echo courses are now story-based, and every language has a grammar map in
+`backend/src/main/resources/echo/grammar/<lang>.json` with the same shape: shared categories,
+CEFR band, rule, examples, typical mistakes, keywords, and links to lessons and exam parts
+(`examId:partId`). Semantic search finds the grammar point, story lesson and exam part that fit a
+learner's mistake or question. Owner-approved design:
+https://claude.ai/artifact/PcrSamTbQot5jiCXpt3o3f
+
+**Primary (step 2, not built yet):** `GrammarVectorSearch` behind the same `TextEmbeddingPort`.
+Grammar points (rule + examples + mistakes) and lessons (title, explanation, story episode) are
+embedded at startup only when their text hash changed, stored in one additive table
+`echo_grammar_vectors` (kind, ref_id, language_code, text_hash, model, dimension, vector), and
+searched in memory with cosine similarity after filtering by language. No pgvector and no
+separate database (§C still holds: a few hundred vectors per language).
+
+**Fallback (built, step 1):** `GrammarSearch`, a weighted keyword match (keywords ×3, name and
+typical mistakes ×2, examples and rule ×1, rarer words count more). It answers whenever the
+vector path is disabled, has no vectors for the language yet, times out, returns an error or a
+vector of the wrong dimension. Every result carries `how` = `VECTOR` or `KEYWORDS`, and the
+screen says which one answered ("word match, not AI").
+
+```
+GrammarLookup.find(language, text)
+  ├─ GrammarVectorSearch (echo.grammar.vector.enabled=true, vectors present, healthy)
+  │       TextEmbeddingPort → Gemini embeddings (one call per query, 2 s timeout)
+  └─ GrammarSearch (always available, in-process, no external call)
+```
+
+**Where it is used, in order:** handwritten writing check (each GRAMMAR/WORD mark gets a grammar
+point and a lesson, step 1 done), wrong exercise answers, Ask Deepwater grammar questions, next
+lesson pick, exam readiness by exam part.
+
+**Evaluation gate:** 40 labelled learner mistakes per language (160). The vector path goes live
+only if its top-3 hit rate beats the keyword baseline by 15 points or more; otherwise the keyword
+search stays primary. The set runs as a backend test with a fake embedder; the live comparison
+runs once by hand and its numbers go into the PR.
+
+**Budgets for this path:** keyword search < 20 ms; vector search < 300 ms including the query
+embedding; indexing at startup runs in the background and never blocks startup or a request.
+A learner's text is embedded for one query and never stored or logged.
+
 ## Options considered
 
 ### A. SM-2 for all spaced repetition (rejected for MVP)
@@ -224,10 +267,12 @@ is re-computed at query time only for the learner's current stated goal, which i
    correctness. A shared port would need a richer input type. Assign to the algorithm developer
    before any port implementation ticket is started.
 
-2. Which embedding model is chosen for the first real `TextEmbeddingPort` adapter?
-   Candidates: `text-embedding-3-small` (OpenAI), `all-MiniLM-L6-v2` (local/ONNX), or the
-   existing `ASSISTANT_PROVIDER=gemini` path. The choice determines the dimension (1536, 384, or
-   768). Record the choice in a follow-up ADR or as an amendment here.
+2. ~~Which embedding model is chosen for the first real `TextEmbeddingPort` adapter?~~
+   Answered 2026-12-20: Gemini embeddings through the existing OpenAI-compatible endpoint and
+   key (`/embeddings`, model `gemini-embedding-001`, output dimension requested as 768 to stay
+   within the budget above; confirm the model name and free-tier limits on Google's docs before
+   building). The model name and dimension are stored per vector, so a model change re-embeds
+   instead of mixing vectors.
 
 ## Evidence
 
@@ -236,3 +281,5 @@ is re-computed at query time only for the learner's current stated goal, which i
 - `EchoService.java` — skill scheduler (`updateSkillState`) and keyword recommender (`chooseAudioRecommendation`)
 - `EchoCardsTest.java` — Leitner regression tests
 - `STATUS.md` — explicit deferral of vector retrieval beyond the MVP
+- `GrammarMap.java`, `GrammarSearch.java`, `echo/grammar/*.json`, `GrammarMapTest.java` — grammar
+  maps and the keyword fallback (§6)
