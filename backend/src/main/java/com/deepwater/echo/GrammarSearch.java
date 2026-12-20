@@ -91,7 +91,7 @@ public class GrammarSearch {
 
     static Set<String> words(String text) {
         return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}-]+"))
-                .map(word -> word.replaceAll("^-+|-+$", ""))
+                .map(word -> word.replaceAll("(^-+)|(-+$)", ""))
                 .filter(word -> word.length() > 1 || word.equals("å"))
                 .collect(Collectors.toCollection(HashSet::new));
     }
