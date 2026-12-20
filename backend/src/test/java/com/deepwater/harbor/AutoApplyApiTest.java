@@ -190,8 +190,9 @@ class AutoApplyApiTest {
                 "/api/v1/harbor/auto-apply/rules",
                 token,
                 Map.of("minScore", 0, "countries", List.of("se"), "keywords", "", "perRun", 3));
-        assertThat(json(send(HttpMethod.POST, "/api/v1/harbor/auto-apply/run", token, null))
-                        .toString())
+        runAndWait(token);
+        assertThat(send(HttpMethod.GET, "/api/v1/harbor/auto-apply", token, null)
+                        .getBody())
                 .doesNotContain(jobId);
 
         JsonNode rules = json(send(
@@ -200,7 +201,9 @@ class AutoApplyApiTest {
                 token,
                 Map.of("minScore", 0, "countries", List.of("dk"), "keywords", "kafka", "perRun", 3)));
         assertThat(rules.path("countries").toString()).isEqualTo("[\"DK\"]");
-        JsonNode drafts = json(send(HttpMethod.POST, "/api/v1/harbor/auto-apply/run", token, null));
+        assertThat(runAndWait(token).path("drafted").asInt()).isPositive();
+        JsonNode drafts = json(send(HttpMethod.GET, "/api/v1/harbor/auto-apply", token, null))
+                .path("drafts");
         JsonNode draft = null;
         for (JsonNode d : drafts) if (d.at("/job/id").asString().equals(jobId)) draft = d;
         assertThat(draft).as(drafts.toString()).isNotNull();
@@ -223,6 +226,27 @@ class AutoApplyApiTest {
                         "id", id, "coverLetter", draft.path("coverLetter").asString()))));
         assertThat(batch.path("approved").toString()).contains(id);
         assertThat(queue(token).at("/items/0/id").asString()).isEqualTo(id);
+    }
+
+    @Test
+    void withAutoApproveOnRolesThatFitTheRulesGoStraightToTheAgent() {
+        String jobId = realJob();
+        String token = register("Eli Auto");
+        send(HttpMethod.PUT, "/api/v1/harbor/profile", token, Map.of("skills", List.of("Java", "Kafka")));
+        JsonNode rules = json(send(
+                HttpMethod.PUT,
+                "/api/v1/harbor/auto-apply/rules",
+                token,
+                Map.of("minScore", 0, "countries", List.of("DK"), "perRun", 50, "autoApprove", true)));
+        assertThat(rules.path("autoApprove").asBoolean()).isTrue();
+        assertThat(rules.path("perRun").asInt()).isEqualTo(50);
+        runAndWait(token);
+        JsonNode queue = queue(token);
+        assertThat(queue.path("items").toString()).contains(jobId);
+        assertThat(send(HttpMethod.PUT, "/api/v1/harbor/auto-apply/rules", token, Map.of("perRun", 51))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(400);
     }
 
     @Test
@@ -261,6 +285,22 @@ class AutoApplyApiTest {
         db.update("delete from harbor_auto_apply where job_id=?", JOB);
         db.update("delete from harbor_applications where job_id=?", JOB);
         db.update("delete from harbor_jobs where id=?", JOB);
+    }
+
+    /** Starts the assistant and waits (at most 20 s) for its background run to finish. */
+    private JsonNode runAndWait(String token) {
+        send(HttpMethod.POST, "/api/v1/harbor/auto-apply/run", token, null);
+        for (int i = 0; i < 200; i++) {
+            JsonNode status = json(send(HttpMethod.GET, "/api/v1/harbor/auto-apply/run", token, null));
+            if (!status.path("running").asBoolean()) return status;
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("The assistant run did not finish.");
     }
 
     private String realJob() {

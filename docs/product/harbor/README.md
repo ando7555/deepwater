@@ -183,3 +183,8 @@ Owner ask: "add an agent which will automatically apply to roles, AI hiring assi
 `harbor_hiring_assistant`), "Find roles" drafts letters for new roles that fit, and "Approve all N" approves a batch in
 one tap. Each letter in a batch is approved only if it is still exactly the text shown (`POST
 /api/v1/harbor/auto-apply/approve`); changed ones come back as `leftOut`. Sending is unchanged (harbor-apply skill).
+
+Owner 2026-12-20: "it should apply all roles", "automatically apply if matches with common conditions". So:
+runs draft every fitting role (up to 50 per run, in the background; `POST/GET /api/v1/harbor/auto-apply/run`), and an
+opt-in **Auto-approve roles that fit** switch (`auto_approve`, off by default) approves those letters as written, so
+the agent sends them without a tap. The person can still skip an approved letter before the agent sends it.

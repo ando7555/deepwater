@@ -41,7 +41,8 @@ public class AutoApplyService {
     static final String SENT = "SENT";
     static final String NEEDS_YOU = "NEEDS_YOU";
     static final int DEFAULT_MIN_SCORE = 60;
-    static final int MAX_DRAFTS_PER_RUN = 5;
+    static final int DEFAULT_DRAFTS = 5;
+    static final int MAX_DRAFTS_PER_RUN = 50;
     static final int MAX_LETTER = 6000;
 
     private final JdbcTemplate db;
@@ -72,20 +73,21 @@ public class AutoApplyService {
      * Drafts letters for up to {@code max} of the best matches with at least {@code minScore}, leaving out jobs the
      * person already tracks or already has a draft for. Only real postings (not the demo samples) are drafted.
      */
-    @Transactional
     public List<Draft> prepare(String accountId, Integer minScore, Integer max, String country) {
         return prepare(accountId, minScore, max, country, null);
     }
 
-    /** As above, limited to postings that match {@code keywords} (Harbor's normal search words), when given. */
-    @Transactional
+    /**
+     * As above, limited to postings that match {@code keywords} (Harbor's normal search words), when given. Not one
+     * transaction: each draft is saved as soon as it is written, so a long run shows its drafts as it goes.
+     */
     public List<Draft> prepare(String accountId, Integer minScore, Integer max, String country, String keywords) {
         TalentProfile profile = profiles.profile(accountId);
         if (profile.skills().isEmpty())
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Upload your CV first, so Harbor knows your skills.");
         int floor = Math.clamp(minScore == null ? DEFAULT_MIN_SCORE : minScore, 0, 100);
-        int limit = Math.clamp(max == null ? MAX_DRAFTS_PER_RUN : max, 1, MAX_DRAFTS_PER_RUN);
+        int limit = Math.clamp(max == null ? DEFAULT_DRAFTS : max, 1, MAX_DRAFTS_PER_RUN);
         Set<String> drafted = Set.copyOf(
                 db.queryForList("select job_id from harbor_auto_apply where account_id=?", String.class, accountId));
         var result = search.search(

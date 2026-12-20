@@ -593,3 +593,5 @@ create table if not exists harbor_hiring_assistant (
   per_run int not null,
   updated_at timestamp with time zone not null default current_timestamp
 );
+-- The person's own switch: letters for roles that fit the rules are approved without a tap (off by default).
+alter table harbor_hiring_assistant add column if not exists auto_approve boolean not null default false;
