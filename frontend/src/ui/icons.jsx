@@ -29,6 +29,7 @@ const PATHS = {
   jobs: 'M4 8h16v11H4zM9 8V5.5h6V8',
   profile: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5',
   applications: 'M5 4h14v16H5zM9 9l1.5 1.5L13 8M9 15h6',
+  autoapply: 'M4 12l16-8-6 16-2.5-6.5zM11.5 13.5 20 4',
   discover: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
   invitations: 'M3 6h18v12H3zM3 6l9 7 9-7',
   connections: 'M4 5h12v9H8l-4 3zM18 9h2v9l-3-2h-6v-2',
@@ -55,7 +56,7 @@ const PATHS = {
 /** Tab ids across the app and the icon each one shows (Echo, Harbor, Amber, Savour, workspace tabs). */
 export const TAB_ICONS = {
   today: 'today', practice: 'practice', writing: 'writing', cards: 'cards', progress: 'progress',
-  move: 'move', jobs: 'jobs', profile: 'profile', applications: 'applications',
+  move: 'move', jobs: 'jobs', profile: 'profile', applications: 'applications', autoapply: 'autoapply',
   discover: 'discover', invitations: 'invitations', connections: 'connections',
   looks: 'looks', wardrobe: 'wardrobe', saved: 'saved', taste: 'taste',
   story: 'story', pulse: 'pulse',

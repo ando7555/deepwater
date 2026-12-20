@@ -70,6 +70,7 @@ export default function Harbor({ onOpenEcho }) {
     {view === 'profile' && <StorySuggestion onSaved={next => { setProfile(next); setError(''); }} />}
     {view === 'profile' && <ProfileView profile={profile} sources={sources} onSaved={next => { setProfile(next); setError(''); }} onDone={() => setView('jobs')} />}
     {view === 'jobs' && <JobsView profile={profile} sources={sources} companies={companies} onSources={setSources} goToProfile={() => setView('profile')} />}
+    {view === 'autoapply' && <AutoApplyView goToProfile={() => setView('profile')} />}
     {view === 'applications' && <ApplicationsView />}
   </div>;
 }
@@ -487,7 +488,7 @@ function ApplicationsView() {
     <div className="panel harbor-card">
       <p className="eyebrow">YOUR TRACKER</p>
       <h2>{items.length ? `${items.length} role${items.length === 1 ? '' : 's'} you are following` : 'Nothing saved yet'}</h2>
-      <p>Harbor never sends anything to employers. You apply on the original posting, then keep track here. Only you can see this list.</p>
+      <p>Harbor’s server never contacts employers. Apply on the posting, or let your own agent send what you approved in Auto-apply. Only you see this list.</p>
       {counts.length > 0 && <div className="harbor-badges">{counts.map(([s, n]) => <Badge key={s} kind="accent">{STATUS_LABELS[s]}: {n}</Badge>)}</div>}
     </div>
     {items.map(item => <article className="panel harbor-job harbor-application" key={item.job.id}>
@@ -499,6 +500,82 @@ function ApplicationsView() {
       </div>
       <div className="harbor-actions">{item.job.url && <a href={item.job.url} target="_blank" rel="noreferrer">Open posting ↗</a>}<button type="button" className="link" onClick={() => remove(item)}>Stop tracking</button></div>
     </article>)}
+  </section>;
+}
+
+const AUTO_STATUS = {
+  DRAFT: ['accent', 'Waiting for you'], APPROVED: ['good', 'Approved · agent will send'], SENT: ['good', 'Sent'],
+  NEEDS_YOU: ['warn', 'Agent needs you'], SKIPPED: ['muted', 'Skipped'],
+};
+
+/**
+ * Auto-apply: Harbor drafts a cover letter for each of your best matches; you edit and approve each one. Only
+ * approved letters reach your sending agent (Claude with a browser on your own computer), and any edit after
+ * approving takes it back until you approve again.
+ */
+function AutoApplyView({ goToProfile }) {
+  const [data, setData] = useState(null);
+  const [letters, setLetters] = useState({});
+  const [minScore, setMinScore] = useState('60');
+  const [busy, setBusy] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const load = () => harbor('/auto-apply').then(next => { setData(next); setError(''); }).catch(e => setError(e.message));
+  useEffect(() => { load(); }, []);
+
+  async function act(key, action, done) {
+    setBusy(key); setError(''); setMessage('');
+    try { await action(); await load(); if (done) setMessage(done); } catch (e) { setError(e.message); } finally { setBusy(''); }
+  }
+  const textOf = draft => letters[draft.id] ?? draft.coverLetter;
+  const changed = draft => letters[draft.id] !== undefined && letters[draft.id] !== draft.coverLetter;
+  const forget = id => setLetters(current => { const next = { ...current }; delete next[id]; return next; });
+
+  function prepare() {
+    act('prepare', async () => {
+      const made = await harbor('/auto-apply/prepare', { method: 'POST', body: { minScore: Number(minScore) || 0, max: 5 } });
+      setMessage(made.length ? `${made.length} new draft${made.length === 1 ? '' : 's'} to read.` : 'No new matches at this level.');
+    });
+  }
+  function save(draft) { act(draft.id, async () => { await harbor(`/auto-apply/${draft.id}`, { method: 'PUT', body: { coverLetter: textOf(draft) } }); forget(draft.id); }, 'Saved. Read it once more, then approve.'); }
+  function approve(draft) { act(draft.id, () => harbor(`/auto-apply/${draft.id}/approve`, { method: 'POST', body: { coverLetter: draft.coverLetter } }), 'Approved. Your agent may send it now.'); }
+  function skip(draft) { act(draft.id, async () => { await harbor(`/auto-apply/${draft.id}/skip`, { method: 'POST' }); forget(draft.id); }); }
+
+  if (!data) return error ? <ErrorState title="Auto-apply didn’t load" error={error} onRetry={load} /> : <Loading label="Loading your drafts…" />;
+  const open = data.drafts.filter(d => d.status !== 'SKIPPED');
+  const waiting = open.filter(d => d.status === 'DRAFT' || d.status === 'NEEDS_YOU').length;
+
+  return <section className="harbor-applications">
+    {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
+    {message && <Notice tone="good" onDismiss={() => setMessage('')}>{message}</Notice>}
+    <div className="panel harbor-card">
+      <p className="eyebrow">AUTO-APPLY · YOU APPROVE EACH ONE</p>
+      <h2>{waiting ? `${waiting} to read` : 'Draft your next applications'}</h2>
+      <p>Harbor writes a cover letter for your best matches{data.writtenBy === 'template' ? ' from a template' : ` with ${data.writtenBy}`}. Nothing is sent until you approve it.</p>
+      <div className="harbor-inline">
+        <label>Match<select value={minScore} onChange={e => setMinScore(e.target.value)}>{OPTIONS.harborMatch.filter(o => o.value).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+        <button type="button" onClick={prepare} disabled={!!busy}>{busy === 'prepare' ? 'Writing…' : 'Draft up to 5'}</button>
+        <button type="button" className="link" onClick={goToProfile}>Profile</button>
+      </div>
+    </div>
+    {open.map(draft => {
+      const [kind, label] = AUTO_STATUS[draft.status] || ['muted', draft.status];
+      const editable = ['DRAFT', 'APPROVED', 'NEEDS_YOU'].includes(draft.status);
+      return <article className="panel harbor-job harbor-application" key={draft.id}>
+        <div className="harbor-job-title"><h3>{draft.job.title}</h3><p>{draft.job.company} · {draft.job.location || draft.job.countryName} · {draft.score}% match</p></div>
+        <div className="harbor-badges"><Badge kind={kind}>{label}</Badge>{draft.writtenBy !== 'template' && <Badge kind="muted">AI draft</Badge>}</div>
+        {draft.agentNote && <Notice tone={draft.status === 'SENT' ? 'good' : 'info'}>{draft.agentNote}</Notice>}
+        <label className="harbor-letter">Cover letter
+          <textarea rows={10} maxLength={LIMITS.harborCoverLetter} value={textOf(draft)} readOnly={!editable}
+            onChange={e => setLetters(current => ({ ...current, [draft.id]: e.target.value }))} /></label>
+        <div className="harbor-actions">
+          {editable && changed(draft) && <button type="button" onClick={() => save(draft)} disabled={!!busy}>Save</button>}
+          {(draft.status === 'DRAFT' || draft.status === 'NEEDS_YOU') && !changed(draft) && <button type="button" onClick={() => approve(draft)} disabled={!!busy}>Approve</button>}
+          {draft.job.url && <a href={draft.job.url} target="_blank" rel="noreferrer">Open posting ↗</a>}
+          {draft.status !== 'SENT' && <button type="button" className="link" onClick={() => skip(draft)} disabled={!!busy}>Skip</button>}
+        </div>
+      </article>;
+    })}
   </section>;
 }
 

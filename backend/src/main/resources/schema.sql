@@ -561,3 +561,22 @@ create table if not exists savour_story_hints (
   updated_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists savour_story_hints_account on savour_story_hints(account_id, updated_at);
+-- Harbor auto-apply: an application Harbor drafted for one matched job. Nothing is sent until the person approves
+-- that exact text (approved_hash is the SHA-256 of the cover letter they approved); the sending agent may only
+-- read rows whose text still matches it. Status: DRAFT, APPROVED, SENT, NEEDS_YOU, SKIPPED.
+create table if not exists harbor_auto_apply (
+  id varchar(36) primary key,
+  account_id varchar(36) not null references accounts(id),
+  job_id varchar(200) not null references harbor_jobs(id),
+  status varchar(16) not null,
+  score int not null,
+  cover_letter varchar(6000) not null,
+  written_by varchar(40) not null,
+  approved_hash varchar(64),
+  approved_at timestamp with time zone,
+  sent_at timestamp with time zone,
+  agent_note varchar(1000),
+  created_at timestamp with time zone not null default current_timestamp,
+  updated_at timestamp with time zone not null default current_timestamp,
+  unique(account_id, job_id)
+);

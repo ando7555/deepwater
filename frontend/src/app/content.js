@@ -12,7 +12,8 @@ export const TABS = {
     { id: 'story', label: 'Story' }, { id: 'cards', label: 'Cards' }, { id: 'progress', label: 'Progress' },
   ],
   harbor: [
-    { id: 'move', label: 'Move' }, { id: 'jobs', label: 'Jobs' }, { id: 'profile', label: 'Profile' }, { id: 'applications', label: 'Applications' },
+    { id: 'move', label: 'Move' }, { id: 'jobs', label: 'Jobs' }, { id: 'profile', label: 'Profile' }, { id: 'autoapply', label: 'Auto-apply' },
+    { id: 'applications', label: 'Applications' },
   ],
   amber: [
     { id: 'discover', label: 'Discover' }, { id: 'invitations', label: 'Invitations' },
@@ -67,7 +68,7 @@ export const LIMITS = {
   passwordMin: 12, passwordMax: 72,
   longText: 500, note: 1000, cardSide: 300, echoGoal: 300, exerciseShort: 200,
   storyMin: 20, storyText: 2000,
-  harborHeadline: 200, harborSkill: 60, harborSummary: 2000, harborCvText: 60000,
+  harborHeadline: 200, harborCoverLetter: 6000, harborSkill: 60, harborSummary: 2000, harborCvText: 60000,
 };
 
 /**
