@@ -55,12 +55,20 @@ public class GrammarSearch {
 
     /** The best grammar point for one marked mistake, with the first lesson that teaches it, or null. */
     public Hint hintFor(String language, String original, String corrected, String explanation) {
-        String text = String.join(" ", nonNull(original), nonNull(corrected), nonNull(explanation));
-        List<Match> best = search(language, text, 1);
-        if (best.isEmpty()) return null;
-        GrammarMap.Point point = best.getFirst().point();
+        List<Match> best = search(language, markText(original, corrected, explanation), 1);
+        return best.isEmpty() ? null : hintOf(best.getFirst().point(), GrammarLookup.KEYWORDS);
+    }
+
+    /** The text searched for one marked mistake. */
+    public static String markText(String original, String corrected, String explanation) {
+        return String.join(" ", nonNull(original), nonNull(corrected), nonNull(explanation))
+                .strip();
+    }
+
+    /** A point as the learner sees it beside a mistake, with the first lesson that teaches it. */
+    public Hint hintOf(GrammarMap.Point point, String how) {
         String lessonId = point.lessons().isEmpty() ? null : point.lessons().getFirst();
-        return new Hint(point.id(), point.name(), point.rule(), lessonId, lessonTitle(lessonId));
+        return new Hint(point.id(), point.name(), point.rule(), lessonId, lessonTitle(lessonId), how);
     }
 
     private String lessonTitle(String lessonId) {
@@ -111,5 +119,5 @@ public class GrammarSearch {
     public record Match(GrammarMap.Point point, double score) {}
 
     /** What a learner sees beside a marked mistake: the grammar point and a lesson to practise it. */
-    public record Hint(String pointId, String name, String rule, String lessonId, String lessonTitle) {}
+    public record Hint(String pointId, String name, String rule, String lessonId, String lessonTitle, String how) {}
 }

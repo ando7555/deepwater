@@ -21,7 +21,7 @@ export default function CheckView({ check, task, grammar = [] }) {
         <small>{markLabel(mark.type)}{mark.explanation ? ` · ${mark.explanation}` : ''}</small>
         {grammar?.[index] && <details className="check-grammar"><summary>Grammar: {grammar[index].name}</summary>
           <p>{grammar[index].rule}</p>
-          {grammar[index].lessonTitle && <small>Practise it in the lesson “{grammar[index].lessonTitle}”. Found by a word match, not by AI.</small>}
+          <small>{grammar[index].lessonTitle ? `Practise it in the lesson “${grammar[index].lessonTitle}”. ` : ''}{grammar[index].how === 'VECTOR' ? 'Matched by AI similarity search.' : 'Matched by words, not by AI.'}</small>
         </details>}</li>)}
     </ul>}
     {unplaced.length > 0 && <small className="check-note">{unplaced.length} correction{unplaced.length === 1 ? '' : 's'} could not be placed in the text; see the list.</small>}

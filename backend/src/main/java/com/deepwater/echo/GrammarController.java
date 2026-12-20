@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/echo/grammar")
 public class GrammarController {
     private final GrammarMap map;
-    private final GrammarSearch search;
+    private final GrammarLookup lookup;
 
-    public GrammarController(GrammarMap map, GrammarSearch search) {
+    public GrammarController(GrammarMap map, GrammarLookup lookup) {
         this.map = map;
-        this.search = search;
+        this.lookup = lookup;
     }
 
     @GetMapping("/{language}")
@@ -24,11 +24,9 @@ public class GrammarController {
         return map.points(language);
     }
 
-    /** "how": KEYWORDS while the vector search is not built; the screen says it is a word match. */
+    /** "how" is VECTOR or KEYWORDS, so the screen can say which search answered. */
     @GetMapping("/{language}/search")
-    SearchResult search(@PathVariable String language, @RequestParam("q") String query) {
-        return new SearchResult("KEYWORDS", search.search(language, query, 5));
+    GrammarLookup.Result search(@PathVariable String language, @RequestParam("q") String query) {
+        return lookup.find(language, query, 5);
     }
-
-    public record SearchResult(String how, List<GrammarSearch.Match> matches) {}
 }

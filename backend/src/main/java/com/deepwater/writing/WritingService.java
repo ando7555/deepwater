@@ -1,5 +1,6 @@
 package com.deepwater.writing;
 
+import com.deepwater.echo.GrammarLookup;
 import com.deepwater.echo.GrammarSearch;
 import com.deepwater.platform.PersonPhotoService;
 import java.sql.Timestamp;
@@ -39,10 +40,10 @@ public class WritingService {
     private final WritingTasks tasks;
     private final WritingChecker checker;
     private final ObjectMapper json;
-    private final GrammarSearch grammar;
+    private final GrammarLookup grammar;
 
     public WritingService(
-            JdbcTemplate db, WritingTasks tasks, WritingChecker checker, ObjectMapper json, GrammarSearch grammar) {
+            JdbcTemplate db, WritingTasks tasks, WritingChecker checker, ObjectMapper json, GrammarLookup grammar) {
         this.grammar = grammar;
         this.db = db;
         this.tasks = tasks;
@@ -268,12 +269,18 @@ public class WritingService {
     /** One grammar hint per mark (null where none fits), so the screen can show "Grammar: … · Practise: …". */
     private List<GrammarSearch.Hint> grammarFor(WritingTasks.Task task, WritingCheck check) {
         if (task == null || check == null || check.marks() == null) return List.of();
-        List<GrammarSearch.Hint> hints = new ArrayList<>();
-        for (WritingCheck.Mark mark : check.marks())
-            hints.add(
-                    mark.type() != null && GRAMMAR_MARKS.contains(mark.type())
-                            ? grammar.hintFor(task.language(), mark.original(), mark.corrected(), mark.explanation())
-                            : null);
+        List<Integer> positions = new ArrayList<>();
+        List<String> queries = new ArrayList<>();
+        for (int i = 0; i < check.marks().size(); i++) {
+            WritingCheck.Mark mark = check.marks().get(i);
+            if (mark.type() == null || !GRAMMAR_MARKS.contains(mark.type())) continue;
+            positions.add(i);
+            queries.add(GrammarSearch.markText(mark.original(), mark.corrected(), mark.explanation()));
+        }
+        List<GrammarSearch.Hint> found = grammar.hints(task.language(), queries);
+        List<GrammarSearch.Hint> hints =
+                new ArrayList<>(java.util.Collections.nCopies(check.marks().size(), null));
+        for (int i = 0; i < positions.size(); i++) hints.set(positions.get(i), found.get(i));
         return hints;
     }
 

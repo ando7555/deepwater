@@ -595,3 +595,13 @@ create table if not exists harbor_hiring_assistant (
 );
 -- The person's own switch: letters for roles that fit the rules are approved without a tap (off by default).
 alter table harbor_hiring_assistant add column if not exists auto_approve boolean not null default false;
+-- Echo grammar vector search (ADR-0003 §6): one vector per grammar point, re-made only when its text or model changes.
+create table if not exists echo_grammar_vectors (
+  point_id varchar(120) primary key,
+  language_code varchar(8) not null,
+  text_hash varchar(64) not null,
+  model varchar(120) not null,
+  dimension integer not null,
+  vector text not null,
+  created_at timestamp with time zone not null default current_timestamp
+);
