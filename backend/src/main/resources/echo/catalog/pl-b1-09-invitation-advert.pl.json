@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.writing.short-forms",
   "sortOrder": 28,
+  "story": {
+    "title": "Trzydzieste urodziny",
+    "text": "Daniel kończy trzydzieści lat. Pisze zaproszenie: „Kochani! Zapraszam was na moje urodziny w sobotę 14 czerwca o 19:00, ul. Długa 5/3. Będzie pizza i muzyka. Dajcie znać do środy! Daniel.” Na klatce schodowej wiesza też ogłoszenie: „Przepraszam sąsiadów za hałas w sobotę wieczorem.”",
+    "translation": "Daniel is turning thirty. He writes an invitation: “Dear all! I invite you to my birthday on Saturday 14 June at 7 pm, Długa Street 5/3. There will be pizza and music. Let me know by Wednesday! Daniel.” He also hangs a notice in the stairwell: “I apologise to the neighbours for the noise on Saturday evening.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

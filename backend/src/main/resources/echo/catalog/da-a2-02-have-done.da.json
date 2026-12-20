@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.verb.perfect",
   "sortOrder": 21,
+  "story": {
+    "title": "To måneder i Aarhus",
+    "text": "Ana har boet i Aarhus i to måneder. Hun har lært mange nye ord. Hun har fået et Rejsekort, og hun har allerede været i Tivoli. Men hun har aldrig smagt rugbrød med leverpostej. „Det har du ikke smagt?“ siger Mikkel. „Det skal vi gøre noget ved!“",
+    "translation": "Ana has lived in Aarhus for two months. She has learned many new words. She has got a Rejsekort, and she has already been to Tivoli. But she has never tasted rye bread with liver pâté. “You haven't tasted that?” Mikkel says. “We must do something about that!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

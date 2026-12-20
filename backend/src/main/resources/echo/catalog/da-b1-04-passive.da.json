@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.verb.passive",
   "sortOrder": 33,
+  "story": {
+    "title": "Cykler fjernes",
+    "text": "Ana læser lokalavisen. Den nye letbanestation blev åbnet i går. Et nyt bibliotek bygges ved havnen. Da hun kommer ud, ser hun et skilt ved sin cykel: „Cykler fjernes efter 14 dage.“ Ana flytter hurtigt sin cykel.",
+    "translation": "Ana reads the local paper. The new light-rail station was opened yesterday. A new library is being built by the harbour. When she comes out, she sees a sign by her bike: “Bikes are removed after 14 days.” Ana quickly moves her bike."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

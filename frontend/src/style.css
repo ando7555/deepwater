@@ -1309,6 +1309,15 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .harbor-story h3{display:flex;align-items:center;gap:6px;margin:0}
 .harbor-story-actions{display:flex;gap:8px}
 
+.story-episode{display:grid;gap:10px;margin:14px 0;padding:16px 18px;border:1px solid var(--line-soft);border-left:3px solid var(--accent);border-radius:var(--radius);background:var(--accent-soft)}
+.story-episode-head{display:grid;gap:4px}
+.story-episode-head .eyebrow{display:inline-flex;align-items:center;gap:6px}
+.story-episode-head h3{margin:0}
+.story-episode-text{margin:0;font-size:var(--fs-lg);line-height:1.6;color:var(--text)}
+.story-episode-actions{display:flex;flex-wrap:wrap;gap:8px}
+.story-episode-actions .ui-button-quiet{display:inline-flex;align-items:center;gap:6px}
+.story-episode-translation{margin:0;color:var(--text-3);font-size:var(--fs-sm);line-height:1.5}
+
 /* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
    Kept in one place at the end so it wins over the older per-screen phone rules above. */
 .learn-tabs{position:relative}
@@ -1411,4 +1420,6 @@ a.ai-news-title:hover,a.ai-news-title:focus-visible{color:var(--accent);text-dec
   .story-consent-state{display:none}
   .story-lesson-picker{display:grid}
   .story-exam-hint{flex-wrap:wrap}
+  .story-episode{padding:12px 14px}
+  .story-episode-text{font-size:1.05rem}
 }

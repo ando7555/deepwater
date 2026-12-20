@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.exam.pd3-overview",
   "sortOrder": 40,
+  "story": {
+    "title": "Ana melder sig til prøven",
+    "text": "Ana vil gerne have permanent ophold, og derfor vil hun tage Prøve i Dansk 3. Prøven har en skriftlig del og en mundtlig del. I den skriftlige del skal hun læse og skrive. I den mundtlige del skal hun lytte, tale om et emne og diskutere med eksaminator. Birthe siger: „Du kan godt nå det til sommer.“",
+    "translation": "Ana would like permanent residence, so she wants to take Prøve i Dansk 3. The exam has a written part and an oral part. In the written part she has to read and write. In the oral part she has to listen, talk about a topic and discuss with the examiner. Birthe says: “You can make it by the summer.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

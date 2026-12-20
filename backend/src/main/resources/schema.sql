@@ -50,6 +50,10 @@ alter table echo_lessons add column if not exists created_by varchar(36) referen
 alter table echo_lessons add column if not exists approved_by varchar(36) references accounts(id);
 alter table echo_lessons add column if not exists approved_at timestamp with time zone;
 create index if not exists echo_lessons_language_review on echo_lessons(language_code,review_status,sort_order);
+-- Story-based course: every lesson opens with an episode of one running story per language.
+alter table echo_lessons add column if not exists story_title varchar(160);
+alter table echo_lessons add column if not exists story_text varchar(2000);
+alter table echo_lessons add column if not exists story_translation varchar(2000);
 create table if not exists echo_exercises (
   id varchar(120) primary key,
   lesson_id varchar(120) not null references echo_lessons(id),

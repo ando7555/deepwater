@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.vocabulary.idioms",
   "sortOrder": 61,
+  "story": {
+    "title": "Ingen ko på isen",
+    "text": "Bageriet har travlt, og Mikkel er nervøs før åbningen. „Der er ingen ko på isen,“ siger Ana. „Du har styr på det hele.“ Sofie kommer med blomster: „Nu skal vi ikke tage sorgerne på forskud.“ Og om morgenen står folk i kø. Det går som smurt.",
+    "translation": "The bakery is busy, and Mikkel is nervous before the opening. “There's nothing to worry about,” Ana says. “You have everything under control.” Sofie brings flowers: “Let's not worry before there is a reason.” And in the morning people are queuing. It goes like clockwork."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

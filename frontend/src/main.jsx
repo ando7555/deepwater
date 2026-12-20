@@ -20,6 +20,7 @@ import StoryPage from './story/StoryPage.jsx';
 import StoryLesson from './story/StoryLesson.jsx';
 import AiNewsFeed from './news/AiNewsFeed.jsx';
 import CourseManager from './course/CourseManager.jsx';
+import StoryEpisode from './course/StoryEpisode.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
 import Auth from './Auth.jsx';
@@ -461,6 +462,7 @@ function App() {
             <div className="lesson-topline"><span className="pill">{lesson.level}</span><span className="pill soft">{lesson.topic}</span></div>
             <h2>{lesson.title}</h2>
             <p className="objective">{lesson.objective}</p>
+            <StoryEpisode story={lesson.story} languageCode={home.profile.languageCode} />
             {lesson.audio && <section className="audio-experience" aria-labelledby={`audio-title-${lesson.id}`}>
               <div className="audio-heading"><div><p className="eyebrow">{lesson.audio.mediaType === 'MUSIC' ? 'ECHO · MUSIC LISTENING' : 'ECHO · PODCAST LISTENING'}</p><h3 id={`audio-title-${lesson.id}`}>{lesson.audio.sourceTitle}</h3><p>By {lesson.audio.creator}</p></div><span className="pill">{BAND_LABELS[lesson.audio.editorialBand]}</span></div>
               {home.recommendedAudioLessonId === lesson.id && <div className="audio-reason"><b>Why Echo suggested this</b><p>{home.recommendedAudioReason}</p></div>}

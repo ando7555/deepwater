@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.exam.writing-strategy",
   "sortOrder": 42,
+  "story": {
+    "title": "En plan før teksten",
+    "text": "Opgaven lyder: Skriv et indlæg om, hvorvidt alle bør cykle til arbejde. Ana skriver ikke med det samme. Først laver hun en plan: indledning, to argumenter og en afslutning. Hun binder argumenterne sammen med „for det første“, „desuden“ og „derfor“. Til sidst tjekker hun verberne og ordet ikke.",
+    "translation": "The task says: write a post on whether everyone should cycle to work. Ana does not start writing right away. First she makes a plan: an introduction, two arguments and a conclusion. She links the arguments with “firstly”, “moreover” and “therefore”. Finally she checks the verbs and the word ikke."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

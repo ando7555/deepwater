@@ -1,0 +1,58 @@
+{
+  "id": "de-b1-03-konjunktiv",
+  "languageCode": "de",
+  "title": "Ich würde, ich hätte, ich wäre: wishes and polite requests",
+  "level": "B1 · Arbeit und Prüfung",
+  "topic": "Konjunktiv II",
+  "objective": "Make polite requests, give advice and talk about wishes with the Konjunktiv II.",
+  "explanation": "For things that are not real, and for politeness, German uses the Konjunktiv II. Most verbs use würde + infinitive: Ich würde gern reisen. Würden Sie mir helfen? sein, haben and the modal verbs use their own forms: wäre, hätte, könnte, müsste, dürfte, sollte. Wenn ich mehr Zeit hätte, würde ich Gitarre lernen. Advice: An deiner Stelle würde ich … / Du solltest … Polite requests: Könnten Sie das bitte wiederholen?",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.mood.konjunktiv2",
+  "sortOrder": 22,
+  "story": {
+    "title": "Wenn ich mehr Zeit hätte",
+    "text": "In der Mittagspause träumen Lucas und Jonas. „Wenn ich mehr Zeit hätte, würde ich durch die Alpen wandern“, sagt Jonas. „Und ich wäre gern ein Jahr in Wien“, sagt Lucas. Frau Wolf kommt herein: „Könnten Sie beide bitte um zwei zum Meeting kommen? Sie sollten die Präsentation mitbringen.“",
+    "translation": "In the lunch break Lucas and Jonas daydream. “If I had more time, I would hike through the Alps,” Jonas says. “And I would like to spend a year in Vienna,” Lucas says. Mrs Wolf comes in: “Could you both come to the meeting at two, please? You should bring the presentation.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Wenn ich reich ___, würde ich ein Haus kaufen.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: an unreal condition with sein → wäre.",
+      "feedbackIncorrect": "Unreal: Wenn ich reich wäre, …",
+      "options": [
+        {
+          "key": "A",
+          "text": "bin"
+        },
+        {
+          "key": "B",
+          "text": "wäre"
+        },
+        {
+          "key": "C",
+          "text": "würde"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ___ Sie mir bitte helfen? (können, polite)",
+      "expectedAnswer": "Könnten",
+      "feedbackCorrect": "Correct: Könnten Sie … ? is a polite request.",
+      "feedbackIncorrect": "The polite form of können is könnten."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: An deiner Stelle ___ ich mehr schlafen.",
+      "expectedAnswer": "würde",
+      "feedbackCorrect": "Correct: An deiner Stelle würde ich …",
+      "feedbackIncorrect": "Advice: An deiner Stelle würde ich …"
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write what you would do if you had one free year. Use wenn, hätte or wäre, and würde."
+    }
+  ]
+}

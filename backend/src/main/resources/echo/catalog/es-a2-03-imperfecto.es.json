@@ -1,0 +1,61 @@
+{
+  "id": "es-a2-03-imperfecto",
+  "languageCode": "es",
+  "title": "Cuando era pequeña: the imperfect",
+  "level": "A2 · La vida diaria",
+  "topic": "Past: imperfect",
+  "objective": "Describe how things were and what you used to do.",
+  "explanation": "The imperfecto describes the past: what things were like, habits and the background of a story. -ar: hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban. -er and -ir: comía, vivía. Only three verbs are irregular: ser → era, ir → iba, ver → veía. Use it with antes, de pequeño, siempre, todos los veranos. In a story the imperfect sets the scene and the preterite tells what happened: Llovía cuando llegué.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.past.imperfecto",
+  "sortOrder": 12,
+  "story": {
+    "title": "Los veranos de Emma",
+    "text": "Doña Carmen pregunta a Emma por su infancia. «Cuando era pequeña, vivía cerca de un lago. En verano nadábamos todos los días y casi no había noche. En invierno hacía mucho frío y oscurecía a las tres.» Doña Carmen se ríe: «Pues yo, de niña, iba a la playa todos los días.»",
+    "translation": "Doña Carmen asks Emma about her childhood. “When I was little, I lived near a lake. In summer we swam every day and there was hardly any night. In winter it was very cold and it got dark at three.” Doña Carmen laughs: “Well, as a girl I went to the beach every day.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "De pequeña, Emma ___ en el lago todos los veranos.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: a habit in the past → nadaba.",
+      "feedbackIncorrect": "A repeated habit in the past takes the imperfect: nadaba.",
+      "options": [
+        {
+          "key": "A",
+          "text": "nadó"
+        },
+        {
+          "key": "B",
+          "text": "nadaba"
+        },
+        {
+          "key": "C",
+          "text": "ha nadado"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Cuando ___ niña, vivía en Estocolmo. (ser)",
+      "expectedAnswer": "era",
+      "feedbackCorrect": "Correct: ser → era.",
+      "feedbackIncorrect": "ser is irregular in the imperfect: era."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Todos los domingos ___ a casa de mi abuela. (ir, nosotros)",
+      "expectedAnswer": "íbamos",
+      "acceptedAnswers": [
+        "ibamos"
+      ],
+      "feedbackCorrect": "Correct: ir → íbamos.",
+      "feedbackIncorrect": "ir is irregular: íbamos."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe your childhood home and one thing you did every summer."
+    }
+  ]
+}

@@ -54,6 +54,7 @@ public class EchoService {
         String languageCode = profiles.isEmpty() ? "da" : profiles.getFirst().languageCode();
         var lessons = db.query(
                 "select l.id,l.title,l.level,l.topic,l.objective,l.explanation,l.source_reference,l.content_status,l.skill_key,"
+                        + "l.story_title,l.story_text,l.story_translation,"
                         + "s.mastery,s.next_review_at,s.attempts from echo_lessons l left join echo_skill_states s "
                         + "on s.account_id=? and s.skill_key=l.skill_key where l.language_code=? and l.review_status='PUBLISHED' "
                         + "and (not exists(select 1 from echo_audio_lessons a where a.lesson_id=l.id) or exists("
@@ -181,7 +182,9 @@ public class EchoService {
                 dueAt == null ? null : dueAt.toString(),
                 due,
                 exercises,
-                audioLesson(lessonId, false));
+                audioLesson(lessonId, false),
+                LessonStory.of(
+                        rs.getString("story_title"), rs.getString("story_text"), rs.getString("story_translation")));
     }
 
     @Transactional
@@ -385,6 +388,7 @@ public class EchoService {
                     draft.revisionOf(),
                     teacherId);
             if (draft.audio() != null) saveAudioDraft(id, draft.audio());
+            if (draft.revisionOf() != null && !draft.revisionOf().isBlank()) copyStory(draft.revisionOf(), id);
             int position = 0;
             for (ExerciseDraft exercise : draft.exercises()) saveExerciseDraft(id, ++position, exercise);
         } catch (org.springframework.dao.DuplicateKeyException _) {
@@ -395,6 +399,19 @@ public class EchoService {
                 .filter(lesson -> lesson.id().equals(id))
                 .findFirst()
                 .orElseThrow();
+    }
+
+    /** A revision keeps its parent's story episode, so editing the exercises never drops the story. */
+    private void copyStory(String fromLessonId, String toLessonId) {
+        db
+                .query(
+                        "select story_title,story_text,story_translation from echo_lessons where id=?",
+                        (rs, row) -> LessonStory.of(rs.getString(1), rs.getString(2), rs.getString(3)),
+                        fromLessonId)
+                .stream()
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .ifPresent(story -> saveStory(toLessonId, story));
     }
 
     /** A revision keeps its parent's place and takes the next version; a new lesson goes where asked or last. */
@@ -942,7 +959,33 @@ public class EchoService {
             String nextReviewAt,
             boolean due,
             List<Exercise> exercises,
-            AudioLessonContent audio) {}
+            AudioLessonContent audio,
+            LessonStory story) {}
+
+    /** One episode of the running story that opens a lesson; null when the lesson has none. */
+    public record LessonStory(String title, String text, String translation) {
+        static final int MAX_TITLE = 160;
+        static final int MAX_TEXT = 2000;
+
+        static LessonStory of(String title, String text, String translation) {
+            if (blankText(title) || blankText(text) || blankText(translation)) return null;
+            return new LessonStory(title, text, translation);
+        }
+
+        private static boolean blankText(String value) {
+            return value == null || value.isBlank();
+        }
+    }
+
+    /** Stores a lesson's story episode; a missing or incomplete story clears it. */
+    void saveStory(String lessonId, LessonStory story) {
+        db.update(
+                "update echo_lessons set story_title=?,story_text=?,story_translation=? where id=?",
+                story == null ? null : story.title().strip(),
+                story == null ? null : story.text().strip(),
+                story == null ? null : story.translation().strip(),
+                lessonId);
+    }
 
     public record LearnerProfile(
             String goal, String selfReportedLevel, String languageCode, int diagnosticScore, String startingRoute) {}

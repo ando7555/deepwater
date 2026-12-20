@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.past-masculine-personal",
   "sortOrder": 24,
+  "story": {
+    "title": "Wieczór w kinie",
+    "text": "W piątek Daniel, Kasia i Maria byli w kinie. Kasia i Maria były zachwycone filmem. Daniel rozumiał tylko połowę. Potem wszyscy poszli na pizzę. Dziewczyny opowiadały o filmie, a Daniel słuchał i uczył się nowych słów.",
+    "translation": "On Friday Daniel, Kasia and Maria were at the cinema. Kasia and Maria loved the film. Daniel understood only half. Then they all went for pizza. The girls talked about the film, and Daniel listened and learned new words."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

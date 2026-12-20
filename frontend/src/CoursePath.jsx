@@ -69,7 +69,7 @@ export default function CoursePath({ lessons, currentId, onOpen, languageCode, o
               <button type="button" className={`path-lesson ${state.id}${lesson.id === currentId ? ' current' : ''}`}
                 aria-current={lesson.id === currentId ? 'step' : undefined} onClick={() => onOpen(lesson.id)}>
                 <span className="path-dot" aria-hidden="true" />
-                <span className="path-text"><b>{lesson.title}</b><small>{lesson.topic} · {state.label}</small></span>
+                <span className="path-text"><b>{lesson.title}</b><small>{lesson.story ? `${lesson.story.title} · ` : ''}{lesson.topic} · {state.label}</small></span>
               </button>
             </li>;
           })}

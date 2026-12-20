@@ -1,0 +1,61 @@
+{
+  "id": "de-b1-04-email",
+  "languageCode": "de",
+  "title": "Eine E-Mail schreiben: informal, semi-formal, formal",
+  "level": "B1 · Arbeit und Prüfung",
+  "topic": "Writing emails",
+  "objective": "Write a short email that answers every point of the task, in the right register.",
+  "explanation": "In the Goethe-Zertifikat B1 writing module you write an informal message to a friend, an opinion for an online forum and a short semi-formal message, for example to a teacher or a landlord. Formal: Sehr geehrte Frau Wolf, / Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen. Semi-formal: Liebe Frau Becker, … Viele Grüße. Informal: Liebe Mia, / Hallo Jonas, … Liebe Grüße / Bis bald. Answer every point in the task, give a reason (weil, deshalb) and end with a request or a suggestion: Könnten Sie mir bitte … ? / Ich würde mich über eine Antwort freuen. Keep Sie all the way through a formal message.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.writing.email",
+  "sortOrder": 23,
+  "story": {
+    "title": "Die Heizung ist kaputt",
+    "text": "Im Winter funktioniert die Heizung bei Lucas wieder nicht. Er schreibt an die Hausverwaltung: „Sehr geehrte Damen und Herren, seit drei Tagen funktioniert die Heizung in meiner Wohnung nicht. Es ist sehr kalt, deshalb kann ich nicht zu Hause arbeiten. Könnten Sie bitte einen Techniker schicken? Mit freundlichen Grüßen, Lucas Silva“",
+    "translation": "In winter Lucas's heating stops working again. He writes to the property management: “Dear Sir or Madam, for three days the heating in my flat has not worked. It is very cold, so I cannot work from home. Could you please send a technician? Yours faithfully, Lucas Silva”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "You write to a company you don't know. How do you start?",
+      "expectedAnswer": "C",
+      "feedbackCorrect": "Right: that is the formal opening for unknown readers.",
+      "feedbackIncorrect": "For an unknown reader use Sehr geehrte Damen und Herren,",
+      "options": [
+        {
+          "key": "A",
+          "text": "Liebe Firma,"
+        },
+        {
+          "key": "B",
+          "text": "Hallo,"
+        },
+        {
+          "key": "C",
+          "text": "Sehr geehrte Damen und Herren,"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete the formal closing: Mit freundlichen ___",
+      "expectedAnswer": "Grüßen",
+      "acceptedAnswers": [
+        "Grüssen"
+      ],
+      "feedbackCorrect": "Correct: Mit freundlichen Grüßen.",
+      "feedbackIncorrect": "The formal closing is Mit freundlichen Grüßen."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Polite request: ___ Sie mir bitte die Unterlagen schicken? (können)",
+      "expectedAnswer": "Könnten",
+      "feedbackCorrect": "Correct: Könnten Sie … ?",
+      "feedbackIncorrect": "Use the polite form könnten."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write to your landlord (about 80 words): the heating is broken, say since when and why it is a problem, and ask for a date for the repair."
+    }
+  ]
+}

@@ -8,6 +8,12 @@
   "explanation": "\"Sein\" (to be) is the most essential German verb. Its present-tense forms are irregular: ich bin (I am), du bist (you are), er/sie/es ist (he/she/it is), wir/sie/Sie sind (we/they/you-formal are). Compare Danish: Danish uses one form \"er\" for all persons. German keeps a separate form for each person, so you must match the verb to the subject each time.",
   "sourceReference": "Teacher-authored example. Conjugation verified against standard German grammar reference (sein, Präsens).",
   "skillKey": "german.verb.sein.present",
+  "sortOrder": 1,
+  "story": {
+    "title": "Hallo, ich bin Lucas",
+    "text": "Hallo! Ich bin Lucas. Ich bin aus Brasilien. Ich bin 29 Jahre alt, und ich bin neu in Berlin. Das ist Frau Becker. Sie ist meine Nachbarin. Sie ist sehr nett. Wir sind jetzt Nachbarn!",
+    "translation": "Hello! I am Lucas. I am from Brazil. I am 29 years old, and I am new in Berlin. This is Mrs Becker. She is my neighbour. She is very nice. We are neighbours now!"
+  },
   "exercises": [
     {
       "taskType": "SELECT",
@@ -16,9 +22,18 @@
       "feedbackCorrect": "Correct. \"Sie ist\" — \"ist\" is the third-person singular form of sein.",
       "feedbackIncorrect": "For \"sie\" (she), the form of sein is \"ist\": \"Sie ist Lehrerin.\" — \"bin\" is only for \"ich\", and \"bist\" only for \"du\".",
       "options": [
-        { "key": "A", "text": "Sie bin Lehrerin." },
-        { "key": "B", "text": "Sie ist Lehrerin." },
-        { "key": "C", "text": "Sie bist Lehrerin." }
+        {
+          "key": "A",
+          "text": "Sie bin Lehrerin."
+        },
+        {
+          "key": "B",
+          "text": "Sie ist Lehrerin."
+        },
+        {
+          "key": "C",
+          "text": "Sie bist Lehrerin."
+        }
       ]
     },
     {

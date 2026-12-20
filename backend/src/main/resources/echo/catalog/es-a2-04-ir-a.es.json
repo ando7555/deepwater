@@ -1,0 +1,58 @@
+{
+  "id": "es-a2-04-ir-a",
+  "languageCode": "es",
+  "title": "Voy a ir: plans with ir a",
+  "level": "A2 · La vida diaria",
+  "topic": "Plans",
+  "objective": "Talk about plans and intentions with ir a + infinitive.",
+  "explanation": "The easiest way to talk about the future: ir (voy, vas, va, vamos, vais, van) + a + infinitive. Voy a estudiar. ¿Qué vas a hacer el sábado? Vamos a cenar fuera. Time words: mañana, esta tarde, el fin de semana, la semana que viene, el año que viene. pensar + infinitive means to plan to: Pienso viajar en agosto.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.future.ir-a",
+  "sortOrder": 13,
+  "story": {
+    "title": "Planes para el verano",
+    "text": "Javier pregunta: «¿Qué vas a hacer en verano?» «Voy a visitar a mi familia en Suecia. Después voy a volver a Valencia, porque en septiembre voy a empezar un trabajo nuevo.» «¿Y el español?» «Voy a hacer el DELE B1 en noviembre.»",
+    "translation": "Javier asks: “What are you going to do in the summer?” “I am going to visit my family in Sweden. Then I am going to come back to Valencia, because in September I am going to start a new job.” “And your Spanish?” “I am going to take the DELE B1 in November.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Mañana (yo) ___ a visitar a mis padres.",
+      "expectedAnswer": "A",
+      "feedbackCorrect": "Right: yo → voy a …",
+      "feedbackIncorrect": "For yo use voy: voy a visitar.",
+      "options": [
+        {
+          "key": "A",
+          "text": "voy"
+        },
+        {
+          "key": "B",
+          "text": "vamos"
+        },
+        {
+          "key": "C",
+          "text": "va"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ¿Qué ___ a hacer este fin de semana? (tú)",
+      "expectedAnswer": "vas",
+      "feedbackCorrect": "Correct: tú vas a …",
+      "feedbackIncorrect": "The tú form of ir is vas."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Vamos ___ cenar fuera.",
+      "expectedAnswer": "a",
+      "feedbackCorrect": "Correct: ir + a + infinitive.",
+      "feedbackIncorrect": "Do not forget a: vamos a cenar."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write your plans for next weekend in four sentences with ir a."
+    }
+  ]
+}

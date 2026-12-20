@@ -1,0 +1,58 @@
+{
+  "id": "es-b1-01-subjuntivo",
+  "languageCode": "es",
+  "title": "Quiero que vengas: the present subjunctive",
+  "level": "B1 · Trabajo y examen",
+  "topic": "Subjunctive",
+  "objective": "Use the subjunctive after wishes, advice and feelings about what someone else does.",
+  "explanation": "When one person wants, asks, advises or feels something about what another person does, the second verb is in the subjunctive: Quiero que vengas. Te recomiendo que hables con tu jefa. Me alegra que estés aquí. Form: take the yo form of the present, drop -o and swap the vowel: -ar → -e (hable, hables, hable …), -er/-ir → -a (coma, viva). Irregular yo forms carry over: tengo → tenga, hago → haga, salgo → salga. Fully irregular: ser → sea, ir → vaya, estar → esté, saber → sepa, haber → haya. Same person, no que: Quiero venir. Ojalá also takes the subjunctive: Ojalá haga sol.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.mood.subjunctive",
+  "sortOrder": 20,
+  "story": {
+    "title": "El primer día",
+    "text": "Emma empieza en su nuevo trabajo en una agencia. Su jefa, Paula, le dice: «Quiero que conozcas a todo el equipo. Es importante que hables con los clientes en español.» Javier le escribe: «¡Ojalá te vaya genial! Te recomiendo que no comas a la una: aquí se come a las dos.»",
+    "translation": "Emma starts her new job at an agency. Her boss, Paula, tells her: “I want you to meet the whole team. It is important that you speak to the clients in Spanish.” Javier texts her: “I hope it goes great! I recommend you don't eat at one: here people eat at two.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Mi jefa quiere que yo ___ el informe hoy.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: someone wants another person to act → subjunctive.",
+      "feedbackIncorrect": "querer que + another person takes the subjunctive: termine.",
+      "options": [
+        {
+          "key": "A",
+          "text": "termino"
+        },
+        {
+          "key": "B",
+          "text": "termine"
+        },
+        {
+          "key": "C",
+          "text": "terminar"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Te recomiendo que ___ más agua. (beber)",
+      "expectedAnswer": "bebas",
+      "feedbackCorrect": "Correct: beber → bebas.",
+      "feedbackIncorrect": "-er verbs take -a in the subjunctive: bebas."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Ojalá ___ buen tiempo mañana. (hacer)",
+      "expectedAnswer": "haga",
+      "feedbackCorrect": "Correct: hago → haga.",
+      "feedbackIncorrect": "From hago: haga."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Give a friend who is moving to Spain four pieces of advice with Te recomiendo que …, Es importante que … and Ojalá …"
+    }
+  ]
+}

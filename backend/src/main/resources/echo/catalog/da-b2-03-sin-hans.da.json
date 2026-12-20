@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.pronoun.reflexive-possessive",
   "sortOrder": 52,
+  "story": {
+    "title": "Hans bageri, sit logo",
+    "text": "Mikkel viser Ana sit nye bageri. Han er stolt af sin ovn og sine opskrifter. Ana tegner logoet på sin computer. Mikkel kan lide hendes idé: en lille bølge og et rundstykke. Hans søster maler skiltet, og hendes børn hjælper. Om aftenen fejrer Mikkel sit bageri med sine venner.",
+    "translation": "Mikkel shows Ana his new bakery. He is proud of his oven and his recipes. Ana draws the logo on her computer. Mikkel likes her idea: a small wave and a bread roll. His sister paints the sign, and her children help. In the evening Mikkel celebrates his bakery with his friends."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

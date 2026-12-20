@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.writing.connectors-b2",
   "sortOrder": 53,
+  "story": {
+    "title": "Et indlæg om cykelbroen",
+    "text": "Kommunen vil bygge en ny cykelbro ved havnen. Ana skriver et indlæg til lokalavisen: „For det første bliver det nemmere for børn at cykle i skole. Desuden kommer der flere kunder til de små butikker. Broen er ganske vist dyr. Til gengæld sparer vi penge på parkering. Derfor bør vi bygge den.“",
+    "translation": "The municipality wants to build a new cycle bridge by the harbour. Ana writes a letter to the local paper: “Firstly, it will be easier for children to cycle to school. Moreover, more customers will come to the small shops. Admittedly, the bridge is expensive. On the other hand, we save money on parking. Therefore we should build it.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

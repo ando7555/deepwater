@@ -98,7 +98,9 @@ public class EchoCourseService {
         List<String> titles = new ArrayList<>();
         for (int i = 0; i < lessons.size(); i++) {
             try {
-                titles.add(echo.saveDraft(teacherId, draftOf(lessons.get(i))).title());
+                var saved = echo.saveDraft(teacherId, draftOf(lessons.get(i)));
+                echo.saveStory(saved.id(), storyOf(lessons.get(i)));
+                titles.add(saved.title());
             } catch (ResponseStatusException ex) {
                 throw new ResponseStatusException(
                         ex.getStatusCode(), "Nothing was saved. Lesson " + (i + 1) + ": " + ex.getReason());
@@ -140,7 +142,8 @@ public class EchoCourseService {
             return List.of("is not a lesson (expected { \"title\": …, \"exercises\": [ … ] }).");
         List<String> problems = new ArrayList<>();
         String language = text(lesson, "languageCode");
-        if (language == null) problems.add("languageCode is missing (\"da\" Danish, \"de\" German, \"pl\" Polish).");
+        if (language == null)
+            problems.add("languageCode is missing (\"da\" Danish, \"de\" German, \"pl\" Polish, \"es\" Spanish).");
         else if (!EchoService.COURSE_LANGUAGES.contains(language))
             problems.add("languageCode must be \"da\", \"de\", \"pl\" or \"es\", not \"" + language + "\".");
         need(lesson, TITLE, 240, problems);
@@ -152,6 +155,7 @@ public class EchoCourseService {
         need(lesson, "topic", 120, problems);
         need(lesson, "objective", 500, problems);
         need(lesson, "explanation", 3000, problems);
+        problems.addAll(storyProblems(lesson.get("story")));
         JsonNode exercises = lesson.get("exercises");
         if (exercises == null || !exercises.isArray() || exercises.isEmpty()) {
             problems.add("needs at least one exercise.");
@@ -182,6 +186,30 @@ public class EchoCourseService {
         return problems;
     }
 
+    /** The story episode is optional; when it is there, it needs a title, the text and its English translation. */
+    private static List<String> storyProblems(JsonNode story) {
+        if (story == null || story.isNull()) return List.of();
+        if (!story.isObject())
+            return List.of("story must look like { \"title\": …, \"text\": …, \"translation\": … }.");
+        List<String> problems = new ArrayList<>();
+        if (text(story, TITLE) == null) problems.add("story has no title.");
+        else if (text(story, TITLE).length() > EchoService.LessonStory.MAX_TITLE)
+            problems.add("story title is longer than " + EchoService.LessonStory.MAX_TITLE + " characters.");
+        for (String field : List.of("text", "translation")) {
+            String value = text(story, field);
+            if (value == null) problems.add("story has no " + field + ".");
+            else if (value.length() > EchoService.LessonStory.MAX_TEXT)
+                problems.add("story " + field + " is longer than " + EchoService.LessonStory.MAX_TEXT + " characters.");
+        }
+        return problems;
+    }
+
+    private static EchoService.LessonStory storyOf(JsonNode lesson) {
+        JsonNode story = lesson.get("story");
+        if (story == null || !story.isObject()) return null;
+        return EchoService.LessonStory.of(text(story, TITLE), text(story, "text"), text(story, "translation"));
+    }
+
     private static LessonDraft draftOf(JsonNode lesson) {
         String language = text(lesson, "languageCode");
         String topic = text(lesson, "topic");
@@ -190,6 +218,7 @@ public class EchoCourseService {
             skillKey = switch (language) {
                         case "de" -> "german.";
                         case "pl" -> "polish.";
+                        case "es" -> "spanish.";
                         default -> "danish.";
                     }
                     + slug(topic);

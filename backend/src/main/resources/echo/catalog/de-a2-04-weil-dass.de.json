@@ -1,0 +1,58 @@
+{
+  "id": "de-a2-04-weil-dass",
+  "languageCode": "de",
+  "title": "Weil, dass, wenn: the verb goes to the end",
+  "level": "A2 · Alltag",
+  "topic": "Subordinate clauses",
+  "objective": "Join sentences with weil, dass, wenn and ob, with the verb at the end.",
+  "explanation": "After weil (because), dass (that), wenn (if, when), ob (whether) and obwohl (although), the conjugated verb goes to the end of its clause: Ich lerne Deutsch, weil ich in Berlin arbeiten will. Ich glaube, dass er heute kommt. A comma always separates the two clauses. A separable verb joins up again at the end: …, weil ich früh aufstehe. If the weil clause comes first, the main clause starts with its verb: Weil es regnet, bleibe ich zu Hause. Compare denn (because), which keeps normal word order: …, denn ich will in Berlin arbeiten.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.syntax.subclause",
+  "sortOrder": 13,
+  "story": {
+    "title": "Warum Berlin?",
+    "text": "Mia fragt Lucas, warum er nach Berlin gekommen ist. „Ich bin gekommen, weil ich hier als Programmierer arbeiten will. Ich finde, dass Berlin eine spannende Stadt ist. Wenn ich gut Deutsch spreche, finde ich bestimmt einen Job.“ Mia lacht: „Ich glaube, dass du das schaffst.“",
+    "translation": "Mia asks Lucas why he came to Berlin. “I came because I want to work here as a programmer. I think that Berlin is an exciting city. If I speak good German, I will surely find a job.” Mia laughs: “I believe that you will make it.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence is right?",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: after weil the verb goes to the end.",
+      "feedbackIncorrect": "After weil, the verb goes last: weil ich krank bin.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ich bleibe zu Hause, weil ich bin krank."
+        },
+        {
+          "key": "B",
+          "text": "Ich bleibe zu Hause, weil ich krank bin."
+        },
+        {
+          "key": "C",
+          "text": "Ich bleibe zu Hause, weil krank ich bin."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete with the verb: Mia sagt, dass sie heute keine Zeit ___. (haben)",
+      "expectedAnswer": "hat",
+      "feedbackCorrect": "Correct: … dass sie keine Zeit hat.",
+      "feedbackIncorrect": "After dass the verb goes to the end, in the sie form: hat."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Weil es regnet, ___ ich zu Hause. (bleiben)",
+      "expectedAnswer": "bleibe",
+      "feedbackCorrect": "Correct: after the weil clause, the main clause starts with its verb.",
+      "feedbackIncorrect": "The weil clause fills position one, so the verb comes next: bleibe ich."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three reasons why you learn German, each with weil."
+    }
+  ]
+}

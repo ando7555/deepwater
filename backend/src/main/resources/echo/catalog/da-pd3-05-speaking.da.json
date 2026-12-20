@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.exam.speaking-strategy",
   "sortOrder": 44,
+  "story": {
+    "title": "Prøvedagen",
+    "text": "Det er prøvedag. Ana præsenterer sit emne: at flytte til et nyt land. „Jeg vil tale om tre ting: sproget, arbejdet og vennerne.“ Bagefter spørger eksaminator: „Synes du, at alle nye borgere skal lære dansk?“ Ana svarer, giver en grund og spørger tilbage: „Hvad mener du selv?“ To uger senere får hun brevet: bestået!",
+    "translation": "It is exam day. Ana presents her topic: moving to a new country. “I will talk about three things: the language, work and friends.” Afterwards the examiner asks: “Do you think all new citizens should learn Danish?” Ana answers, gives a reason and asks back: “What do you think yourself?” Two weeks later she gets the letter: passed!"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

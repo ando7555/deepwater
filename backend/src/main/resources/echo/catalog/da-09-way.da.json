@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.functional.directions",
   "sortOrder": 9,
+  "story": {
+    "title": "Hvor ligger banegården?",
+    "text": "„Undskyld, hvor ligger banegården?“ spørger Ana. En kvinde svarer: „Gå ligeud, og drej til venstre ved kirken. Så ligger den på højre hånd.“ „Tusind tak!“ Ana skal med toget til København. Toget kører fra spor 3.",
+    "translation": "“Excuse me, where is the station?” Ana asks. A woman answers: “Go straight on and turn left at the church. Then it is on your right.” “Thank you very much!” Ana is taking the train to Copenhagen. The train leaves from platform 3."
+  },
   "exercises": [
     {
       "taskType": "SELECT",
