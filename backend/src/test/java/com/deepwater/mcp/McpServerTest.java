@@ -87,11 +87,11 @@ class McpServerTest {
                         "danish_pd3_results",
                         "german_b1_results",
                         "amber_my_profile",
+                        "harbor_apply_queue",
+                        "harbor_apply_report",
                         "tell_story",
                         "story_to_lesson",
-                        "my_story_signals",
-                        "harbor_apply_queue",
-                        "harbor_apply_report");
+                        "my_story_signals");
         for (JsonNode tool : tools) {
             assertThat(tool.at("/inputSchema/type").asString()).isEqualTo("object");
             assertThat(tool.get("description").asString()).isNotBlank();

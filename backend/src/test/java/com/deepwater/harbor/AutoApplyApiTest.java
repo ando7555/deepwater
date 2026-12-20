@@ -184,7 +184,7 @@ class AutoApplyApiTest {
         String body = CoverLetterWriter.TEMPLATE.body(
                 new CoverLetterWriter.Applicant("Analytics Engineer", null, List.of("Python", "SQL"), 4, List.of()),
                 job,
-                new JobMatcher.Match(80, List.of("Python"), List.of(), List.of(), "UNKNOWN"));
+                new JobMatcher.Match(80, List.of("Python"), List.of(), List.of(), "UNKNOWN", List.of()));
         assertThat(body)
                 .startsWith("I am writing to apply for the Data Engineer role at Arla.")
                 .contains("I am an Analytics Engineer with 4 years of experience", "My work with Python fits");
