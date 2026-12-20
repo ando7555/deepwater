@@ -74,6 +74,12 @@ public class AutoApplyService {
      */
     @Transactional
     public List<Draft> prepare(String accountId, Integer minScore, Integer max, String country) {
+        return prepare(accountId, minScore, max, country, null);
+    }
+
+    /** As above, limited to postings that match {@code keywords} (Harbor's normal search words), when given. */
+    @Transactional
+    public List<Draft> prepare(String accountId, Integer minScore, Integer max, String country, String keywords) {
         TalentProfile profile = profiles.profile(accountId);
         if (profile.skills().isEmpty())
             throw new ResponseStatusException(
@@ -84,7 +90,7 @@ public class AutoApplyService {
                 db.queryForList("select job_id from harbor_auto_apply where account_id=?", String.class, accountId));
         var result = search.search(
                 accountId,
-                new JobSearchService.Filters(null, country, null, null, floor, null, 200, null, null, null),
+                new JobSearchService.Filters(keywords, country, null, null, floor, null, 200, null, null, null),
                 0);
         CoverLetterWriter.Applicant applicant = CoverLetterWriter.Applicant.of(profile);
         List<Draft> created = new ArrayList<>();

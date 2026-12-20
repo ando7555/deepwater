@@ -167,6 +167,65 @@ class AutoApplyApiTest {
     }
 
     @Test
+    void theHiringAssistantDraftsFromSavedRulesAndApprovesABatchOnlyAsShown() {
+        String jobId = realJob();
+        String token = register("Dee Assistant");
+        send(HttpMethod.PUT, "/api/v1/harbor/profile", token, Map.of("skills", List.of("Java", "Spring", "Kafka")));
+        assertThat(json(send(HttpMethod.GET, "/api/v1/harbor/auto-apply/rules", token, null))
+                        .path("minScore")
+                        .asInt())
+                .isEqualTo(60);
+        assertThat(send(
+                                HttpMethod.PUT,
+                                "/api/v1/harbor/auto-apply/rules",
+                                token,
+                                Map.of("countries", List.of("Denmark")))
+                        .getStatusCode()
+                        .value())
+                .isEqualTo(400);
+
+        // Rules that rule the job out draft nothing.
+        send(
+                HttpMethod.PUT,
+                "/api/v1/harbor/auto-apply/rules",
+                token,
+                Map.of("minScore", 0, "countries", List.of("se"), "keywords", "", "perRun", 3));
+        assertThat(json(send(HttpMethod.POST, "/api/v1/harbor/auto-apply/run", token, null))
+                        .toString())
+                .doesNotContain(jobId);
+
+        JsonNode rules = json(send(
+                HttpMethod.PUT,
+                "/api/v1/harbor/auto-apply/rules",
+                token,
+                Map.of("minScore", 0, "countries", List.of("dk"), "keywords", "kafka", "perRun", 3)));
+        assertThat(rules.path("countries").toString()).isEqualTo("[\"DK\"]");
+        JsonNode drafts = json(send(HttpMethod.POST, "/api/v1/harbor/auto-apply/run", token, null));
+        JsonNode draft = null;
+        for (JsonNode d : drafts) if (d.at("/job/id").asString().equals(jobId)) draft = d;
+        assertThat(draft).as(drafts.toString()).isNotNull();
+        String id = draft.path("id").asString();
+
+        // A batch approves only letters that are still exactly what the person saw.
+        JsonNode batch = json(send(
+                HttpMethod.POST,
+                "/api/v1/harbor/auto-apply/approve",
+                token,
+                List.of(Map.of(
+                        "id", id, "coverLetter", draft.path("coverLetter").asString() + " changed"))));
+        assertThat(batch.path("leftOut").toString()).contains(id);
+        assertThat(queue(token).path("items")).isEmpty();
+        batch = json(send(
+                HttpMethod.POST,
+                "/api/v1/harbor/auto-apply/approve",
+                token,
+                List.of(Map.of(
+                        "id", id, "coverLetter", draft.path("coverLetter").asString()))));
+        assertThat(batch.path("approved").toString()).contains(id);
+        assertThat(queue(token).at("/items/0/id").asString()).isEqualTo(id);
+    }
+
+    @Test
     void templateLetterUsesOnlyTheProfileAndThePosting() {
         var job = JobSearchService.view(new Job(
                 "x",

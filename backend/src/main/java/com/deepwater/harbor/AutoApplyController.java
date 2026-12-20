@@ -22,9 +22,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/harbor/auto-apply")
 public class AutoApplyController {
     private final AutoApplyService autoApply;
+    private final HiringAssistantService assistant;
 
-    public AutoApplyController(AutoApplyService autoApply) {
+    public AutoApplyController(AutoApplyService autoApply, HiringAssistantService assistant) {
         this.autoApply = autoApply;
+        this.assistant = assistant;
+    }
+
+    /** The hiring assistant's standing rules: match level, countries, search words, drafts per run. */
+    @GetMapping("/rules")
+    HiringAssistantService.Rules rules(@AuthenticationPrincipal SignedInAccount me) {
+        return assistant.rules(me.id());
+    }
+
+    @PutMapping("/rules")
+    HiringAssistantService.Rules saveRules(
+            @AuthenticationPrincipal SignedInAccount me, @RequestBody HiringAssistantService.Rules body) {
+        return assistant.saveRules(me.id(), body);
+    }
+
+    /** Finds roles that fit the saved rules and drafts an application for each new one. */
+    @PostMapping("/run")
+    List<AutoApplyService.Draft> run(@AuthenticationPrincipal SignedInAccount me) {
+        return assistant.run(me.id());
+    }
+
+    /** Approves several drafts at once, each bound to the letter the person was shown. */
+    @PostMapping("/approve")
+    HiringAssistantService.BatchResult approveAll(
+            @AuthenticationPrincipal SignedInAccount me, @RequestBody List<HiringAssistantService.Shown> body) {
+        return assistant.approveAll(me.id(), body);
     }
 
     @GetMapping

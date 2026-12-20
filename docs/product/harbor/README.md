@@ -175,3 +175,11 @@ on his own PC.
 Why not send from the server: Greenhouse and Lever only accept applications with the employer's own API key.
 LinkedIn Easy Apply is excluded (LinkedIn forbids bots). Status: DRAFT, APPROVED, SENT, NEEDS_YOU, SKIPPED
 (`harbor_auto_apply` table).
+
+### AI hiring assistant (2026-12-20)
+
+Owner ask: "add an agent which will automatically apply to roles, AI hiring assistant". The Auto-apply tab is now
+**Assistant**: standing rules per person (match level, countries, search words, drafts per run; table
+`harbor_hiring_assistant`), "Find roles" drafts letters for new roles that fit, and "Approve all N" approves a batch in
+one tap. Each letter in a batch is approved only if it is still exactly the text shown (`POST
+/api/v1/harbor/auto-apply/approve`); changed ones come back as `leftOut`. Sending is unchanged (harbor-apply skill).

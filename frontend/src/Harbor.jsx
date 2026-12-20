@@ -516,12 +516,16 @@ const AUTO_STATUS = {
 function AutoApplyView({ goToProfile }) {
   const [data, setData] = useState(null);
   const [letters, setLetters] = useState({});
-  const [minScore, setMinScore] = useState('60');
+  const [rules, setRules] = useState(null);
+  const [countryText, setCountryText] = useState('');
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const load = () => harbor('/auto-apply').then(next => { setData(next); setError(''); }).catch(e => setError(e.message));
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    harbor('/auto-apply/rules').then(r => { setRules(r); setCountryText(r.countries.join(', ')); }).catch(() => {});
+  }, []);
 
   async function act(key, action, done) {
     setBusy(key); setError(''); setMessage('');
@@ -531,30 +535,46 @@ function AutoApplyView({ goToProfile }) {
   const changed = draft => letters[draft.id] !== undefined && letters[draft.id] !== draft.coverLetter;
   const forget = id => setLetters(current => { const next = { ...current }; delete next[id]; return next; });
 
-  function prepare() {
-    act('prepare', async () => {
-      const made = await harbor('/auto-apply/prepare', { method: 'POST', body: { minScore: Number(minScore) || 0, max: 5 } });
-      setMessage(made.length ? `${made.length} new draft${made.length === 1 ? '' : 's'} to read.` : 'No new matches at this level.');
+  const setRule = (key, value) => setRules(current => ({ ...current, [key]: value }));
+  function findRoles() {
+    act('run', async () => {
+      const countries = countryText.split(/[\s,]+/).filter(Boolean);
+      setRules(await harbor('/auto-apply/rules', { method: 'PUT', body: { ...rules, countries } }));
+      const made = await harbor('/auto-apply/run', { method: 'POST' });
+      setMessage(made.length ? `${made.length} new draft${made.length === 1 ? '' : 's'} to read.` : 'No new roles fit your rules.');
+    });
+  }
+  function approveAll(drafts) {
+    act('all', async () => {
+      const result = await harbor('/auto-apply/approve', { method: 'POST', body: drafts.map(d => ({ id: d.id, coverLetter: d.coverLetter })) });
+      setMessage(result.leftOut.length ? `${result.approved.length} approved. ${result.leftOut.length} changed, read again.` : `${result.approved.length} approved. Your agent may send them.`);
     });
   }
   function save(draft) { act(draft.id, async () => { await harbor(`/auto-apply/${draft.id}`, { method: 'PUT', body: { coverLetter: textOf(draft) } }); forget(draft.id); }, 'Saved. Read it once more, then approve.'); }
   function approve(draft) { act(draft.id, () => harbor(`/auto-apply/${draft.id}/approve`, { method: 'POST', body: { coverLetter: draft.coverLetter } }), 'Approved. Your agent may send it now.'); }
   function skip(draft) { act(draft.id, async () => { await harbor(`/auto-apply/${draft.id}/skip`, { method: 'POST' }); forget(draft.id); }); }
 
-  if (!data) return error ? <ErrorState title="Auto-apply didn’t load" error={error} onRetry={load} /> : <Loading label="Loading your drafts…" />;
+  if (!data) return error ? <ErrorState title="Hiring assistant didn’t load" error={error} onRetry={load} /> : <Loading label="Loading your drafts…" />;
   const open = data.drafts.filter(d => d.status !== 'SKIPPED');
+  const ready = open.filter(d => (d.status === 'DRAFT' || d.status === 'NEEDS_YOU') && !changed(d));
   const waiting = open.filter(d => d.status === 'DRAFT' || d.status === 'NEEDS_YOU').length;
 
   return <section className="harbor-applications">
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}
     {message && <Notice tone="good" onDismiss={() => setMessage('')}>{message}</Notice>}
     <div className="panel harbor-card">
-      <p className="eyebrow">AUTO-APPLY · YOU APPROVE EACH ONE</p>
-      <h2>{waiting ? `${waiting} to read` : 'Draft your next applications'}</h2>
-      <p>Harbor writes a cover letter for your best matches{data.writtenBy === 'template' ? ' from a template' : ` with ${data.writtenBy}`}. Nothing is sent until you approve it.</p>
-      <div className="harbor-inline">
-        <label>Match<select value={minScore} onChange={e => setMinScore(e.target.value)}>{OPTIONS.harborMatch.filter(o => o.value).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
-        <button type="button" onClick={prepare} disabled={!!busy}>{busy === 'prepare' ? 'Writing…' : 'Draft up to 5'}</button>
+      <p className="eyebrow">AI HIRING ASSISTANT · YOU APPROVE</p>
+      <h2>{waiting ? `${waiting} to read` : 'Find your next roles'}</h2>
+      <p>Finds roles that fit your rules and writes each letter{data.writtenBy === 'template' ? ' from a template' : ` with ${data.writtenBy}`}. Nothing is sent before you approve.</p>
+      {rules && <div className="harbor-inline">
+        <label>Match<select value={String(rules.minScore)} onChange={e => setRule('minScore', Number(e.target.value))}>{OPTIONS.harborMatch.filter(o => o.value).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+        <label>Countries<input value={countryText} maxLength={40} placeholder="DK, SE" onChange={e => setCountryText(e.target.value)} /></label>
+        <label>Words<input value={rules.keywords} maxLength={LIMITS.harborAssistantWords} placeholder="java backend" onChange={e => setRule('keywords', e.target.value)} /></label>
+        <label>Per run<select value={String(rules.perRun)} onChange={e => setRule('perRun', Number(e.target.value))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+      </div>}
+      <div className="harbor-actions">
+        <button type="button" onClick={findRoles} disabled={!!busy || !rules}>{busy === 'run' ? 'Finding…' : 'Find roles'}</button>
+        {ready.length > 1 && <button type="button" onClick={() => approveAll(ready)} disabled={!!busy}>{busy === 'all' ? 'Approving…' : `Approve all ${ready.length}`}</button>}
         <button type="button" className="link" onClick={goToProfile}>Profile</button>
       </div>
     </div>

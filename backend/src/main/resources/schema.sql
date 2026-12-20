@@ -580,3 +580,12 @@ create table if not exists harbor_auto_apply (
   updated_at timestamp with time zone not null default current_timestamp,
   unique(account_id, job_id)
 );
+-- Harbor hiring assistant: the person's standing rules for finding roles to draft applications for.
+create table if not exists harbor_hiring_assistant (
+  account_id varchar(36) primary key references accounts(id),
+  min_score int not null,
+  countries varchar(200) not null default '',
+  keywords varchar(200) not null default '',
+  per_run int not null,
+  updated_at timestamp with time zone not null default current_timestamp
+);
