@@ -369,7 +369,8 @@ create table if not exists assistant_consents (
   granted_at timestamp with time zone not null default current_timestamp
 );
 -- AI workspace (owner only): tasks the owner's AI roles propose and work on, and an append-only activity log.
--- Status: PROPOSED -> APPROVED -> IN_PROGRESS -> IN_REVIEW -> DONE; PROPOSED -> REJECTED; IN_REVIEW -> IN_PROGRESS.
+-- Status: PROPOSED -> APPROVED -> IN_PROGRESS -> IN_REVIEW -> DONE; PROPOSED -> REJECTED; IN_REVIEW -> IN_PROGRESS;
+-- with the story autopilot APPROVED -> SPEC -> SPEC_REVIEW -> IN_PROGRESS (see TaskStatus).
 -- approved_hash binds the owner's approval to the exact task text; an edit after approval needs a new approval.
 create table if not exists workspace_tasks (
   id varchar(36) primary key,
@@ -388,6 +389,11 @@ create table if not exists workspace_tasks (
   updated_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists workspace_tasks_status on workspace_tasks(status, updated_at);
+-- Story autopilot: an approved task becomes a GitHub issue (SPEC -> SPEC_REVIEW -> IN_PROGRESS), and the draft pull
+-- request the GitHub Action opens is linked here. Statuses SPEC and SPEC_REVIEW fit in status varchar(12).
+alter table workspace_tasks add column if not exists issue_number integer;
+alter table workspace_tasks add column if not exists issue_url varchar(300);
+alter table workspace_tasks add column if not exists pr_url varchar(300);
 create table if not exists workspace_events (
   id varchar(36) primary key,
   task_id varchar(36) not null references workspace_tasks(id),

@@ -4,7 +4,7 @@ import { Button, EmptyState, ErrorState, Field, FormGrid, Loading, Notice, Panel
 import VoiceRoom from './VoiceRoom.jsx';
 import StoryPulse from '../story/StoryPulse.jsx';
 import NewsRoom from './NewsRoom.jsx';
-import { COLUMNS, PRODUCTS, actorLabel, criteriaList, groupByColumn, mcpCommand, ownerActions, productLabel, taskProblems } from './workspaceTools.js';
+import { COLUMNS, PRODUCTS, actorLabel, criteriaList, groupByColumn, mcpCommand, movePath, ownerActions, productLabel, statusLabel, taskProblems } from './workspaceTools.js';
 import { tabsWith } from '../app/content.js';
 
 // The owner's AI workspace: one board for the tasks the AI roles propose and work on, the roles themselves, and
@@ -19,19 +19,30 @@ export default function Workspace({ onClose }) {
   const [open, setOpen] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [autopilot, setAutopilot] = useState(null);
 
   const load = useCallback(() => {
     setError('');
     Promise.all([api('/tasks'), api('/roles')]).then(([list, roster]) => { setTasks(list); setRoles(roster); })
       .catch(e => setError(e.message));
+    api('/autopilot').then(setAutopilot).catch(() => setAutopilot(null));
   }, []);
   useEffect(load, [load]);
+
+  async function checkGitHub() {
+    setNotice('');
+    try {
+      const { moved } = await api('/autopilot/sync', { method: 'POST' });
+      setNotice(moved ? `${moved} ${moved === 1 ? 'task' : 'tasks'} moved.` : 'Nothing new on GitHub yet.');
+      load();
+    } catch (e) { setNotice(e.message); }
+  }
 
   /** Every move returns the task as it is now; the board reloads so other cards stay true too. */
   async function move(task, action, body = {}) {
     setNotice('');
     try {
-      const path = action === 'sendBack' ? 'send-back' : action;
+      const path = movePath(action);
       const next = await api(`/tasks/${task.id}/${path}`, { method: 'POST', body: { version: task.version, ...body } });
       setOpen(current => current && current.id === next.id ? next : current);
       load();
@@ -48,42 +59,67 @@ export default function Workspace({ onClose }) {
   }
 
   if (!tasks) return error ? <ErrorState title="The workspace didn’t load" error={error} onRetry={load} /> : <Loading label="Loading your AI workspace…" />;
-  const waiting = tasks.filter(t => t.status === 'PROPOSED' || t.status === 'IN_REVIEW').length;
+  const waiting = tasks.filter(t => ['PROPOSED', 'SPEC_REVIEW', 'IN_REVIEW'].includes(t.status)).length;
+  const autopilotOn = !!autopilot?.enabled;
 
   return <div className="workspace-app">
     <Tabs label="Workspace sections" value={view} onChange={setView} items={tabsWith('workspace', { board: waiting })} />
     {notice && <Notice tone="error" onDismiss={() => setNotice('')}>{notice}</Notice>}
-    {view === 'board' && <Board tasks={tasks} roles={roles} onOpen={openTask} onMove={move} />}
+    {view === 'board' && <AutopilotBar autopilot={autopilot} onCheck={checkGitHub} />}
+    {view === 'board' && <Board tasks={tasks} roles={roles} autopilotOn={autopilotOn} onOpen={openTask} onMove={move} />}
     {view === 'news' && <NewsRoom roles={roles} onTasksChanged={load} onOpenBoard={() => setView('board')} />}
     {view === 'pulse' && <StoryPulse onTasksChanged={load} onOpenBoard={() => setView('board')} />}
     {view === 'voice' && <VoiceRoom roles={roles} onTasksChanged={load} />}
     {view === 'new' && <NewTask roles={roles} onCreated={task => { load(); setView('board'); setOpen(task); }} />}
     {view === 'team' && <Team roles={roles} />}
     {view === 'connect' && <Connect />}
-    {open && <TaskDetail task={open} roles={roles} onMove={move} onClose={() => setOpen(null)} />}
+    {open && <TaskDetail task={open} roles={roles} autopilotOn={autopilotOn} onMove={move} onClose={() => setOpen(null)} />}
   </div>;
 }
 
-function Board({ tasks, roles, onOpen, onMove }) {
+/** One line on the story autopilot: on (approved tasks go to GitHub) or off, with a button to read GitHub now. */
+function AutopilotBar({ autopilot, onCheck }) {
+  if (!autopilot) return null;
+  return <div className="workspace-autopilot">
+    <Pill tone={autopilot.enabled ? 'soft' : 'muted'}>Autopilot {autopilot.enabled ? 'on' : 'off'}</Pill>
+    <small>{autopilot.message}</small>
+    {autopilot.enabled && <Button variant="quiet" onClick={onCheck}>Check GitHub</Button>}
+  </div>;
+}
+
+function GitHubLinks({ task }) {
+  if (!task.issueUrl && !task.pullRequestUrl) return null;
+  return <div className="workspace-card-tags">
+    {task.issueUrl && <a href={task.issueUrl} target="_blank" rel="noreferrer">Issue #{task.issueNumber}</a>}
+    {task.pullRequestUrl && <a href={task.pullRequestUrl} target="_blank" rel="noreferrer">Pull request</a>}
+  </div>;
+}
+
+function Board({ tasks, roles, autopilotOn, onOpen, onMove }) {
   const { groups, rejected } = groupByColumn(tasks);
   if (tasks.length === 0) return <EmptyState title="No tasks yet">Add one under “New task”, or ask a role in Claude Code to propose one with the workspace_propose_task tool.</EmptyState>;
   return <>
     <div className="workspace-board">
       {COLUMNS.map(column => <section key={column.status} className="workspace-column" aria-label={column.label}>
         <header><b>{column.label}</b><span className="count">{groups[column.status].length}</span><small>{column.hint}</small></header>
-        {groups[column.status].map(task => <TaskCard key={task.id} task={task} roles={roles} onOpen={onOpen} onMove={onMove} />)}
+        {groups[column.status].map(task => <TaskCard key={task.id} task={task} roles={roles} autopilotOn={autopilotOn} onOpen={onOpen} onMove={onMove} />)}
       </section>)}
     </div>
     {rejected > 0 && <p className="muted">{rejected} rejected {rejected === 1 ? 'task is' : 'tasks are'} kept out of the board.</p>}
   </>;
 }
 
-function TaskCard({ task, roles, onOpen, onMove }) {
-  const actions = ownerActions(task);
+function TaskCard({ task, roles, autopilotOn, onOpen, onMove }) {
+  const actions = ownerActions(task, autopilotOn);
   return <article className="workspace-card">
     <button type="button" className="workspace-card-title" onClick={() => onOpen(task)}>{task.title}</button>
     <div className="workspace-card-tags"><Pill tone="soft">{productLabel(task.product)}</Pill><Pill tone="muted">{task.roleName}</Pill></div>
     <small>Proposed by {actorLabel(task.proposedBy, roles)}</small>
+    <GitHubLinks task={task} />
+    {task.status === 'SPEC' && <small className="muted">Autopilot is writing the spec…</small>}
+    {actions.includes('approveSpec') && <div className="workspace-card-actions">
+      <Button variant="quiet" onClick={() => onOpen(task)}>Read the spec</Button>
+    </div>}
     {actions.includes('approve') && <div className="workspace-card-actions">
       <Button onClick={() => onMove(task, 'approve')}>Approve</Button>
       <Button variant="quiet" onClick={() => onOpen(task)}>Look first</Button>
@@ -95,33 +131,38 @@ function TaskCard({ task, roles, onOpen, onMove }) {
   </article>;
 }
 
-function TaskDetail({ task, roles, onMove, onClose }) {
-  const actions = ownerActions(task);
+function TaskDetail({ task, roles, autopilotOn, onMove, onClose }) {
+  const actions = ownerActions(task, autopilotOn);
   const [note, setNote] = useState('');
   return <Panel className="workspace-detail" aria-label="Task detail">
-    <SectionHeading eyebrow={`${productLabel(task.product)} · ${task.roleName} · ${task.status.replace('_', ' ').toLowerCase()}`} title={task.title}
+    <SectionHeading eyebrow={`${productLabel(task.product)} · ${task.roleName} · ${statusLabel(task.status)}`} title={task.title}
       action={<Button variant="quiet" onClick={onClose}>Close</Button>} />
     <p>{task.objective}</p>
     <b>Acceptance criteria</b>
     <ul>{task.acceptanceCriteria.map(c => <li key={c}>{c}</li>)}</ul>
+    <GitHubLinks task={task} />
+    {actions.includes('approveSpec') && <p className="muted">The spec and its grill record are on the GitHub issue. Answer any open decision there, then approve the spec to let the autopilot write the code, or ask for a redo.</p>}
     {task.evidence && <><b>Evidence</b><pre className="workspace-evidence">{task.evidence}</pre></>}
     {task.handoff && <><b>Hand-off for Claude Code</b>
       <p className="muted">Paste this into Claude Code with the deepwater-developer plugin. It starts the spec-driven flow for this task and tells the agent how to report back.</p>
       <pre className="workspace-handoff">{task.handoff}</pre><CopyButton text={task.handoff} label="Copy" /></>}
-    {(actions.includes('reject') || actions.includes('sendBack') || actions.includes('evidence')) &&
+    {(actions.includes('reject') || actions.includes('sendBack') || actions.includes('evidence') || actions.includes('redoSpec')) &&
       <Field label={actions.includes('evidence') ? 'Evidence (pull request link and test result lines)' : 'Note for the agent'} optional={!actions.includes('evidence')}
         as="textarea" rows={3} value={note} onChange={e => setNote(e.target.value)} />}
     <div className="workspace-card-actions">
       {actions.includes('approve') && <Button onClick={() => onMove(task, 'approve')}>Approve</Button>}
       {actions.includes('reject') && <Button variant="danger" onClick={() => onMove(task, 'reject', { note })}>Reject</Button>}
+      {actions.includes('autopilot') && <Button onClick={() => onMove(task, 'autopilot')}>Send to autopilot</Button>}
       {actions.includes('start') && <Button variant="quiet" onClick={() => onMove(task, 'start')}>Mark as started</Button>}
+      {actions.includes('approveSpec') && <Button onClick={() => onMove(task, 'approveSpec')}>Approve spec</Button>}
+      {actions.includes('redoSpec') && <Button variant="quiet" onClick={() => onMove(task, 'redoSpec', { note })}>Redo spec</Button>}
       {actions.includes('evidence') && <Button onClick={() => onMove(task, 'evidence', { note })}>Send for review</Button>}
       {actions.includes('accept') && <Button onClick={() => onMove(task, 'accept')}>Accept as done</Button>}
       {actions.includes('sendBack') && <Button variant="quiet" onClick={() => onMove(task, 'sendBack', { note })}>Send back</Button>}
     </div>
     {task.events?.length > 0 && <><b>Activity</b>
       <ol className="workspace-activity">{task.events.map((event, i) => <li key={i}>
-        <span>{actorLabel(event.actor, roles)}</span> {event.action.replace('_', ' ').toLowerCase()}
+        <span>{actorLabel(event.actor, roles)}</span> {statusLabel(event.action)}
         <time dateTime={event.at}> · {new Date(event.at).toLocaleString()}</time>{event.detail && <p>{event.detail}</p>}</li>)}</ol></>}
   </Panel>;
 }

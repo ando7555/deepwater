@@ -959,7 +959,7 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 /* AI workspace (owner only): board columns, cards, task detail, team roster, connect steps. */
 .workspace-accent{color:var(--accent)}
 .workspace-welcome .ui-button-quiet{margin-top:12px}
-.workspace-board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px;margin-top:18px}
+.workspace-board{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px;margin-top:18px}
 .workspace-column{display:flex;flex-direction:column;gap:10px;min-width:200px;padding:12px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface-glass)}
 .workspace-column header{display:grid;grid-template-columns:1fr auto;gap:2px 8px}
 .workspace-column header small{grid-column:1/-1;color:var(--text-3);font-size:var(--fs-xs)}
@@ -969,6 +969,8 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .workspace-card-title{background:transparent;color:var(--text);padding:0;text-align:left;font-weight:650;box-shadow:none;line-height:1.35}
 .workspace-card-title:hover:not(:disabled){filter:none;box-shadow:none;color:var(--accent)}
 .workspace-card-tags,.workspace-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+.workspace-autopilot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.workspace-autopilot small{color:var(--text-3)}
 .workspace-card-actions button{padding:8px 12px;min-height:44px}
 .workspace-detail{margin-top:18px;padding:22px;display:grid;gap:12px}
 .workspace-detail ul,.workspace-detail ol{margin:0;padding-left:20px;display:grid;gap:4px}
@@ -985,7 +987,7 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .workspace-steps{display:grid;gap:16px;padding-left:20px}
 .workspace-steps pre{margin-top:8px}
 .workspace-app .muted{color:var(--text-3)}
-@media(max-width:900px){.workspace-board{grid-template-columns:repeat(5,minmax(220px,80vw))}}
+@media(max-width:900px){.workspace-board{grid-template-columns:repeat(6,minmax(220px,80vw))}}
 .voice-room{margin-top:18px;padding:22px;display:grid;gap:16px}
 .voice-roles{display:flex;flex-wrap:wrap;gap:8px}
 .voice-roles button{display:inline-flex;align-items:center;gap:8px;background:var(--surface-glass);color:var(--text);border:1px solid var(--line);box-shadow:none;padding:8px 14px 8px 8px;min-height:44px;border-radius:var(--radius-pill)}
