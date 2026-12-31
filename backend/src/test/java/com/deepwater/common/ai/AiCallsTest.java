@@ -108,4 +108,26 @@ class AiCallsTest {
                         .count())
                 .isEqualTo(80);
     }
+
+    @Test
+    void asksGeminiToThinkBrieflyAndLeavesOtherProvidersAlone() {
+        assertThat(AiCalls.isGemini("https://generativelanguage.googleapis.com/v1beta/openai"))
+                .isTrue();
+        assertThat(AiCalls.isGemini("https://api.groq.com/openai/v1")).isFalse();
+
+        var gemini = calls.tune(new java.util.LinkedHashMap<>(java.util.Map.of("model", "m")), true);
+        assertThat(gemini).containsEntry("reasoning_effort", "low");
+
+        var other = calls.tune(new java.util.LinkedHashMap<>(java.util.Map.of("model", "m")), false);
+        assertThat(other).doesNotContainKey("reasoning_effort");
+    }
+
+    @Test
+    void blankEffortKeepsTheModelDefault() {
+        var plain = new AiCalls(meters, Duration.ofMillis(1), " ");
+        var body = plain.tune(new java.util.LinkedHashMap<>(java.util.Map.of("model", "m")), true);
+        assertThat(body).doesNotContainKey("reasoning_effort");
+        assertThat(new AiCalls(meters, Duration.ofMillis(1), "Medium").geminiEffort())
+                .isEqualTo("medium");
+    }
 }

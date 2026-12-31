@@ -32,6 +32,7 @@ public final class OpenAiCompatibleAssistantModel implements AssistantModel {
     private final String model;
     private final String company;
     private final AiCalls calls;
+    private final boolean gemini;
     private final AiCalls.Call call;
 
     public OpenAiCompatibleAssistantModel(
@@ -44,6 +45,7 @@ public final class OpenAiCompatibleAssistantModel implements AssistantModel {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        this.gemini = AiCalls.isGemini(base);
         this.http = RestClient.builder()
                 .baseUrl(base)
                 .requestFactory(factory)
@@ -140,6 +142,7 @@ public final class OpenAiCompatibleAssistantModel implements AssistantModel {
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body, gemini);
         body.put("messages", messages);
         if (!conversation.tools().isEmpty())
             body.put(

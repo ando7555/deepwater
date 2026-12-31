@@ -47,6 +47,7 @@ final class OpenAiCompatibleStoryReader implements StoryReader {
     private final String company;
     private final ObjectMapper json;
     private final AiCalls calls;
+    private final boolean gemini;
     private final AiCalls.Call call;
 
     OpenAiCompatibleStoryReader(
@@ -60,6 +61,7 @@ final class OpenAiCompatibleStoryReader implements StoryReader {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        this.gemini = AiCalls.isGemini(base);
         this.http = RestClient.builder()
                 .baseUrl(base)
                 .requestFactory(factory)
@@ -89,6 +91,7 @@ final class OpenAiCompatibleStoryReader implements StoryReader {
         input.put("story", text);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body, gemini);
         body.put(
                 "messages",
                 List.of(

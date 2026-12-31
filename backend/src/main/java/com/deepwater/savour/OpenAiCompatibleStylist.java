@@ -53,6 +53,7 @@ final class OpenAiCompatibleStylist implements AiStylist {
     private final String company;
     private final ObjectMapper json;
     private final AiCalls calls;
+    private final boolean gemini;
     private final AiCalls.Call call;
 
     OpenAiCompatibleStylist(
@@ -66,6 +67,7 @@ final class OpenAiCompatibleStylist implements AiStylist {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        this.gemini = AiCalls.isGemini(base);
         this.http = RestClient.builder()
                 .baseUrl(base)
                 .requestFactory(factory)
@@ -112,6 +114,7 @@ final class OpenAiCompatibleStylist implements AiStylist {
     private String ask(List<Map<String, Object>> messages) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body, gemini);
         body.put("messages", messages);
         body.put("response_format", Map.of("type", "json_object"));
         body.put("temperature", 0.6);

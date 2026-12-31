@@ -50,6 +50,7 @@ final class OpenAiCompatibleMatchExplainer implements MatchExplainer {
     private final String company;
     private final ObjectMapper json;
     private final AiCalls calls;
+    private final boolean gemini;
     private final AiCalls.Call call;
 
     OpenAiCompatibleMatchExplainer(
@@ -63,6 +64,7 @@ final class OpenAiCompatibleMatchExplainer implements MatchExplainer {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        this.gemini = AiCalls.isGemini(base);
         this.http = RestClient.builder()
                 .baseUrl(base)
                 .requestFactory(factory)
@@ -94,6 +96,7 @@ final class OpenAiCompatibleMatchExplainer implements MatchExplainer {
     public AiView explain(Input input) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body, gemini);
         body.put(
                 "messages",
                 List.of(

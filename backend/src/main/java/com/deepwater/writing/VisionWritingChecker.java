@@ -51,6 +51,7 @@ public final class VisionWritingChecker implements WritingChecker {
     private final String company;
     private final ObjectMapper json;
     private final AiCalls calls;
+    private final boolean gemini;
     private final AiCalls.Call call;
 
     public VisionWritingChecker(
@@ -69,6 +70,7 @@ public final class VisionWritingChecker implements WritingChecker {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        this.gemini = AiCalls.isGemini(base);
         this.http = RestClient.builder()
                 .baseUrl(base)
                 .requestFactory(factory)
@@ -126,6 +128,7 @@ public final class VisionWritingChecker implements WritingChecker {
                             "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(page))));
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body, gemini);
         body.put(
                 "messages",
                 List.of(
