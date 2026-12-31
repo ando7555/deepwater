@@ -89,7 +89,6 @@ final class OpenAiCompatibleStoryReader implements StoryReader {
         input.put("story", text);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
-        calls.tune(body);
         body.put(
                 "messages",
                 List.of(
@@ -97,6 +96,7 @@ final class OpenAiCompatibleStoryReader implements StoryReader {
                         Map.of("role", "user", CONTENT, json.writeValueAsString(input))));
         body.put("response_format", Map.of("type", "json_object"));
         body.put("temperature", 0.2);
+        calls.tune(body);
         JsonNode reply = calls.call(
                 call,
                 () -> http.post()
