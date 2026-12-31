@@ -36,7 +36,6 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
     private final String model;
     private final ObjectMapper json;
     private final AiCalls calls;
-    private final boolean gemini;
     private final AiCalls.Call call;
 
     OpenAiCompatibleCoverLetterWriter(
@@ -50,7 +49,6 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
         var factory = new JdkClientHttpRequestFactory();
         factory.setReadTimeout(timeout);
         String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        this.gemini = AiCalls.isGemini(base);
         this.http = RestClient.builder()
                 .baseUrl(base)
                 .requestFactory(factory)
@@ -71,7 +69,7 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
     public String body(Applicant applicant, JobSearchService.JobView job, JobMatcher.Match match) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
-        calls.tune(body, gemini);
+        calls.tune(body);
         body.put(
                 "messages",
                 List.of(

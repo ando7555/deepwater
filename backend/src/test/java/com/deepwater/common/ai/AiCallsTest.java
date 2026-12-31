@@ -110,24 +110,20 @@ class AiCallsTest {
     }
 
     @Test
-    void asksGeminiToThinkBrieflyAndLeavesOtherProvidersAlone() {
-        assertThat(AiCalls.isGemini("https://generativelanguage.googleapis.com/v1beta/openai"))
-                .isTrue();
-        assertThat(AiCalls.isGemini("https://api.groq.com/openai/v1")).isFalse();
-
-        var gemini = calls.tune(new java.util.LinkedHashMap<>(java.util.Map.of("model", "m")), true);
-        assertThat(gemini).containsEntry("reasoning_effort", "low");
-
-        var other = calls.tune(new java.util.LinkedHashMap<>(java.util.Map.of("model", "m")), false);
-        assertThat(other).doesNotContainKey("reasoning_effort");
+    void asksGeminiToThinkBrieflyAndLeavesOtherModelsAlone() {
+        assertThat(calls.tune(body("gemini-4-hydrogen"))).containsEntry("reasoning_effort", "low");
+        assertThat(calls.tune(body("llama-3.3-70b-versatile"))).doesNotContainKey("reasoning_effort");
     }
 
     @Test
     void blankEffortKeepsTheModelDefault() {
         var plain = new AiCalls(meters, Duration.ofMillis(1), " ");
-        var body = plain.tune(new java.util.LinkedHashMap<>(java.util.Map.of("model", "m")), true);
-        assertThat(body).doesNotContainKey("reasoning_effort");
+        assertThat(plain.tune(body("gemini-3.8-flash"))).doesNotContainKey("reasoning_effort");
         assertThat(new AiCalls(meters, Duration.ofMillis(1), "Medium").geminiEffort())
                 .isEqualTo("medium");
+    }
+
+    private static java.util.Map<String, Object> body(String model) {
+        return new java.util.LinkedHashMap<>(java.util.Map.of("model", model));
     }
 }

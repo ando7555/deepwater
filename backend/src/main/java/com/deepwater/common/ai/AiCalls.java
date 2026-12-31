@@ -39,7 +39,6 @@ import org.springframework.web.client.ResourceAccessException;
 public class AiCalls {
     private static final Logger log = LoggerFactory.getLogger(AiCalls.class);
     static final String DEFAULT_GEMINI_EFFORT = "low";
-    static final String GEMINI_HOST = "generativelanguage.googleapis.com";
     private final MeterRegistry meters;
     private final RetryTemplate retry;
     private final String geminiEffort;
@@ -71,18 +70,21 @@ public class AiCalls {
         return new AiCalls(new SimpleMeterRegistry(), DEFAULT_GEMINI_EFFORT);
     }
 
-    /** True when the base URL is Google's Gemini API (its OpenAI-compatible endpoint). */
-    public static boolean isGemini(String baseUrl) {
-        return baseUrl != null && baseUrl.contains(GEMINI_HOST);
+    /**
+     * Adds provider-specific settings to an OpenAI-style chat request. For a Gemini model ({@code gemini-...}) that
+     * is the thinking effort, so a reply comes in seconds instead of minutes. Other models' requests are left as
+     * they are.
+     */
+    public Map<String, Object> tune(Map<String, Object> body) {
+        if (!geminiEffort.isEmpty() && body.get("model") instanceof String model && isGemini(model)) {
+            body.put("reasoning_effort", geminiEffort);
+        }
+        return body;
     }
 
-    /**
-     * Adds provider-specific settings to an OpenAI-style chat request. For Gemini that is the thinking effort, so a
-     * reply comes in seconds instead of minutes. Other providers' requests are left as they are.
-     */
-    public Map<String, Object> tune(Map<String, Object> body, boolean gemini) {
-        if (gemini && !geminiEffort.isEmpty()) body.put("reasoning_effort", geminiEffort);
-        return body;
+    /** True for Google's Gemini chat models as their own API names them. */
+    static boolean isGemini(String model) {
+        return model.strip().toLowerCase().startsWith("gemini-");
     }
 
     String geminiEffort() {
