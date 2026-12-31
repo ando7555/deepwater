@@ -25,12 +25,15 @@ import tools.jackson.databind.ObjectMapper;
  * {@code deepwater.ai.gemini.preferred} (newest first, free-tier models only) that the list contains. A named model
  * (for example {@code OPENAI_COMPAT_MODEL=gemini-3.5-flash-lite}) is used as it is. When the list cannot be read,
  * the last preferred model, the long-standing safe choice, is used.
+ * <p>
+ * gemini-4-hydrogen is left out of {@code latest} on purpose: with Deepwater's key its calls took 15 s to over 2
+ * minutes even at low reasoning effort (live logs, December 2026). Name it in OPENAI_COMPAT_MODEL to use it anyway.
  */
 @Component
 public class GeminiModels {
     private static final Logger log = LoggerFactory.getLogger(GeminiModels.class);
     public static final String LATEST = "latest";
-    static final String DEFAULT_PREFERRED = "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite";
+    static final String DEFAULT_PREFERRED = "gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite";
 
     private final List<String> preferred;
     private final ObjectMapper json;
@@ -38,8 +41,7 @@ public class GeminiModels {
     private final Map<String, String> resolved = new ConcurrentHashMap<>();
 
     public GeminiModels(
-            @Value(
-                            "${deepwater.ai.gemini.preferred:gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite}")
+            @Value("${deepwater.ai.gemini.preferred:gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite}")
                     String preferred,
             ObjectMapper json) {
         this.preferred = Arrays.stream(preferred.split(","))
