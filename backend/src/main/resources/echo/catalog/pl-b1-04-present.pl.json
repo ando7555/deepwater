@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.conjugations",
   "sortOrder": 23,
+  "story": {
+    "title": "Kurs wieczorowy",
+    "text": "Daniel chodzi na kurs wieczorowy. Na zajęciach piszemy, czytamy i dużo mówimy. Kasia zawsze pyta: „Rozumiecie?” Daniel odpowiada: „Rozumiem prawie wszystko!” Maria pisze wolno, ale mówi świetnie. A Daniel? On czyta najwięcej.",
+    "translation": "Daniel goes to an evening course. In class we write, read and speak a lot. Kasia always asks: “Do you understand?” Daniel answers: “I understand almost everything!” Maria writes slowly but speaks brilliantly. And Daniel? He reads the most."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

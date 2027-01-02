@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.exam.reading-strategy",
   "sortOrder": 41,
+  "story": {
+    "title": "Svaret står i teksten",
+    "text": "Ana træner læsning med et gammelt prøvesæt. Hun har kun en time. Først skimmer hun overskrifterne. Så leder hun efter nøgleord fra spørgsmålene. I spørgsmålet står der „gratis“, men i teksten står der „det koster ikke noget“. Ana smiler: Svaret står i teksten, bare med andre ord.",
+    "translation": "Ana practises reading with an old exam set. She has only an hour. First she skims the headings. Then she scans for key words from the questions. The question says “free”, but the text says “it does not cost anything”. Ana smiles: the answer is in the text, just in other words."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

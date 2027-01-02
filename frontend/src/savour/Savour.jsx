@@ -60,6 +60,7 @@ function LookMaker({ closet, onSaved, onError, onOpenWardrobe }) {
   }
 
   return <>
+    <StoryLook closet={closet} onSaved={onSaved} onError={onError} />
     <Panel as="form" className="savour-ask" onSubmit={suggest}>
       <SectionHeading eyebrow="WHAT IS IT FOR?" title="Get a look" level={2} />
       <div className="savour-choices">
@@ -84,6 +85,22 @@ function LookMaker({ closet, onSaved, onError, onOpenWardrobe }) {
       </div>
     </div>}
   </>;
+}
+
+/** One look for the occasion in a story the person shares with Savour ("For your graduation day"). Hidden otherwise. */
+function StoryLook({ closet, onSaved, onError }) {
+  const [story, setStory] = useState(null);
+  const [verdict, setVerdict] = useState(null);
+  useEffect(() => { savour('/story-look').then(setStory).catch(() => setStory(null)); }, [closet.items.length]);
+  if (!story) return null;
+  async function judge(look, next) {
+    try { onSaved(await savour('/looks/feedback', { method: 'POST', body: { look, occasion: story.occasion, verdict: next } })); setVerdict(next); }
+    catch (e) { onError(e.message); }
+  }
+  return <div className="savour-story">
+    <p className="eyebrow"><Icon name="story" size={14} /> FROM YOUR STORY</p>
+    <div className="savour-looks"><LookCard key={story.look.key} look={story.look} closet={closet} verdict={verdict} onJudge={judge} /></div>
+  </div>;
 }
 
 function LookCard({ look: suggested, closet, verdict, onJudge, onRemove }) {

@@ -1,5 +1,9 @@
 # Payments: Stripe Payment Links
 
+> **Switched off for now (owner, 2026-12-18).** `PAYMENTS_ENABLED` is unset, so `/api/v1/pricing` returns no offers
+> and no screen shows a price or a buy button. Set `PAYMENTS_ENABLED=true` on the Railway backend to bring everything
+> below back unchanged.
+
 Status: built 2026-11-27. Owner chose Stripe Payment Links. No live link is set yet, so every offer shows
 "Payments open soon".
 

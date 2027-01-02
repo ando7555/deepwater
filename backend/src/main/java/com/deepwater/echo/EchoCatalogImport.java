@@ -35,10 +35,16 @@ class EchoCatalogImport {
         };
     }
 
-    /** Inserts one catalog lesson as a draft, unless a lesson with its id already exists. */
+    /**
+     * Inserts one catalog lesson as a draft, unless a lesson with its id already exists. An existing lesson only gets
+     * its story episode filled in, and only while it has none, so a teacher's own story is never overwritten.
+     */
     private static void importLesson(JdbcTemplate db, LessonSeed lesson) {
         Integer exists = db.queryForObject("select count(*) from echo_lessons where id=?", Integer.class, lesson.id());
-        if (exists != null && exists > 0) return;
+        if (exists != null && exists > 0) {
+            fillMissingStory(db, lesson);
+            return;
+        }
         db.update(
                 "insert into echo_lessons(id,language_code,title,level,topic,objective,explanation,"
                         + "source_reference,content_status,skill_key,sort_order,review_status,version) values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -57,6 +63,18 @@ class EchoCatalogImport {
                 1);
         int position = 0;
         for (ExerciseSeed exercise : lesson.exercises()) importExercise(db, lesson.id(), ++position, exercise);
+        fillMissingStory(db, lesson);
+    }
+
+    private static void fillMissingStory(JdbcTemplate db, LessonSeed lesson) {
+        StorySeed story = lesson.story();
+        if (story == null || story.title() == null || story.text() == null || story.translation() == null) return;
+        db.update(
+                "update echo_lessons set story_title=?,story_text=?,story_translation=? where id=? and story_text is null",
+                story.title(),
+                story.text(),
+                story.translation(),
+                lesson.id());
     }
 
     private static void importExercise(JdbcTemplate db, String lessonId, int position, ExerciseSeed exercise) {
@@ -107,7 +125,11 @@ class EchoCatalogImport {
             String sourceReference,
             String skillKey,
             Integer sortOrder,
+            StorySeed story,
             List<ExerciseSeed> exercises) {}
+
+    /** The lesson's episode of the running story: a title, the text in the target language, and an English translation. */
+    record StorySeed(String title, String text, String translation) {}
 
     record ExerciseSeed(
             String taskType,

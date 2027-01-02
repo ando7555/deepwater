@@ -112,15 +112,17 @@ final class OpenAiCompatibleStylist implements AiStylist {
     private String ask(List<Map<String, Object>> messages) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body);
         body.put("messages", messages);
         body.put("response_format", Map.of("type", "json_object"));
         body.put("temperature", 0.6);
         JsonNode reply = calls.call(
                 call,
-                () -> http.post()
+                body,
+                request -> http.post()
                         .uri("/chat/completions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(body)
+                        .body(request)
                         .retrieve()
                         .body(JsonNode.class));
         if (reply == null) return "";

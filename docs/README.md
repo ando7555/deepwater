@@ -24,7 +24,7 @@ documents are older proposals and research, kept for the reasoning behind decisi
 | Harbor | [product/harbor/README.md](product/harbor/README.md) |
 | Amber | [product/amber/README.md](product/amber/README.md), [competitor pain points](product/amber/competitor-pain-points.md) |
 | Savour (AI Fashion) | Code: `backend/src/main/java/com/deepwater/savour`, `frontend/src/savour` |
-| AI workspace | [../ai-workspace/README.md](../ai-workspace/README.md), [specs/53-ai-workspace.md](specs/53-ai-workspace.md) |
+| AI workspace | [../ai-workspace/README.md](../ai-workspace/README.md), [specs/53-ai-workspace.md](specs/53-ai-workspace.md), story autopilot [specs/story-autopilot.md](specs/story-autopilot.md) |
 | Ask AI + MCP server | [architecture/AI_ASSISTANT_AND_MCP.md](architecture/AI_ASSISTANT_AND_MCP.md) |
 | UI components | [../frontend/src/ui/README.md](../frontend/src/ui/README.md) |
 

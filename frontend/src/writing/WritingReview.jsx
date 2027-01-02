@@ -95,7 +95,7 @@ function ReviewItem({ item, onDone }) {
         </div>
       </div>
     </div>
-    {item.aiCheck && <details className="writing-ai-original"><summary>The AI’s first check</summary><CheckView check={item.aiCheck} task={item.task} /></details>}
+    {item.aiCheck && <details className="writing-ai-original"><summary>The AI’s first check</summary><CheckView check={item.aiCheck} task={item.task} grammar={item.aiGrammar} /></details>}
   </div>;
 }
 

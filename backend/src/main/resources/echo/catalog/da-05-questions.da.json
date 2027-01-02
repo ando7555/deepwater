@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.question.verb-first",
   "sortOrder": 5,
+  "story": {
+    "title": "Spørgsmål på sprogskolen",
+    "text": "Læreren hedder Birthe. Hun spørger: „Hvor kommer du fra, Ana?“ „Jeg kommer fra Spanien.“ „Hvad laver du i Danmark?“ „Jeg arbejder som designer.“ „Taler du dansk derhjemme?“ „Nej, ikke endnu!“ „Hvornår begynder du så?“ „I dag!“",
+    "translation": "The teacher is called Birthe. She asks: “Where do you come from, Ana?” “I come from Spain.” “What do you do in Denmark?” “I work as a designer.” “Do you speak Danish at home?” “No, not yet!” “When will you start, then?” “Today!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

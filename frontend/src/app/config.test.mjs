@@ -8,7 +8,8 @@ test('languages come from one list', () => {
   assert.equal(languageName('de'), 'German');
   assert.equal(languageName('pl'), 'Polish');
   assert.equal(languageName('xx'), 'xx');
-  assert.deepEqual(COURSE_LANGUAGES.map(language => language.code), ['da', 'de', 'pl']);
+  assert.equal(languageName('es'), 'Spanish');
+  assert.deepEqual(COURSE_LANGUAGES.map(language => language.code), ['da', 'de', 'pl', 'es']);
   assert.equal(languageExample('de'), 'die Katze');
 });
 

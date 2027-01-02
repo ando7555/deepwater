@@ -1,0 +1,58 @@
+{
+  "id": "es-a1-01-hola",
+  "languageCode": "es",
+  "title": "Me llamo, soy de, vivo en",
+  "level": "A1 · Primeros pasos",
+  "topic": "Introductions",
+  "objective": "Say your name, where you are from and where you live.",
+  "explanation": "To introduce yourself: Me llamo Emma (literally: I call myself Emma). Soy de Suecia (ser + de for where you are from). Vivo en Valencia. Ask: ¿Cómo te llamas? ¿De dónde eres? ¿Dónde vives? Questions open with ¿ and exclamations with ¡. Use tú with friends and people your age, and usted with older people and in formal situations: ¿Cómo se llama usted?",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.functional.introductions",
+  "sortOrder": 1,
+  "story": {
+    "title": "Emma llega a Valencia",
+    "text": "¡Hola! Me llamo Emma. Soy de Suecia, pero ahora vivo en Valencia. Mi casera se llama doña Carmen. Es muy simpática. Ella me pregunta: «¿De dónde eres, hija?» «Soy de Estocolmo.» «¡Bienvenida a Valencia!»",
+    "translation": "Hi! My name is Emma. I am from Sweden, but now I live in Valencia. My landlady is called Doña Carmen. She is very nice. She asks me: “Where are you from, dear?” “I am from Stockholm.” “Welcome to Valencia!”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "How do you ask a new friend her name?",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: with a friend use tú: ¿Cómo te llamas?",
+      "feedbackIncorrect": "With friends use tú: ¿Cómo te llamas?",
+      "options": [
+        {
+          "key": "A",
+          "text": "¿Cómo se llama usted?"
+        },
+        {
+          "key": "B",
+          "text": "¿Cómo te llamas?"
+        },
+        {
+          "key": "C",
+          "text": "¿Dónde vives?"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Soy ___ Suecia.",
+      "expectedAnswer": "de",
+      "feedbackCorrect": "Correct: ser + de for origin.",
+      "feedbackIncorrect": "Origin is ser + de: Soy de Suecia."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ___ en Valencia. (I live)",
+      "expectedAnswer": "Vivo",
+      "feedbackCorrect": "Correct: vivir → vivo.",
+      "feedbackIncorrect": "I live = vivo."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Introduce yourself in three sentences: your name, where you are from, where you live."
+    }
+  ]
+}

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.case.genitive-negation",
   "sortOrder": 5,
+  "story": {
+    "title": "Nie mam kasku",
+    "text": "Kasia dzwoni: „Masz czas w sobotę?” „Mam czas, ale nie mam samochodu.” „Nie szkodzi. Mam dla ciebie rower.” „Ale nie mam kasku!” „Pani Ewa ma kask.” Daniel nie ma już wymówki.",
+    "translation": "Kasia calls: “Do you have time on Saturday?” “I have time, but I don't have a car.” “Never mind. I have a bike for you.” “But I don't have a helmet!” “Mrs Ewa has a helmet.” Daniel has no excuse left."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

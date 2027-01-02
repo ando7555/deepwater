@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.grammar.parts-of-speech",
   "sortOrder": 20,
+  "story": {
+    "title": "Jakie to słowo?",
+    "text": "Daniel robi zadanie domowe. Kasia pyta: „Jakie to słowo: »szybki«?” „Odpowiada na pytanie »jaki?«, więc to przymiotnik.” „A »szybko«?” „Odpowiada na pytanie »jak?«, więc to przysłówek.” „Brawo! Gramatyka nie jest taka straszna.”",
+    "translation": "Daniel is doing his homework. Kasia asks: “What kind of word is »szybki«?” “It answers the question »what kind?«, so it is an adjective.” “And »szybko«?” “It answers »how?«, so it is an adverb.” “Well done! Grammar isn't that scary.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

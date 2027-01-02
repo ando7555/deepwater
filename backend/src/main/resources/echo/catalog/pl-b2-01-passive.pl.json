@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.passive",
   "sortOrder": 40,
+  "story": {
+    "title": "Kazimierz dawniej i dziś",
+    "text": "Daniel zdał egzamin B1! Kasia oprowadza go po Kazimierzu. „Ta synagoga została zbudowana w piętnastym wieku. Ten budynek był zniszczony w czasie wojny, ale został odnowiony. Dziś ulice są odwiedzane przez turystów z całego świata.”",
+    "translation": "Daniel passed the B1 exam! Kasia shows him around Kazimierz. “This synagogue was built in the fifteenth century. This building was destroyed during the war, but it has been restored. Today the streets are visited by tourists from all over the world.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

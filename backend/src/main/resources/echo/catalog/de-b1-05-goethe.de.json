@@ -1,0 +1,72 @@
+{
+  "id": "de-b1-05-goethe",
+  "languageCode": "de",
+  "title": "Goethe-Zertifikat B1: four modules and how to prepare",
+  "level": "B1 · Goethe-Zertifikat",
+  "topic": "Exam readiness",
+  "objective": "Know the four modules of the Goethe-Zertifikat B1 and how to prepare for each.",
+  "explanation": "The Goethe-Zertifikat B1 has four modules. Lesen (reading): 65 minutes, five parts. Hören (listening): about 40 minutes, four parts. Schreiben (writing): 60 minutes, three tasks: an informal message, a forum opinion and a short semi-formal message. Sprechen (speaking): about 15 minutes, usually in pairs: plan something together, present a topic, then react to questions. You pass a module with 60 of 100 points, and you can take the modules together or one by one. telc Deutsch B1 and the Deutsch-Test für Zuwanderer (DTZ) are other B1 exams; ask your authority or employer which one they accept. Check the current rules on goethe.de before you book.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.exam.goethe-b1",
+  "sortOrder": 24,
+  "story": {
+    "title": "Lucas meldet sich an",
+    "text": "Lucas meldet sich für das Goethe-Zertifikat B1 an. Die Prüfung hat vier Module: Lesen, Hören, Schreiben und Sprechen. Mia übt mit ihm das Sprechen, und Jonas korrigiert seine E-Mails. Am Prüfungstag ist er nervös, aber er denkt: „Als ich ankam, konnte ich kein Wort. Jetzt schaffe ich das!“",
+    "translation": "Lucas registers for the Goethe-Zertifikat B1. The exam has four modules: reading, listening, writing and speaking. Mia practises speaking with him, and Jonas corrects his emails. On exam day he is nervous, but he thinks: “When I arrived, I could not say a word. Now I can do this!”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "How many points do you need to pass one module?",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: 60 of 100 per module.",
+      "feedbackIncorrect": "Each module needs 60 of 100 points.",
+      "options": [
+        {
+          "key": "A",
+          "text": "50 of 100"
+        },
+        {
+          "key": "B",
+          "text": "60 of 100"
+        },
+        {
+          "key": "C",
+          "text": "75 of 100"
+        }
+      ]
+    },
+    {
+      "taskType": "SELECT",
+      "prompt": "Which module is usually taken in pairs?",
+      "expectedAnswer": "C",
+      "feedbackCorrect": "Right: Sprechen is usually done with a partner.",
+      "feedbackIncorrect": "The speaking module, Sprechen, is usually in pairs.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Lesen"
+        },
+        {
+          "key": "B",
+          "text": "Schreiben"
+        },
+        {
+          "key": "C",
+          "text": "Sprechen"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Which module has three writing tasks? Type its German name.",
+      "expectedAnswer": "Schreiben",
+      "feedbackCorrect": "Correct: Schreiben.",
+      "feedbackIncorrect": "The writing module is called Schreiben."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Make your own four-week plan: what will you practise for each module, and when?"
+    }
+  ]
+}

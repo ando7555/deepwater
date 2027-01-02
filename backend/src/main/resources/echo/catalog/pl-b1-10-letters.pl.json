@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.writing.letters",
   "sortOrder": 29,
+  "story": {
+    "title": "Trzy wiadomości",
+    "text": "Po urodzinach Daniel pisze trzy wiadomości. Do mamy: „Kochana Mamo, impreza była super! Ściskam, Daniel.” Do pani Ewy: „Droga Pani Ewo, dziękuję za pomoc i za tort. Serdecznie pozdrawiam.” Do szefa: „Szanowny Panie Dyrektorze, uprzejmie proszę o dzień urlopu w poniedziałek. Z poważaniem, Daniel Holm.”",
+    "translation": "After the birthday Daniel writes three messages. To his mum: “Dear Mum, the party was great! Hugs, Daniel.” To Mrs Ewa: “Dear Mrs Ewa, thank you for your help and for the cake. Warm regards.” To his boss: “Dear Director, I kindly ask for a day off on Monday. Yours faithfully, Daniel Holm.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

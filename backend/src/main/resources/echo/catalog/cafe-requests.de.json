@@ -8,6 +8,12 @@
   "explanation": "In a German café or restaurant, two polite request forms are standard: \"Ich möchte ...\" (I would like ...) and \"Ich hätte gern ...\" (I would gladly have ...). Both are polite and natural. \"Ich hätte gern\" is slightly more formal. Avoid \"Ich will ...\" in this context — it is grammatically correct but sounds too direct for a shop or restaurant. Adding \"bitte\" (please) at the end of either form is always appropriate: \"Ich möchte einen Kaffee, bitte.\"",
   "sourceReference": "Teacher-authored example. Register guidance verified against standard spoken German for café and restaurant contexts.",
   "skillKey": "german.functional.cafe-order",
+  "sortOrder": 3,
+  "story": {
+    "title": "Im Café um die Ecke",
+    "text": "Lucas geht ins Café um die Ecke. „Guten Morgen! Ich hätte gern einen Kaffee, bitte.“ „Mit Milch?“ „Ja, gern. Und ich möchte ein Croissant.“ „Das macht 5,40 Euro.“ Die Kellnerin heißt Mia. Sie lächelt: „Bist du neu hier?“",
+    "translation": "Lucas goes into the café round the corner. “Good morning! I would like a coffee, please.” “With milk?” “Yes, please. And I would like a croissant.” “That's 5.40 euros.” The waitress is called Mia. She smiles: “Are you new here?”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",
@@ -16,9 +22,18 @@
       "feedbackCorrect": "Correct. \"Ich möchte einen Kaffee, bitte.\" is the natural polite form for a café order.",
       "feedbackIncorrect": "\"Ich will\" is grammatically correct but too direct for a polite order. Use \"Ich möchte\" or \"Ich hätte gern\" in a shop or restaurant.",
       "options": [
-        { "key": "A", "text": "Ich will einen Kaffee." },
-        { "key": "B", "text": "Ich möchte einen Kaffee, bitte." },
-        { "key": "C", "text": "Ich bin einen Kaffee." }
+        {
+          "key": "A",
+          "text": "Ich will einen Kaffee."
+        },
+        {
+          "key": "B",
+          "text": "Ich möchte einen Kaffee, bitte."
+        },
+        {
+          "key": "C",
+          "text": "Ich bin einen Kaffee."
+        }
       ]
     },
     {

@@ -174,6 +174,10 @@ public class PlatformService {
         db.update("delete from amber_blocks where blocker_id=? or blocked_id=?", accountId, accountId);
         db.update("delete from amber_reports where reporter_id=?", accountId);
         for (String table : new String[] {
+            "amber_story_signals",
+            "harbor_story_suggestions",
+            "savour_story_hints",
+            "story",
             "writing_pages",
             "writing_submissions",
             "assistant_consents",

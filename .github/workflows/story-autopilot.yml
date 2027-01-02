@@ -1,0 +1,83 @@
+name: Story autopilot
+# A story approved on the AI workspace board becomes a GitHub issue. A label added with the owner's token starts a stage
+# of ai-workspace/deepwater-developer/skills/story/SKILL.md:
+#   ai-story, ai-respec -> spec:  write the spec, grill it agent against agent, post both on the issue, add spec-ready
+#   ai-build            -> build: plan, validate the plan, test-first, review, open a DRAFT pull request, add pr-ready
+# The owner approves the story and the spec on the board, then reviews, merges and deploys. This workflow can't merge,
+# deploy, approve or release. See docs/specs/story-autopilot.md.
+#
+# Secrets (owner sets them once, see ai-workspace/README.md):
+#   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token` (uses the owner's Claude plan, no API bill)
+#   STORY_BOT_TOKEN          fine-grained token, this repository only: Contents, Issues, Pull requests read/write.
+#                            Pushes and PRs made with it run CI (GITHUB_TOKEN ones would not).
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per story at a time; a second label waits instead of racing on the same branch.
+  group: story-autopilot-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  story:
+    # Only labels the repository owner added (by hand or through the board, which uses the owner's token).
+    if: >-
+      github.event.sender.login == github.repository_owner &&
+      contains(fromJSON('["ai-story","ai-respec","ai-build"]'), github.event.label.name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STAGE: ${{ github.event.label.name == 'ai-build' && 'build' || 'spec' }}
+      ISSUE: ${{ github.event.issue.number }}
+      GH_TOKEN: ${{ secrets.STORY_BOT_TOKEN }}
+    steps:
+      - name: Check the secrets are set
+        env:
+          CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_TOKEN" ] || [ -z "$GH_TOKEN" ]; then
+            echo "::error::Set the CLAUDE_CODE_OAUTH_TOKEN and STORY_BOT_TOKEN repository secrets (see ai-workspace/README.md)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.STORY_BOT_TOKEN }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.1.0' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Make sure the hand-off labels exist
+        run: |
+          gh label create spec-ready --color 0E8A16 --description "Story autopilot: spec and grill record posted" --force
+          gh label create pr-ready   --color 0E8A16 --description "Story autopilot: draft pull request ready" --force
+          gh label create needs-owner --color D93F0B --description "Story autopilot stopped: the owner must decide" --force
+          gh issue edit "$ISSUE" --remove-label needs-owner || true
+      - name: Run the story stage
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.STORY_BOT_TOKEN }}
+          # The issue title and body are not put in the prompt: the skill reads them with gh and treats them as data.
+          prompt: |
+            You are the Deepwater story autopilot running in GitHub Actions. Nobody is watching this run.
+            Read ai-workspace/deepwater-developer/skills/story/SKILL.md and follow it exactly for
+            stage "${{ env.STAGE }}" on issue #${{ env.ISSUE }} of ${{ github.repository }}.
+            The skills it names are in ai-workspace/deepwater-developer/skills/<name>/SKILL.md; read them from there.
+            Repository rules are in AGENTS.md. Work only on branch story/${{ env.ISSUE }}.
+            Never merge, never push to main, never deploy, never edit .github/workflows, never print secrets.
+          claude_args: >-
+            --max-turns 200
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Task,TodoWrite,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git branch:*),Bash(git checkout:*),Bash(git switch:*),Bash(git add:*),Bash(git commit:*),Bash(git fetch:*),Bash(git pull:*),Bash(git push origin story/*),Bash(git push -u origin story/*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr comment:*),Bash(gh pr checks:*),Bash(./gradlew:*),Bash(sh ./gradlew:*),Bash(gradle:*),Bash(npm ci:*),Bash(npm test:*),Bash(npm run build:*),Bash(npm --prefix frontend:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(find:*),Bash(grep:*),Bash(mkdir:*)"
+            --disallowedTools "Bash(gh pr merge:*),Bash(gh pr ready:*),Bash(gh api:*),Bash(gh release:*),Bash(gh secret:*),Bash(gh workflow:*),Bash(git push origin main*),Bash(git push --force*),Bash(git push -f*),Bash(curl:*),Bash(wget:*)"
+      - name: Tell the owner when the run failed
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "Story autopilot stopped in the **$STAGE** stage: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Look at the run, answer here if it needs a decision, then add the \`ai-$([ "$STAGE" = build ] && echo build || echo respec)\` label again." || true
+          gh issue edit "$ISSUE" --add-label needs-owner || true

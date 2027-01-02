@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.writing.argument-c1",
   "sortOrder": 51,
+  "story": {
+    "title": "Debata o turystach",
+    "text": "W radiu trwa debata o turystach w Krakowie. Daniel dzwoni do studia: „Wprawdzie turyści przynoszą miastu pieniądze, jednak mieszkańcy płacą coraz wyższe czynsze. Co więcej, centrum zamienia się w muzeum. Nie chodzi jednak o to, żeby zamknąć miasto, lecz o to, żeby mądrzej nim zarządzać.”",
+    "translation": "There is a radio debate about tourists in Kraków. Daniel calls the studio: “Admittedly, tourists bring the city money, but residents pay ever higher rents. What is more, the centre is turning into a museum. However, the point is not to close the city, but to manage it more wisely.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

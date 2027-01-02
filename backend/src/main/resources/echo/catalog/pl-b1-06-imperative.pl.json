@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.imperative",
   "sortOrder": 25,
+  "story": {
+    "title": "Rady pani Ewy",
+    "text": "Daniel jedzie w Tatry. Pani Ewa daje mu rady: „Weź ciepłą kurtkę! Pij dużo wody. Wyjdź wcześnie rano. Nie chodź sam po ciemku. I nie zapomnij zadzwonić, jak dojedziesz!”",
+    "translation": "Daniel is going to the Tatra mountains. Mrs Ewa gives him advice: “Take a warm jacket! Drink plenty of water. Leave early in the morning. Don't walk alone in the dark. And don't forget to call when you get there!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

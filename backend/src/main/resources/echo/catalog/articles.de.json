@@ -8,6 +8,12 @@
   "explanation": "German nouns have one of three grammatical genders: masculine (der/ein), feminine (die/eine), and neuter (das/ein). Unlike Danish, where \"en\" and \"et\" give two choices, German has three. The gender of a noun cannot reliably be guessed from the noun's meaning, so you learn each noun together with its article: \"der Tisch\" (the table, masc.), \"die Schule\" (the school, fem.), \"das Buch\" (the book, neut.). In the definite form \"das Buch\" uses \"das\"; in the indefinite form it uses \"ein Buch\" (neuter and masculine share \"ein\" in the indefinite nominative). This lesson focuses on recognising and matching articles — not on case endings, which come later.",
   "sourceReference": "Teacher-authored example. Article forms verified against standard German grammar (nominative definite and indefinite articles, three-gender system).",
   "skillKey": "german.articles.nominative",
+  "sortOrder": 2,
+  "story": {
+    "title": "Das Haus in Kreuzberg",
+    "text": "Das ist ein Haus in Kreuzberg. Die Tür ist grün, und der Hof ist klein. Im Hof ist ein Baum. Die Wohnung von Lucas ist im dritten Stock. Das Fenster ist groß, und die Küche ist hell. Aber das Bad ist sehr klein!",
+    "translation": "This is a house in Kreuzberg. The door is green, and the courtyard is small. In the courtyard there is a tree. Lucas's flat is on the third floor. The window is big, and the kitchen is bright. But the bathroom is very small!"
+  },
   "exercises": [
     {
       "taskType": "SELECT",
@@ -16,9 +22,18 @@
       "feedbackCorrect": "Correct. Neuter nouns take \"das\" as the definite article: \"das Buch\".",
       "feedbackIncorrect": "\"Buch\" is neuter. Neuter nouns take \"das\", not \"der\" (masculine) or \"die\" (feminine).",
       "options": [
-        { "key": "A", "text": "der Buch liegt auf dem Tisch." },
-        { "key": "B", "text": "die Buch liegt auf dem Tisch." },
-        { "key": "C", "text": "das Buch liegt auf dem Tisch." }
+        {
+          "key": "A",
+          "text": "der Buch liegt auf dem Tisch."
+        },
+        {
+          "key": "B",
+          "text": "die Buch liegt auf dem Tisch."
+        },
+        {
+          "key": "C",
+          "text": "das Buch liegt auf dem Tisch."
+        }
       ]
     },
     {

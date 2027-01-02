@@ -1,0 +1,58 @@
+{
+  "id": "de-a1-05-kein-nicht",
+  "languageCode": "de",
+  "title": "Nicht or kein: saying no",
+  "level": "A1 · Ankommen",
+  "topic": "Negation",
+  "objective": "Say no with kein before a noun and nicht for everything else.",
+  "explanation": "German has two ways to say no. kein negates a noun that would have ein or no article: Ich habe ein Auto → Ich habe kein Auto. Ich habe Zeit → Ich habe keine Zeit. kein takes the endings of ein: kein Tisch, keine Lampe, kein Bett, keine Stühle; in the accusative a masculine noun takes keinen: Ich habe keinen Tisch. nicht negates verbs, adjectives and nouns with der, die or das: Ich komme nicht. Das ist nicht teuer. Ich finde den Schlüssel nicht. nicht usually goes to the end of the clause, but before an adjective, a place or a second verb part.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.negation.kein-nicht",
+  "sortOrder": 5,
+  "story": {
+    "title": "Die leere Wohnung",
+    "text": "Lucas hat jetzt eine Wohnung, aber die Wohnung hat keine Möbel. Er hat keinen Tisch und kein Bett. Die Heizung funktioniert nicht, und das Licht im Bad geht nicht. Frau Becker sagt: „Kein Problem! Ich habe einen alten Tisch im Keller.“",
+    "translation": "Lucas has a flat now, but the flat has no furniture. He has no table and no bed. The heating does not work, and the light in the bathroom does not go on. Mrs Becker says: “No problem! I have an old table in the basement.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Ich habe ___ Zeit.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: Zeit is a noun without an article, so kein, and feminine: keine Zeit.",
+      "feedbackIncorrect": "Before a noun without der/die/das, use kein: keine Zeit.",
+      "options": [
+        {
+          "key": "A",
+          "text": "nicht"
+        },
+        {
+          "key": "B",
+          "text": "keine"
+        },
+        {
+          "key": "C",
+          "text": "kein"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Das Zimmer ist ___ groß. (not)",
+      "expectedAnswer": "nicht",
+      "feedbackCorrect": "Correct: nicht goes before the adjective.",
+      "feedbackIncorrect": "Before an adjective, use nicht: nicht groß."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Lucas hat ___ Kühlschrank. (no fridge; der Kühlschrank, accusative)",
+      "expectedAnswer": "keinen",
+      "feedbackCorrect": "Correct: masculine accusative → keinen Kühlschrank.",
+      "feedbackIncorrect": "Masculine nouns after haben take keinen: keinen Kühlschrank."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write three sentences about your home: one with kein, one with keine and one with nicht."
+    }
+  ]
+}

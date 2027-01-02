@@ -1,0 +1,58 @@
+{
+  "id": "es-a2-02-perfecto",
+  "languageCode": "es",
+  "title": "He comido, he vivido: the present perfect",
+  "level": "A2 · La vida diaria",
+  "topic": "Past: perfect",
+  "objective": "Say what you have done today, this week, or ever.",
+  "explanation": "In Spain the pretérito perfecto is used for a time that is not over yet (hoy, esta semana, este año) and for experiences: He comido. ¿Has estado en Madrid? Form: haber (he, has, ha, hemos, habéis, han) + participle: -ar → -ado (hablado), -er/-ir → -ido (comido, vivido). Irregular participles: hacer → hecho, ver → visto, escribir → escrito, decir → dicho, volver → vuelto, poner → puesto, abrir → abierto. ya = already, todavía no = not yet, nunca = never.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.past.perfecto",
+  "sortOrder": 11,
+  "story": {
+    "title": "Seis meses en Valencia",
+    "text": "Emma vive en Valencia desde hace seis meses. Ha aprendido muchas palabras y ha hecho buenos amigos. Ya ha probado la horchata, pero todavía no ha visto un partido del Valencia. «¿Nunca has ido a Mestalla?», pregunta Javier. «¡Pues este domingo vamos!»",
+    "translation": "Emma has been living in Valencia for six months. She has learned many words and has made good friends. She has already tried horchata, but she has not yet seen a Valencia football match. “You've never been to Mestalla?” Javier asks. “Well, we're going this Sunday!”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Esta mañana ___ un café con Javier.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: esta mañana is not over → he tomado.",
+      "feedbackIncorrect": "With esta mañana (still today) Spain uses the perfect: he tomado.",
+      "options": [
+        {
+          "key": "A",
+          "text": "tomé"
+        },
+        {
+          "key": "B",
+          "text": "he tomado"
+        },
+        {
+          "key": "C",
+          "text": "tomaba"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ¿___ visto la nueva película? (haber, tú)",
+      "expectedAnswer": "Has",
+      "feedbackCorrect": "Correct: tú has visto.",
+      "feedbackIncorrect": "The tú form of haber is has."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Todavía no he ___ el correo. (escribir)",
+      "expectedAnswer": "escrito",
+      "feedbackCorrect": "Correct: escribir → escrito.",
+      "feedbackIncorrect": "escribir has an irregular participle: escrito."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write four things you have done this week and one thing you have never done."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-const VOICE_LANG = { da: 'da-DK', de: 'de-DE', pl: 'pl-PL' };
+const VOICE_LANG = { da: 'da-DK', de: 'de-DE', pl: 'pl-PL', es: 'es-ES' };
 
 export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 

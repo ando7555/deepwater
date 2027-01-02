@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.noun.instrumental-be",
   "sortOrder": 3,
+  "story": {
+    "title": "Kim jesteś?",
+    "text": "Na kursie polskiego jest dużo ludzi. Daniel jest Duńczykiem. Jest programistą. Maria jest Hiszpanką i jest lekarką. Nauczycielka nazywa się Kasia. Jest Polką. „A ty, kim jesteś z zawodu?” pyta Kasia. „Jestem programistą,” mówi Daniel.",
+    "translation": "There are many people on the Polish course. Daniel is Danish. He is a programmer. Maria is Spanish and she is a doctor. The teacher is called Kasia. She is Polish. “And you, what do you do for a living?” Kasia asks. “I am a programmer,” Daniel says."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

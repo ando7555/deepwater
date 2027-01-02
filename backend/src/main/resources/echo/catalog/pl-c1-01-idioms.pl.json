@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.vocabulary.idioms",
   "sortOrder": 50,
+  "story": {
+    "title": "Trzymam kciuki",
+    "text": "Daniel bierze udział w konkursie na najlepszy projekt w firmie. Tomek mówi: „Trzymam kciuki! Masz to w małym palcu.” Daniel ma jednak duszę na ramieniu. Kiedy wygrywa, Kasia się uśmiecha: „No i widzisz? Nie taki diabeł straszny, jak go malują!”",
+    "translation": "Daniel enters the competition for the best project in the company. Tomek says: “Fingers crossed! You know it inside out.” But Daniel's heart is in his mouth. When he wins, Kasia smiles: “See? It's not as bad as it looks!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -37,6 +37,26 @@ Everything else lives where its build or convention needs it, and is listed here
 | Plan, decision, settings | [`docs/specs/53-ai-workspace.md`](../docs/specs/53-ai-workspace.md), [`docs/architecture/adr/0002-ai-workspace-in-the-monolith.md`](../docs/architecture/adr/0002-ai-workspace-in-the-monolith.md), [`docs/delivery/repository-mapping.md`](../docs/delivery/repository-mapping.md) |
 | Tickets | GitHub issue #53 (workspace backlog) |
 
+## Story autopilot: from an approved task to a draft pull request
+
+With the autopilot on, you no longer copy tasks into Claude Code. You approve twice and review once:
+
+1. **Approve the story** on the Board. The backend opens a GitHub issue (label `ai-story`).
+2. A GitHub Action runs the plugin's `story` skill: it writes the spec, has a second agent **grill** it, and posts
+   the spec, the grill record and any open decisions on the issue (`spec-ready`). The task waits in the **Spec**
+   column.
+3. **Approve the spec** (answer open decisions on the issue first), or press **Redo spec** with a note.
+4. The Action plans, validates the plan, builds test-first, reviews its own diff and opens a **draft** pull request
+   on `story/<issue>` (`pr-ready`). The task moves to **In review** with the PR link.
+5. **You** review, merge and deploy, then **Accept**. Send back with a note and the Action builds again.
+6. Before a release, run **Actions > Release > Run workflow**: it tags `main` and writes release notes.
+
+Nothing merges, deploys or releases by itself. The board reads GitHub every 5 minutes, or press **Check GitHub**.
+Set up once: secrets `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) and `STORY_BOT_TOKEN` in GitHub,
+`GITHUB_STORIES_TOKEN` in Railway, and branch protection on `main`. Details: [docs/specs/story-autopilot.md](../docs/specs/story-autopilot.md).
+Without the tokens the board works as before, and you can run the same flow on your PC with
+`/deepwater-developer:story spec <issue>` and `/deepwater-developer:story build <issue>`.
+
 ## Dynamic: the AI news knowledge base
 
 Every three hours the backend reads free public RSS/Atom feeds of AI news for software engineering (GitHub blog AI,
@@ -72,7 +92,7 @@ than http(s) are not opened, and the prompt tells the model to ignore anything i
 
 ## Rules that never change
 
-- Only you approve, reject, accept, merge or deploy. Agents propose, build and hand in evidence.
+- Only you approve, reject, accept, merge, deploy or release. Agents and the autopilot propose, build and hand in evidence.
 - An approval is for the exact task text; if the text changes, it comes back to you.
 - A task reaches review only with a pull request link and real test lines.
 - No Go, no Kafka, no PitchMind in this workspace (owner decision, 2026-11-19).

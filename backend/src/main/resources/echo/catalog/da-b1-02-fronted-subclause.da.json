@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.main-clause.v2-subclause",
   "sortOrder": 31,
+  "story": {
+    "title": "Halvdelen af ordene",
+    "text": "Da Ana kommer til fredagsbaren, er alle allerede der. Når kollegerne taler hurtigt, forstår hun kun halvdelen. Hvis hun ikke forstår et ord, spørger hun Sofie. Fordi hun tør spørge, lærer hun mange nye ord. Da hun går hjem, er hun træt, men glad.",
+    "translation": "When Ana gets to the Friday bar, everyone is already there. When her colleagues speak fast, she understands only half. If she does not understand a word, she asks Sofie. Because she dares to ask, she learns many new words. When she goes home, she is tired but happy."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -1,0 +1,600 @@
+{
+  "language": "da",
+  "points": [
+    {
+      "id": "da.articles.en-et",
+      "category": "ARTICLES_GENDER",
+      "band": "A1",
+      "name": "en or et",
+      "rule": "Learn every noun with en or et; about three in four nouns take en.",
+      "examples": [
+        "en kop kaffe",
+        "et hus",
+        "et rundstykke"
+      ],
+      "mistakes": [
+        "et kaffe",
+        "en hus",
+        "en æble"
+      ],
+      "keywords": [
+        "en",
+        "et",
+        "article",
+        "gender",
+        "køn"
+      ],
+      "lessons": [
+        "da-02-en-et"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.articles.definite",
+      "category": "ARTICLES_GENDER",
+      "band": "A1",
+      "name": "The goes on the end: kaffen, huset",
+      "rule": "A definite noun adds -en or -et at the end; with an adjective in front use den/det + adjective-e instead.",
+      "examples": [
+        "kaffen",
+        "huset",
+        "den store by"
+      ],
+      "mistakes": [
+        "den kaffe",
+        "det hus",
+        "den store byen"
+      ],
+      "keywords": [
+        "definite",
+        "bestemt",
+        "the",
+        "-en",
+        "-et",
+        "den",
+        "det"
+      ],
+      "lessons": [
+        "da-03-the",
+        "da-a2-05-adjectives"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.verbs.present",
+      "category": "VERB_FORMS",
+      "band": "A1",
+      "name": "Present tense ends in -r",
+      "rule": "The present tense ends in -r and is the same for every person.",
+      "examples": [
+        "jeg bor",
+        "hun spiser",
+        "vi taler"
+      ],
+      "mistakes": [
+        "hun spise",
+        "jeg bore",
+        "de taler ikke"
+      ],
+      "keywords": [
+        "present",
+        "nutid",
+        "-r",
+        "verb",
+        "ending"
+      ],
+      "lessons": [
+        "da-04-present"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.word-order.questions",
+      "category": "WORD_ORDER",
+      "band": "A1",
+      "name": "Questions: verb first",
+      "rule": "Yes/no questions start with the verb; question words (hvad, hvor, hvornår) come first and the verb second.",
+      "examples": [
+        "Taler du dansk?",
+        "Hvor bor du?"
+      ],
+      "mistakes": [
+        "Du taler dansk?",
+        "Hvor du bor?"
+      ],
+      "keywords": [
+        "question",
+        "spørgsmål",
+        "hvad",
+        "hvor",
+        "hvornår",
+        "inversion"
+      ],
+      "lessons": [
+        "da-05-questions"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.negation.ikke-main",
+      "category": "NEGATION",
+      "band": "A1",
+      "name": "ikke after the verb",
+      "rule": "In a main clause ikke comes right after the conjugated verb (or after the subject when the verb is first).",
+      "examples": [
+        "Jeg har ikke tid.",
+        "I dag kommer han ikke."
+      ],
+      "mistakes": [
+        "Jeg ikke har tid.",
+        "Han ikke kommer."
+      ],
+      "keywords": [
+        "ikke",
+        "not",
+        "negation",
+        "nægtelse"
+      ],
+      "lessons": [
+        "da-06-ikke"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.word-order.v2",
+      "category": "WORD_ORDER",
+      "band": "A1",
+      "name": "The verb is always second",
+      "rule": "In a main clause the conjugated verb is element two: if you start with time, place or a subclause, the subject comes after the verb.",
+      "examples": [
+        "I dag går jeg i byen.",
+        "Når jeg kommer hjem, laver jeg mad."
+      ],
+      "mistakes": [
+        "I dag jeg går i byen.",
+        "Når jeg kommer hjem, jeg laver mad."
+      ],
+      "keywords": [
+        "word order",
+        "ordstilling",
+        "inversion",
+        "v2",
+        "verb second",
+        "subject after verb"
+      ],
+      "lessons": [
+        "v2-time-first",
+        "da-b1-02-fronted-subclause"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.verbs.modals",
+      "category": "VERB_FORMS",
+      "band": "A2",
+      "name": "kan, skal, vil, må, bør + infinitive",
+      "rule": "After a modal verb the next verb is in the infinitive without at.",
+      "examples": [
+        "Jeg kan svømme.",
+        "Du bør ringe til lægen.",
+        "Jeg skal arbejde i morgen."
+      ],
+      "mistakes": [
+        "Jeg kan at svømme.",
+        "Jeg skal arbejder."
+      ],
+      "keywords": [
+        "modal",
+        "kan",
+        "skal",
+        "vil",
+        "må",
+        "bør",
+        "infinitive",
+        "at"
+      ],
+      "lessons": [
+        "da-a2-03-modals",
+        "da-10-plans"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.tense.past",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Past tense: -ede, -te and strong verbs",
+      "rule": "The past tense ends in -ede or -te for most verbs; common strong verbs change their vowel (gik, kom, tog, så).",
+      "examples": [
+        "Jeg arbejdede i går.",
+        "Vi spiste pizza.",
+        "Hun gik hjem."
+      ],
+      "mistakes": [
+        "Jeg går i går.",
+        "Hun gikkede.",
+        "Vi spisede."
+      ],
+      "keywords": [
+        "past",
+        "datid",
+        "præteritum",
+        "yesterday",
+        "i går",
+        "-ede",
+        "-te"
+      ],
+      "lessons": [
+        "da-a2-01-past"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.tense.perfect",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "har/er + past participle",
+      "rule": "The perfect is har + participle; verbs of movement or change often use er (er kommet, er rejst). Use it for how long and for what you have already done.",
+      "examples": [
+        "Jeg har boet her i to år.",
+        "Hun er flyttet."
+      ],
+      "mistakes": [
+        "Jeg bor her i to år.",
+        "Jeg har kommet."
+      ],
+      "keywords": [
+        "perfect",
+        "førnutid",
+        "har",
+        "participle",
+        "since",
+        "for",
+        "i to år"
+      ],
+      "lessons": [
+        "da-a2-02-have-done"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.agreement.adjectives",
+      "category": "CASES_AGREEMENT",
+      "band": "A2",
+      "name": "Adjective endings: stor, stort, store",
+      "rule": "An adjective adds -t with et-words, -e in the plural and after den/det/min/din.",
+      "examples": [
+        "en stor by",
+        "et stort hus",
+        "de store huse",
+        "det store hus"
+      ],
+      "mistakes": [
+        "et stor hus",
+        "de stor huse",
+        "det stort hus"
+      ],
+      "keywords": [
+        "adjective",
+        "tillægsord",
+        "ending",
+        "-t",
+        "-e",
+        "agreement"
+      ],
+      "lessons": [
+        "da-a2-05-adjectives",
+        "da-a2-06-flat"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.clauses.conjunctions",
+      "category": "CLAUSES_LINKING",
+      "band": "A2",
+      "name": "og, men, for, fordi, når, da",
+      "rule": "og, men and for join two main clauses; fordi, når and da start a subclause. når = whenever or in the future, da = one time in the past.",
+      "examples": [
+        "Jeg blev hjemme, fordi jeg var syg.",
+        "Da jeg kom til Danmark, talte jeg ikke dansk."
+      ],
+      "mistakes": [
+        "Når jeg kom til Danmark sidste år",
+        "fordi jeg var ikke hjemme"
+      ],
+      "keywords": [
+        "fordi",
+        "når",
+        "da",
+        "men",
+        "for",
+        "because",
+        "when",
+        "conjunction",
+        "bindeord"
+      ],
+      "lessons": [
+        "da-a2-08-joining"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.word-order.subclause-ikke",
+      "category": "WORD_ORDER",
+      "band": "B1",
+      "name": "ikke before the verb in a subclause",
+      "rule": "After fordi, at, hvis, når, som and om, put ikke, altid, aldrig and også before the verb.",
+      "examples": [
+        "…, fordi jeg ikke har tid.",
+        "Han siger, at han altid læser."
+      ],
+      "mistakes": [
+        "…, fordi jeg har ikke tid.",
+        "…, at han læser altid."
+      ],
+      "keywords": [
+        "subclause",
+        "ledsætning",
+        "fordi",
+        "at",
+        "hvis",
+        "ikke",
+        "altid",
+        "aldrig",
+        "adverb"
+      ],
+      "lessons": [
+        "da-b1-01-subclause-ikke"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.verbs.passive",
+      "category": "VERB_FORMS",
+      "band": "B1",
+      "name": "The passive: -s and blive + participle",
+      "rule": "The s-passive (fjernes, bygges) is used for rules and general facts; blive + participle (blev åbnet) for single events.",
+      "examples": [
+        "Cykler fjernes efter 14 dage.",
+        "Broen blev åbnet i går."
+      ],
+      "mistakes": [
+        "Cykler bliver fjernes.",
+        "Broen blev åbne i går."
+      ],
+      "keywords": [
+        "passive",
+        "passiv",
+        "-s",
+        "blive",
+        "blev"
+      ],
+      "lessons": [
+        "da-b1-04-passive"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.opinion",
+      "category": "REGISTER",
+      "band": "B1",
+      "name": "synes, tror, mener",
+      "rule": "synes = your own feeling or taste, tror = you think it is probably true, mener = a considered opinion.",
+      "examples": [
+        "Jeg synes, filmen er god.",
+        "Jeg tror, det regner i morgen.",
+        "Jeg mener, at skatten er for høj."
+      ],
+      "mistakes": [
+        "Jeg tror, filmen er god (about taste)",
+        "Jeg synes, det regner i morgen."
+      ],
+      "keywords": [
+        "opinion",
+        "mening",
+        "synes",
+        "tror",
+        "mener",
+        "think"
+      ],
+      "lessons": [
+        "da-b1-03-opinion"
+      ],
+      "examParts": [
+        "danish-pd3:writing",
+        "danish-pd3:speaking"
+      ]
+    },
+    {
+      "id": "da.register.email",
+      "category": "REGISTER",
+      "band": "B1",
+      "name": "Emails: greeting, reason, request, closing",
+      "rule": "Open with Kære/Hej + name, say why you write, ask clearly, and close with Venlig hilsen + your name.",
+      "examples": [
+        "Kære Mette",
+        "Jeg skriver, fordi …",
+        "Venlig hilsen Ana"
+      ],
+      "mistakes": [
+        "Hej hr. direktør",
+        "Hilsen fra Ana (in a formal mail)"
+      ],
+      "keywords": [
+        "email",
+        "mail",
+        "brev",
+        "greeting",
+        "hilsen",
+        "kære",
+        "formal"
+      ],
+      "lessons": [
+        "da-b1-07-email",
+        "da-pd3-03-writing"
+      ],
+      "examParts": [
+        "danish-pd3:writing"
+      ]
+    },
+    {
+      "id": "da.mood.conditional",
+      "category": "MOOD",
+      "band": "B2",
+      "name": "hvis + past, ville + infinitive",
+      "rule": "For something not real now: hvis + past tense, then ville/kunne + infinitive.",
+      "examples": [
+        "Hvis jeg havde tid, ville jeg sejle.",
+        "Hvis jeg var dig, ville jeg tage et kursus."
+      ],
+      "mistakes": [
+        "Hvis jeg har tid, ville jeg sejle.",
+        "Hvis jeg havde tid, jeg ville sejle."
+      ],
+      "keywords": [
+        "conditional",
+        "hvis",
+        "ville",
+        "unreal",
+        "would",
+        "if"
+      ],
+      "lessons": [
+        "da-b2-01-conditional"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.clauses.reported",
+      "category": "CLAUSES_LINKING",
+      "band": "B2",
+      "name": "Reported speech",
+      "rule": "Report with sagde/spurgte + at/om and move the verb one step back in time: er → var, har → havde.",
+      "examples": [
+        "Hun sagde, at hun var træt.",
+        "Han spurgte, om jeg ville hjælpe."
+      ],
+      "mistakes": [
+        "Hun sagde, at hun er træt i går.",
+        "Han spurgte, hvis jeg ville hjælpe."
+      ],
+      "keywords": [
+        "reported speech",
+        "indirekte tale",
+        "sagde",
+        "spurgte",
+        "om",
+        "at"
+      ],
+      "lessons": [
+        "da-b2-02-reported"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.pronouns.sin-hans",
+      "category": "PRONOUNS",
+      "band": "B2",
+      "name": "sin/sit/sine or hans/hendes",
+      "rule": "Use sin/sit/sine when the owner is the subject of the same clause; hans/hendes when it is someone else, and never in the subject itself.",
+      "examples": [
+        "Mikkel viser sit bageri.",
+        "Hans søster maler skiltet."
+      ],
+      "mistakes": [
+        "Mikkel viser hans bageri (his own)",
+        "Sin søster maler skiltet."
+      ],
+      "keywords": [
+        "sin",
+        "sit",
+        "sine",
+        "hans",
+        "hendes",
+        "possessive",
+        "ejestedord",
+        "reflexive"
+      ],
+      "lessons": [
+        "da-b2-03-sin-hans"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "da.clauses.connectors",
+      "category": "CLAUSES_LINKING",
+      "band": "B2",
+      "name": "desuden, derfor, til gengæld",
+      "rule": "Linking adverbs at the start of a sentence take the first place, so the verb comes next: Desuden er den billig.",
+      "examples": [
+        "Desuden er den billig.",
+        "Derfor bør vi bygge den."
+      ],
+      "mistakes": [
+        "Desuden den er billig.",
+        "Derfor vi bør bygge den."
+      ],
+      "keywords": [
+        "connector",
+        "desuden",
+        "derfor",
+        "til gengæld",
+        "for det første",
+        "argument",
+        "linking"
+      ],
+      "lessons": [
+        "da-b2-04-connectors",
+        "da-pd3-03-writing"
+      ],
+      "examParts": [
+        "danish-pd3:writing"
+      ]
+    },
+    {
+      "id": "da.words.compounds",
+      "category": "WORD_FORMATION",
+      "band": "C1",
+      "name": "Compound nouns and the linking -s",
+      "rule": "Danish writes compounds as one word; the last part decides en/et, and many first parts add -s or -e.",
+      "examples": [
+        "en arbejdsplads",
+        "et rugbrød",
+        "en havnefront"
+      ],
+      "mistakes": [
+        "en arbejde plads",
+        "arbejds-plads"
+      ],
+      "keywords": [
+        "compound",
+        "sammensat",
+        "one word",
+        "-s-",
+        "spelling"
+      ],
+      "lessons": [
+        "da-c1-03-compounds"
+      ],
+      "examParts": []
+    }
+  ]
+}

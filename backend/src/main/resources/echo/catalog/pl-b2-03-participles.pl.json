@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.adverbial-participle",
   "sortOrder": 42,
+  "story": {
+    "title": "Idąc do pracy",
+    "text": "Idąc rano do pracy, Daniel słucha polskich podcastów. Czekając na tramwaj, powtarza nowe słówka. Wróciwszy do domu, zapisuje je w zeszycie. Pijąc herbatę z panią Ewą, używa ich w rozmowie.",
+    "translation": "Walking to work in the morning, Daniel listens to Polish podcasts. While waiting for the tram, he repeats new words. Having come home, he writes them in his notebook. Drinking tea with Mrs Ewa, he uses them in conversation."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

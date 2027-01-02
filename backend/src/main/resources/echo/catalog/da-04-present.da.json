@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.verb.present",
   "sortOrder": 4,
+  "story": {
+    "title": "En helt almindelig morgen",
+    "text": "Ana står op klokken syv. Hun drikker kaffe og spiser et rundstykke. Mikkel cykler på arbejde. Han arbejder på et bageri. Ana går til sprogskole. Alle i klassen taler lidt dansk, og alle laver fejl.",
+    "translation": "Ana gets up at seven. She drinks coffee and eats a bread roll. Mikkel cycles to work. He works at a bakery. Ana goes to language school. Everyone in the class speaks a little Danish, and everyone makes mistakes."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

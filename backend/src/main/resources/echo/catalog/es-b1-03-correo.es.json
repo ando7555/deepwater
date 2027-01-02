@@ -1,0 +1,61 @@
+{
+  "id": "es-b1-03-correo",
+  "languageCode": "es",
+  "title": "Escribir un correo formal",
+  "level": "B1 · Trabajo y examen",
+  "topic": "Writing emails",
+  "objective": "Write a short formal email with a clear reason and request, as in the DELE writing test.",
+  "explanation": "In the DELE B1 writing test you write a message such as an email or a letter (about 100 to 120 words) and a second text, such as a diary entry or a short article (about 130 to 150 words). Formal opening: Estimado señor: / Estimada señora: / Estimados señores: (with a colon). Give the reason: Le escribo para … / Me dirijo a usted para … Ask politely with the conditional: ¿Podría …? Me gustaría … Le agradecería que … Close with Un saludo cordial or Atentamente, and your name. Keep usted all the way through. Informal: Querido Javier: … Un abrazo.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.writing.email",
+  "sortOrder": 22,
+  "story": {
+    "title": "Un correo a la escuela",
+    "text": "Emma escribe a una escuela de idiomas: «Estimados señores: Me dirijo a ustedes para pedir información sobre el curso de preparación del DELE B1. Me gustaría saber las fechas y el precio. ¿Podrían enviarme también el horario? Atentamente, Emma Lind.» Al día siguiente recibe la respuesta: el curso empieza en septiembre.",
+    "translation": "Emma writes to a language school: “Dear Sir or Madam: I am writing to ask for information about the DELE B1 preparation course. I would like to know the dates and the price. Could you also send me the timetable? Yours faithfully, Emma Lind.” The next day she gets the answer: the course starts in September."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "How do you open a formal email to a company?",
+      "expectedAnswer": "C",
+      "feedbackCorrect": "Right: that is the formal opening, with a colon.",
+      "feedbackIncorrect": "For a company use Estimados señores:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hola, chicos:"
+        },
+        {
+          "key": "B",
+          "text": "Querido Javier:"
+        },
+        {
+          "key": "C",
+          "text": "Estimados señores:"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Le ___ para pedir información sobre el curso. (escribir, yo)",
+      "expectedAnswer": "escribo",
+      "feedbackCorrect": "Correct: Le escribo para …",
+      "feedbackIncorrect": "I write = escribo."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ¿___ enviarme el horario? (poder, usted, polite)",
+      "expectedAnswer": "Podría",
+      "acceptedAnswers": [
+        "Podria"
+      ],
+      "feedbackCorrect": "Correct: the conditional is polite: ¿Podría …?",
+      "feedbackIncorrect": "Use the conditional for politeness: Podría."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write to a language school (about 100 words): you want to sign up for a DELE B1 course; ask about the dates, the price and the level test."
+    }
+  ]
+}

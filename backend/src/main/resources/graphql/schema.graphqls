@@ -164,6 +164,13 @@ type EchoLesson {
   due: Boolean!
   exercises: [EchoExercise!]!
   audio: EchoAudioLesson
+  story: LessonStory
+}
+"One episode of the language's running story; it opens the lesson and uses the lesson's pattern."
+type LessonStory {
+  title: String!
+  text: String!
+  translation: String!
 }
 type EchoAudioLesson {
   mediaType: String!

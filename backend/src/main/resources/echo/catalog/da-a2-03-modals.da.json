@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.verb.modals",
   "sortOrder": 22,
+  "story": {
+    "title": "Ana kan ikke sove",
+    "text": "Ana kan ikke sove. Hun har hovedpine og ondt i halsen. Mikkel siger: „Du bør ringe til lægen. Du må gerne låne min telefon.“ Ana vil helst vente, men hun skal på arbejde i morgen. Hun må hellere ringe nu.",
+    "translation": "Ana cannot sleep. She has a headache and a sore throat. Mikkel says: “You should call the doctor. You may borrow my phone.” Ana would rather wait, but she has to go to work tomorrow. She had better call now."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

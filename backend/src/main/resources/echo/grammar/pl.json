@@ -1,0 +1,558 @@
+{
+  "language": "pl",
+  "points": [
+    {
+      "id": "pl.gender.nouns",
+      "category": "ARTICLES_GENDER",
+      "band": "A1",
+      "name": "Three genders from the ending",
+      "rule": "Most nouns ending in a consonant are masculine (ten), in -a feminine (ta), in -o, -e, -ę or -um neuter (to).",
+      "examples": [
+        "ten stół",
+        "ta lampa",
+        "to okno"
+      ],
+      "mistakes": [
+        "ta stół",
+        "ten okno"
+      ],
+      "keywords": [
+        "gender",
+        "rodzaj",
+        "ten",
+        "ta",
+        "to",
+        "masculine",
+        "feminine",
+        "neuter"
+      ],
+      "lessons": [
+        "pl-a1-02-gender"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.cases.instrumental-byc",
+      "category": "CASES_AGREEMENT",
+      "band": "A1",
+      "name": "być + instrumental: Jestem Polakiem",
+      "rule": "After być, a noun that says who or what you are takes the instrumental: -em for men, -ą for women.",
+      "examples": [
+        "Jestem programistą.",
+        "Ona jest nauczycielką.",
+        "On jest Duńczykiem."
+      ],
+      "mistakes": [
+        "Jestem programista.",
+        "Ona jest nauczycielka."
+      ],
+      "keywords": [
+        "instrumental",
+        "narzędnik",
+        "być",
+        "jestem",
+        "nationality",
+        "job",
+        "zawód"
+      ],
+      "lessons": [
+        "pl-a1-03-nationality"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.numbers.zloty",
+      "category": "CASES_AGREEMENT",
+      "band": "A1",
+      "name": "1 złoty, 2-4 złote, 5+ złotych",
+      "rule": "After 2, 3, 4 (and 22, 23, 24 …) use the plural; after 5 and more use the genitive plural.",
+      "examples": [
+        "dwa złote",
+        "pięć złotych",
+        "dwadzieścia dwa złote"
+      ],
+      "mistakes": [
+        "pięć złote",
+        "dwa złotych"
+      ],
+      "keywords": [
+        "number",
+        "liczebnik",
+        "złoty",
+        "złote",
+        "złotych",
+        "price",
+        "counting"
+      ],
+      "lessons": [
+        "pl-a1-04-prices"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.negation.genitive",
+      "category": "NEGATION",
+      "band": "A1",
+      "name": "nie + genitive: nie mam czasu",
+      "rule": "After a negated verb, the object moves from the accusative to the genitive.",
+      "examples": [
+        "Nie mam czasu.",
+        "Nie mam samochodu.",
+        "Nie lubię kawy."
+      ],
+      "mistakes": [
+        "Nie mam czas.",
+        "Nie mam samochód."
+      ],
+      "keywords": [
+        "negation",
+        "przeczenie",
+        "nie",
+        "genitive",
+        "dopełniacz",
+        "nie mam"
+      ],
+      "lessons": [
+        "pl-a1-05-mam-nie-mam"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.tense.past-gender",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Past tense agrees with the person: byłem, byłam, byli, były",
+      "rule": "The past tense ends in -łem for a man, -łam for a woman; plural -li for groups with a man, -ły for all other groups.",
+      "examples": [
+        "Byłem w kinie.",
+        "Byłam w domu.",
+        "Kasia i Maria były zachwycone."
+      ],
+      "mistakes": [
+        "Ona był w domu.",
+        "Kasia i Maria byli zachwycone."
+      ],
+      "keywords": [
+        "past",
+        "czas przeszły",
+        "byłem",
+        "byłam",
+        "byli",
+        "były",
+        "gender",
+        "agreement"
+      ],
+      "lessons": [
+        "pl-a2-01-past",
+        "pl-b1-05-past-groups"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.aspect",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Aspect: czytałem or przeczytałem",
+      "rule": "Imperfective verbs describe a process or habit; perfective verbs a finished result. Perfective verbs have no present tense.",
+      "examples": [
+        "Czytałem książkę cały tydzień.",
+        "W niedzielę ją przeczytałem."
+      ],
+      "mistakes": [
+        "Cały tydzień przeczytałem książkę.",
+        "Teraz przeczytam (meaning now)"
+      ],
+      "keywords": [
+        "aspect",
+        "aspekt",
+        "perfective",
+        "imperfective",
+        "dokonany",
+        "niedokonany",
+        "finished"
+      ],
+      "lessons": [
+        "pl-a2-02-aspect"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.cases.locative",
+      "category": "PREPOSITIONS",
+      "band": "A2",
+      "name": "w or na + locative: where you are",
+      "rule": "Where something is takes w or na + locative: w banku, na poczcie. Learn which places take na.",
+      "examples": [
+        "w sklepie",
+        "na poczcie",
+        "w kawiarni",
+        "na rynku"
+      ],
+      "mistakes": [
+        "w poczcie",
+        "na sklep",
+        "w bank"
+      ],
+      "keywords": [
+        "locative",
+        "miejscownik",
+        "w",
+        "na",
+        "where",
+        "place",
+        "gdzie"
+      ],
+      "lessons": [
+        "pl-a2-04-places"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.tense.future",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Future: będę robić or zrobię",
+      "rule": "Imperfective future = będę + infinitive (or past form); perfective future = the perfective present forms.",
+      "examples": [
+        "W sobotę będę sprzątać.",
+        "Jutro zrobię zakupy."
+      ],
+      "mistakes": [
+        "Będę zrobić.",
+        "Jutro robię (meaning a plan with result)"
+      ],
+      "keywords": [
+        "future",
+        "czas przyszły",
+        "będę",
+        "plans",
+        "plan"
+      ],
+      "lessons": [
+        "pl-a2-05-plans"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.prepositions.cases",
+      "category": "PREPOSITIONS",
+      "band": "B1",
+      "name": "Each preposition, its case",
+      "rule": "na/w + locative for place, pod/nad/za/przed/między + instrumental for place, obok/koło/u/do/bez + genitive.",
+      "examples": [
+        "na stole",
+        "pod stołem",
+        "obok okna",
+        "między mlekiem a masłem"
+      ],
+      "mistakes": [
+        "pod stół (for place)",
+        "obok okno"
+      ],
+      "keywords": [
+        "preposition",
+        "przyimek",
+        "case",
+        "przypadek",
+        "pod",
+        "obok",
+        "za",
+        "między"
+      ],
+      "lessons": [
+        "pl-b1-03-prepositions"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.verbs.conjugations",
+      "category": "VERB_FORMS",
+      "band": "B1",
+      "name": "Four present conjugations",
+      "rule": "Find the pattern from the ja and ty forms: -ę/-esz (piszę, piszesz), -ę/-isz (mówię, mówisz), -am/-asz (czytam), -em/-esz (rozumiem).",
+      "examples": [
+        "piszę, piszesz",
+        "mówię, mówisz",
+        "czytam, czytasz",
+        "rozumiem, rozumiesz"
+      ],
+      "mistakes": [
+        "piszam",
+        "rozumię",
+        "mówiesz"
+      ],
+      "keywords": [
+        "conjugation",
+        "koniugacja",
+        "present",
+        "czas teraźniejszy",
+        "ending",
+        "verb form"
+      ],
+      "lessons": [
+        "pl-b1-04-present"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.mood.imperative",
+      "category": "MOOD",
+      "band": "B1",
+      "name": "Imperative: pisz! weź! nie zapomnij!",
+      "rule": "Build the imperative from the 3rd person plural: piszą → pisz, czytają → czytaj; with nie the imperfective is usual for warnings.",
+      "examples": [
+        "Weź ciepłą kurtkę!",
+        "Nie chodź sam po ciemku.",
+        "Proszę usiąść."
+      ],
+      "mistakes": [
+        "Nie weź kurtki!",
+        "Pisać! (as a request to one person)"
+      ],
+      "keywords": [
+        "imperative",
+        "tryb rozkazujący",
+        "command",
+        "advice",
+        "rada",
+        "polecenie"
+      ],
+      "lessons": [
+        "pl-b1-06-imperative"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.plural.men",
+      "category": "CASES_AGREEMENT",
+      "band": "B1",
+      "name": "Plural of men: studenci, Polacy, lekarze",
+      "rule": "Masculine-personal nouns have their own plural with a consonant change: student → studenci, Polak → Polacy, Niemiec → Niemcy.",
+      "examples": [
+        "studenci",
+        "Polacy",
+        "lekarze",
+        "Duńczycy"
+      ],
+      "mistakes": [
+        "studenty",
+        "Polaki",
+        "Duńczyki"
+      ],
+      "keywords": [
+        "plural",
+        "liczba mnoga",
+        "męskoosobowy",
+        "men",
+        "nationality"
+      ],
+      "lessons": [
+        "pl-b1-07-plural"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.agreement.adjectives",
+      "category": "CASES_AGREEMENT",
+      "band": "B1",
+      "name": "Adjectives take the noun's case",
+      "rule": "Adjectives and pronouns agree with the noun in gender, number and case: z moją siostrą, w dużym mieście.",
+      "examples": [
+        "w małej restauracji",
+        "z moją siostrą",
+        "swoim nowym telefonem"
+      ],
+      "mistakes": [
+        "w mała restauracja",
+        "z moja siostrą"
+      ],
+      "keywords": [
+        "agreement",
+        "adjective",
+        "przymiotnik",
+        "case",
+        "przypadek",
+        "ending"
+      ],
+      "lessons": [
+        "pl-b1-08-cases-adjectives"
+      ],
+      "examParts": [
+        "polish-b1:grammar"
+      ]
+    },
+    {
+      "id": "pl.register.letters",
+      "category": "REGISTER",
+      "band": "B1",
+      "name": "Letters: informal, semi-formal, formal",
+      "rule": "Informal: Kochana Mamo / Cześć Kasiu … Ściskam. Formal: Szanowni Państwo / Szanowny Panie … Z poważaniem. Address forms take the vocative and a capital letter.",
+      "examples": [
+        "Szanowny Panie Dyrektorze,",
+        "Droga Pani Ewo,",
+        "Z poważaniem"
+      ],
+      "mistakes": [
+        "Szanowny Pan Dyrektor,",
+        "Cześć Panie Dyrektorze"
+      ],
+      "keywords": [
+        "letter",
+        "list",
+        "email",
+        "formal",
+        "register",
+        "vocative",
+        "wołacz",
+        "greeting"
+      ],
+      "lessons": [
+        "pl-b1-09-invitation-advert",
+        "pl-b1-10-letters",
+        "pl-b2-04-formal"
+      ],
+      "examParts": [
+        "polish-b1:writing"
+      ]
+    },
+    {
+      "id": "pl.writing.structure",
+      "category": "CLAUSES_LINKING",
+      "band": "B1",
+      "name": "Linking words for reviews and essays",
+      "rule": "Introduction, body, conclusion, joined with z jednej strony … z drugiej strony, ponadto, jednak, podsumowując.",
+      "examples": [
+        "Z jednej strony …, z drugiej strony …",
+        "Ponadto …",
+        "Podsumowując, …"
+      ],
+      "mistakes": [
+        "Podsumowując (at the start)",
+        "and then and then"
+      ],
+      "keywords": [
+        "essay",
+        "esej",
+        "recenzja",
+        "review",
+        "linking",
+        "spójniki",
+        "argument",
+        "wprawdzie",
+        "jednak"
+      ],
+      "lessons": [
+        "pl-b1-11-review-essay",
+        "pl-c1-02-argument"
+      ],
+      "examParts": [
+        "polish-b1:writing"
+      ]
+    },
+    {
+      "id": "pl.passive",
+      "category": "VERB_FORMS",
+      "band": "B2",
+      "name": "Passive: został zbudowany",
+      "rule": "Passive = zostać (event) or być (state) + passive participle agreeing with the subject.",
+      "examples": [
+        "Ta synagoga została zbudowana.",
+        "Budynek był zniszczony."
+      ],
+      "mistakes": [
+        "Synagoga został zbudowany.",
+        "Został zbudować."
+      ],
+      "keywords": [
+        "passive",
+        "strona bierna",
+        "został",
+        "zbudowany"
+      ],
+      "lessons": [
+        "pl-b2-01-passive"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "pl.mood.conditional",
+      "category": "MOOD",
+      "band": "B2",
+      "name": "Conditional: gdybym miał, pojechałbym",
+      "rule": "Unreal conditions: gdyby + person ending + past form, then past form + by + person ending.",
+      "examples": [
+        "Gdybym miał czas, pojechałbym.",
+        "Gdybyś mniej pracował, miałbyś czas."
+      ],
+      "mistakes": [
+        "Gdybym mam czas",
+        "Jeśli bym miał czas, pojechałem"
+      ],
+      "keywords": [
+        "conditional",
+        "tryb przypuszczający",
+        "gdyby",
+        "by",
+        "would",
+        "unreal"
+      ],
+      "lessons": [
+        "pl-b2-02-conditional"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "pl.verbs.prefixes",
+      "category": "WORD_FORMATION",
+      "band": "C1",
+      "name": "Prefixes on verbs of motion",
+      "rule": "wy- out, w- in, prze- across, ob- around, pod- up to, z- down; the prefix makes the verb perfective.",
+      "examples": [
+        "wychodzi z domu",
+        "przechodzi przez ulicę",
+        "obchodzi Rynek"
+      ],
+      "mistakes": [
+        "wchodzi z domu",
+        "przychodzi przez ulicę"
+      ],
+      "keywords": [
+        "prefix",
+        "przedrostek",
+        "motion",
+        "ruch",
+        "wejść",
+        "wyjść",
+        "przejść"
+      ],
+      "lessons": [
+        "pl-c1-03-prefixes"
+      ],
+      "examParts": []
+    }
+  ]
+}

@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.functional.transport",
   "sortOrder": 26,
+  "story": {
+    "title": "Bussen er forsinket",
+    "text": "Ana skal se lejligheden i Risskov. Hun tjekker ind med sit Rejsekort. „Undskyld, hvor skal jeg skifte?“ spørger hun chaufføren. „Ved Banegårdspladsen. Tag linje 18.“ Men bussen er ti minutter forsinket. Ana sender en sms til udlejeren: „Jeg kommer lidt for sent.“",
+    "translation": "Ana is going to see the flat in Risskov. She checks in with her Rejsekort. “Excuse me, where do I change?” she asks the driver. “At Banegårdspladsen. Take line 18.” But the bus is ten minutes late. Ana texts the landlord: “I will be a little late.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

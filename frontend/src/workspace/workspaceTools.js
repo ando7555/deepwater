@@ -4,6 +4,7 @@
 export const COLUMNS = [
   { status: 'PROPOSED', label: 'Proposed', hint: 'Waiting for your approval' },
   { status: 'APPROVED', label: 'Approved', hint: 'Ready to hand to Claude Code' },
+  { status: 'SPEC', also: ['SPEC_REVIEW'], label: 'Spec', hint: 'Autopilot writes and grills the spec; you approve it' },
   { status: 'IN_PROGRESS', label: 'In progress', hint: 'An agent is working on it' },
   { status: 'IN_REVIEW', label: 'In review', hint: 'Check the evidence, then accept or send back' },
   { status: 'DONE', label: 'Done', hint: 'Accepted by you' },
@@ -29,17 +30,19 @@ export function groupByColumn(tasks) {
   const groups = Object.fromEntries(COLUMNS.map(column => [column.status, []]));
   let rejected = 0;
   for (const task of tasks || []) {
-    if (groups[task.status]) groups[task.status].push(task);
+    const column = COLUMNS.find(c => c.status === task.status || c.also?.includes(task.status));
+    if (column) groups[column.status].push(task);
     else rejected += 1;
   }
   return { groups, rejected };
 }
 
 /** The moves the owner can make on a task, by status. Agents never get approve, reject or accept. */
-export function ownerActions(task) {
+export function ownerActions(task, autopilotOn = false) {
   switch (task?.status) {
     case 'PROPOSED': return ['approve', 'reject', 'edit'];
-    case 'APPROVED': return ['handoff', 'start', 'edit'];
+    case 'APPROVED': return ['handoff', 'start', 'edit', ...(autopilotOn && !task.issueNumber ? ['autopilot'] : [])];
+    case 'SPEC_REVIEW': return ['approveSpec', 'redoSpec'];
     case 'IN_PROGRESS': return ['handoff', 'evidence'];
     case 'IN_REVIEW': return ['accept', 'sendBack'];
     default: return [];
@@ -49,6 +52,7 @@ export function ownerActions(task) {
 /** "agent:ml-engineer" -> "ML engineer agent"; "owner" -> "You". */
 export function actorLabel(actor, roles = []) {
   if (!actor || actor === 'owner') return 'You';
+  if (actor === 'github') return 'Autopilot';
   const id = actor.replace(/^agent:/, '');
   const role = roles.find(r => r.id === id);
   return `${role ? role.name : id} agent`;
@@ -120,4 +124,14 @@ export function sourcesLine(sources) {
   const failed = checked.filter(s => s.error).map(s => s.name);
   const ok = checked.length - failed.length;
   return `${ok} of ${list.length} feeds answered` + (failed.length ? `; not answering: ${failed.join(', ')}.` : '.');
+}
+
+/** Server paths for the owner's moves whose names differ from the action. */
+export function movePath(action) {
+  return { sendBack: 'send-back', approveSpec: 'approve-spec', redoSpec: 'redo-spec' }[action] || action;
+}
+
+/** "SPEC_REVIEW" -> "spec review". */
+export function statusLabel(status) {
+  return (status || '').replaceAll('_', ' ').toLowerCase();
 }

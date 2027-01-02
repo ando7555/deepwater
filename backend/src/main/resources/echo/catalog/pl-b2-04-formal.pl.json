@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.writing.formal-register",
   "sortOrder": 43,
+  "story": {
+    "title": "Zaświadczenie z pracy",
+    "text": "Daniel potrzebuje zaświadczenia do urzędu. Pisze e-mail do działu kadr: „Szanowni Państwo, zwracam się z uprzejmą prośbą o wydanie zaświadczenia o zatrudnieniu. Dokument jest mi potrzebny do wniosku o pobyt stały. Z góry dziękuję za pomoc. Z poważaniem, Daniel Holm.”",
+    "translation": "Daniel needs a certificate for the office. He writes an email to HR: “Dear Sir or Madam, I kindly request a certificate of employment. I need the document for my application for permanent residence. Thank you in advance for your help. Yours faithfully, Daniel Holm.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

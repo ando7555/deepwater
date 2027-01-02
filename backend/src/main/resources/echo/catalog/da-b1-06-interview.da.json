@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.functional.job-interview",
   "sortOrder": 35,
+  "story": {
+    "title": "Jobsamtalen",
+    "text": "Sofie viser Ana et opslag: Et større designfirma søger en ny medarbejder. Ana søger stillingen og bliver kaldt til samtale. „Fortæl lidt om dig selv,“ siger lederen, Mette. „Jeg er uddannet designer og har arbejdet i Danmark i et år. Jeg er god til at samarbejde, og jeg lærer hurtigt.“ „Hvorfor vil du gerne arbejde hos os?“ „Fordi I arbejder med bæredygtigt design.“",
+    "translation": "Sofie shows Ana a job ad: a bigger design company is looking for a new employee. Ana applies for the position and is invited to an interview. “Tell us a bit about yourself,” says the manager, Mette. “I am a trained designer and have worked in Denmark for a year. I am good at working with others, and I learn fast.” “Why would you like to work for us?” “Because you work with sustainable design.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

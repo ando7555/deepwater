@@ -1,0 +1,58 @@
+{
+  "id": "es-a2-01-indefinido",
+  "languageCode": "es",
+  "title": "Ayer fui, comí, hablé: the preterite",
+  "level": "A2 · La vida diaria",
+  "topic": "Past: preterite",
+  "objective": "Tell what happened at a finished time in the past.",
+  "explanation": "For finished actions at a finished time (ayer, el sábado, en 2020) use the pretérito indefinido. -ar: hablé, hablaste, habló, hablamos, hablasteis, hablaron. -er and -ir: comí, comiste, comió, comimos, comisteis, comieron. The accent matters: hablo (I speak) but habló (he spoke). Common irregular verbs: ir and ser share fui, fuiste, fue, fuimos, fuisteis, fueron; hacer → hice, hizo; tener → tuve; estar → estuve; ver → vi, vio.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.past.indefinido",
+  "sortOrder": 10,
+  "story": {
+    "title": "Un día en la Albufera",
+    "text": "El sábado Emma y Javier fueron a la Albufera. Tomaron un barco por el lago y vieron la puesta de sol. Después comieron paella en un restaurante de El Palmar. Emma hizo muchas fotos. Por la noche le escribió a su madre: «¡Fue un día perfecto!»",
+    "translation": "On Saturday Emma and Javier went to the Albufera. They took a boat across the lake and watched the sunset. Afterwards they ate paella at a restaurant in El Palmar. Emma took lots of photos. That night she wrote to her mother: “It was a perfect day!”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Ayer Emma ___ a la playa.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: a finished event yesterday → fue.",
+      "feedbackIncorrect": "Yesterday, one finished event: fue.",
+      "options": [
+        {
+          "key": "A",
+          "text": "va"
+        },
+        {
+          "key": "B",
+          "text": "fue"
+        },
+        {
+          "key": "C",
+          "text": "iba"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: El sábado ___ una paella. (comer, nosotros)",
+      "expectedAnswer": "comimos",
+      "feedbackCorrect": "Correct: nosotros comimos.",
+      "feedbackIncorrect": "The nosotros form is comimos."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: ¿Qué ___ ayer? (hacer, tú)",
+      "expectedAnswer": "hiciste",
+      "feedbackCorrect": "Correct: hacer → hiciste.",
+      "feedbackIncorrect": "hacer is irregular: hiciste."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write what you did last weekend in five sentences."
+    }
+  ]
+}

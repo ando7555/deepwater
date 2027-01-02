@@ -1,0 +1,58 @@
+{
+  "id": "es-a1-03-ser-estar",
+  "languageCode": "es",
+  "title": "Ser or estar?",
+  "level": "A1 · Primeros pasos",
+  "topic": "Ser and estar",
+  "objective": "Choose ser for what something is and estar for where it is and how it is now.",
+  "explanation": "Spanish has two verbs for to be. ser: identity, origin, job, character, time and material: Soy sueca. Es profesor. Son las tres. estar: place and states that can change, such as feelings: Estoy en la playa. Estoy cansada. La sopa está fría. Some adjectives change meaning: ser aburrido (boring), estar aburrido (bored); ser listo (clever), estar listo (ready). Forms: soy, eres, es, somos, sois, son · estoy, estás, está, estamos, estáis, están.",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "spanish.verbs.ser-estar",
+  "sortOrder": 3,
+  "story": {
+    "title": "Javier",
+    "text": "En un intercambio de idiomas, Emma conoce a Javier. Javier es valenciano y es profesor de surf. Es alto, moreno y muy divertido. Hoy está un poco cansado, porque está en la playa desde las siete. «¿Estás lista para hablar español?», pregunta él. «¡No! Estoy muy nerviosa.»",
+    "translation": "At a language exchange, Emma meets Javier. Javier is from Valencia and is a surf teacher. He is tall, dark-haired and very funny. Today he is a bit tired, because he has been on the beach since seven. “Are you ready to speak Spanish?” he asks. “No! I am very nervous.”"
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Javier ___ en la playa.",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: place → estar.",
+      "feedbackIncorrect": "For where someone is, use estar: está en la playa.",
+      "options": [
+        {
+          "key": "A",
+          "text": "es"
+        },
+        {
+          "key": "B",
+          "text": "está"
+        },
+        {
+          "key": "C",
+          "text": "son"
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Emma ___ sueca. (ser)",
+      "expectedAnswer": "es",
+      "feedbackCorrect": "Correct: nationality → ser.",
+      "feedbackIncorrect": "Nationality uses ser: es sueca."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Hoy ___ muy cansada. (estar, yo)",
+      "expectedAnswer": "estoy",
+      "feedbackCorrect": "Correct: a state now → estar.",
+      "feedbackIncorrect": "A feeling right now uses estar: estoy."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Describe a friend: where they are from, what they are like and how they are today."
+    }
+  ]
+}

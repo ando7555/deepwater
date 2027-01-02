@@ -1,0 +1,58 @@
+{
+  "id": "de-a1-06-trennbar",
+  "languageCode": "de",
+  "title": "Aufstehen, einkaufen, anrufen: separable verbs",
+  "level": "A1 · Ankommen",
+  "topic": "Separable verbs",
+  "objective": "Put the prefix of a separable verb at the end of the sentence.",
+  "explanation": "Many German verbs have a prefix that moves to the end of a main clause: aufstehen → Ich stehe um sieben auf. einkaufen → Wir kaufen am Samstag ein. anrufen → Er ruft seine Mutter an. The verb stays in position two and the prefix closes the clause like a bracket. With a modal verb the whole verb goes to the end in one piece: Ich muss früh aufstehen. Common separable prefixes: an, auf, aus, ein, mit, zu, zurück, fern (fernsehen).",
+  "sourceReference": "Deepwater original story-based course (2026-12-20), written for Echo; teacher review required before publishing.",
+  "skillKey": "german.verbs.separable",
+  "sortOrder": 6,
+  "story": {
+    "title": "Ein langer Samstag",
+    "text": "Am Samstag steht Lucas früh auf. Er räumt die Wohnung auf. Dann kauft er mit Frau Becker im Supermarkt ein. Am Nachmittag ruft Mia an: „Kommst du heute Abend mit ins Kino?“ Lucas sagt ja. Um Mitternacht kommt er müde zurück.",
+    "translation": "On Saturday Lucas gets up early. He tidies the flat. Then he goes shopping at the supermarket with Mrs Becker. In the afternoon Mia calls: “Are you coming to the cinema tonight?” Lucas says yes. At midnight he comes back tired."
+  },
+  "exercises": [
+    {
+      "taskType": "SELECT",
+      "prompt": "Which sentence is right?",
+      "expectedAnswer": "B",
+      "feedbackCorrect": "Right: the verb is second and auf goes to the end.",
+      "feedbackIncorrect": "Split the verb: stehe … auf, with auf at the very end.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ich aufstehe um sieben."
+        },
+        {
+          "key": "B",
+          "text": "Ich stehe um sieben auf."
+        },
+        {
+          "key": "C",
+          "text": "Ich stehe auf um sieben."
+        }
+      ]
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete: Wir kaufen am Samstag ___. (einkaufen)",
+      "expectedAnswer": "ein",
+      "feedbackCorrect": "Correct: Wir kaufen … ein.",
+      "feedbackIncorrect": "The prefix ein goes to the end: Wir kaufen am Samstag ein."
+    },
+    {
+      "taskType": "TEXT",
+      "prompt": "Complete with the whole verb: Ich muss heute meine Mutter ___. (anrufen)",
+      "expectedAnswer": "anrufen",
+      "feedbackCorrect": "Correct: after a modal verb the verb stays in one piece at the end.",
+      "feedbackIncorrect": "After muss the infinitive stays whole: anrufen."
+    },
+    {
+      "taskType": "TRANSFER",
+      "prompt": "Write your morning in four sentences with aufstehen, einkaufen, anrufen or fernsehen."
+    }
+  ]
+}

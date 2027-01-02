@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.word-formation.compounds",
   "sortOrder": 62,
+  "story": {
+    "title": "Havnebageriets åbningsdag",
+    "text": "Det er åbningsdag på Havnebageriet. Over døren hænger Anas logo. Der er kanelsnegle, rugbrødsboller og en lang kaffekø. En avisjournalist spørger om Mikkels hemmelige morgenbrødsopskrift. Ana kigger ud over havnefronten og tænker: For to år siden kunne hun ikke sige et eneste ord. Nu er Aarhus hendes hjemby.",
+    "translation": "It is opening day at the Harbour Bakery. Above the door hangs Ana's logo. There are cinnamon swirls, rye rolls and a long coffee queue. A newspaper journalist asks about Mikkel's secret breakfast-bread recipe. Ana looks out over the harbour front and thinks: two years ago she could not say a single word. Now Aarhus is her home town."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

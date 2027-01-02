@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.negation.ikke",
   "sortOrder": 6,
+  "story": {
+    "title": "En dårlig dag",
+    "text": "Ana finder ikke sin cykel. Bussen kommer ikke. Hun har ikke en paraply, og det regner. Hun er ikke glad. Mikkel smiler: „Det er ikke så slemt. Jeg har to paraplyer.“",
+    "translation": "Ana does not find her bike. The bus does not come. She does not have an umbrella, and it is raining. She is not happy. Mikkel smiles: “It is not so bad. I have two umbrellas.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actorLabel, criteriaList, groupByColumn, mcpCommand, ownerActions, productLabel, taskProblems } from './workspaceTools.js';
+import { actorLabel, criteriaList, groupByColumn, mcpCommand, movePath, ownerActions, productLabel, statusLabel, taskProblems } from './workspaceTools.js';
 
 test('tasks land in their column and rejected ones are only counted', () => {
   const { groups, rejected } = groupByColumn([
@@ -77,4 +77,18 @@ test('the feeds line names feeds that did not answer', () => {
   assert.equal(sourcesLine([]), 'No news feeds are set on this server.');
   assert.equal(sourcesLine([{ name: 'A' }, { name: 'B' }]), '2 feeds, not read yet.');
   assert.equal(sourcesLine([{ name: 'A', checkedAt: 'x' }, { name: 'B', checkedAt: 'x', error: 'down' }]), '1 of 2 feeds answered; not answering: B.');
+});
+
+test('story autopilot: spec tasks share one column and the owner approves or redoes the spec', () => {
+  const { groups } = groupByColumn([{ id: 1, status: 'SPEC' }, { id: 2, status: 'SPEC_REVIEW' }]);
+  assert.deepEqual(groups.SPEC.map(t => t.id), [1, 2]);
+  assert.deepEqual(ownerActions({ status: 'SPEC_REVIEW' }), ['approveSpec', 'redoSpec']);
+  assert.deepEqual(ownerActions({ status: 'SPEC' }), []);
+  assert.ok(ownerActions({ status: 'APPROVED' }, true).includes('autopilot'));
+  assert.ok(!ownerActions({ status: 'APPROVED', issueNumber: 3 }, true).includes('autopilot'));
+  assert.ok(!ownerActions({ status: 'APPROVED' }, false).includes('autopilot'));
+  assert.equal(movePath('approveSpec'), 'approve-spec');
+  assert.equal(movePath('approve'), 'approve');
+  assert.equal(statusLabel('SPEC_REVIEW'), 'spec review');
+  assert.equal(actorLabel('github'), 'Autopilot');
 });

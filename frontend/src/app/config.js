@@ -30,6 +30,17 @@ export const PRODUCTS = [
     line: 'Tell Savour where you are going, the weather and your mood; it builds looks from the clothes you own, says why, and learns from what you love.' },
 ];
 
+/**
+ * "Your story": one story a person tells, shared with each product only if they switch it on. It belongs to the
+ * account, not to a product. `uses` says in a few words what that product does with it.
+ */
+export const STORY = { id: 'story', name: 'Your story', icon: 'story', tag: 'Tell it once. You choose who uses it.', nav: false };
+export const STORY_SHARING = [
+  { id: 'amber', uses: 'Traits in “why you match” + a short story card' },
+  { id: 'harbor', uses: 'Job title, skills and a career story to confirm' },
+  { id: 'savour', uses: 'One look for the occasion in your story' },
+];
+
 /** Shown on the welcome page only; it cannot be opened yet. */
 export const COMING_SOON = [];
 
@@ -48,6 +59,7 @@ export const OWNER_TOOLS = [
  */
 export const SCREENS = [
   { id: 'home', name: 'Home', icon: 'home', tag: 'Everything in one place' },
+  STORY,
   ...PRODUCTS,
   { id: 'news', name: 'Knowledge', icon: 'knowledge', tag: 'Latest AI news for software engineering' },
   { id: 'ask', name: 'Ask AI', icon: 'ask', tag: 'Your data, explained. Every step shown.', nav: false },
@@ -78,13 +90,14 @@ export function productName(id) {
 }
 
 /**
- * Echo's languages. `course` languages have lessons and cards; `exam` is exam practice with an examiner
- * (Danish, German and Polish have both). `example` is the placeholder shown when a learner adds a card.
+ * Echo's languages. Every language works the same way: cards, story lessons and (when published) lessons.
+ * `exam` is exam practice with an examiner (Danish, German and Polish so far). `example` is the placeholder shown when a learner adds a card.
  */
 export const ECHO_LANGUAGES = [
   { code: 'da', name: 'Danish', course: true, example: 'en kat', exam: { id: 'danish-pd3', label: 'PD3 exam practice' } },
   { code: 'de', name: 'German', course: true, example: 'die Katze', exam: { id: 'german-b1', label: 'B1 exam practice' } },
   { code: 'pl', name: 'Polish', course: true, example: 'ten kot', exam: { id: 'polish-b1', label: 'B1 exam practice' } },
+  { code: 'es', name: 'Spanish', course: true, example: 'el gato' },
 ];
 export const EXAM_IDS = ECHO_LANGUAGES.filter(language => language.exam).map(language => language.exam.id);
 

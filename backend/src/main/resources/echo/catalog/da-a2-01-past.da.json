@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.verb.past",
   "sortOrder": 20,
+  "story": {
+    "title": "Turen til København",
+    "text": "I går kom Ana hjem fra København. Hun fortalte Mikkel om turen. „Jeg besøgte Lucía. Vi gik på Strøget, og vi spiste på en lille restaurant. Om søndagen tog jeg toget hjem.“ Mikkel lyttede og lavede te.",
+    "translation": "Yesterday Ana came home from Copenhagen. She told Mikkel about the trip. “I visited Lucía. We walked on Strøget, and we ate at a small restaurant. On Sunday I took the train home.” Mikkel listened and made tea."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

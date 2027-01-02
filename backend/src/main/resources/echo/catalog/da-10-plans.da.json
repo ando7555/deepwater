@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.verb.skal-plans",
   "sortOrder": 10,
+  "story": {
+    "title": "Weekend i København",
+    "text": "Ana skal til København på lørdag. Hun skal besøge sin veninde Lucía. Om aftenen skal de spise på en restaurant. På søndag skal hun hjem igen. Mikkel skal vande hendes plante.",
+    "translation": "Ana is going to Copenhagen on Saturday. She is going to visit her friend Lucía. In the evening they are going to eat at a restaurant. On Sunday she is going home again. Mikkel is going to water her plant."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

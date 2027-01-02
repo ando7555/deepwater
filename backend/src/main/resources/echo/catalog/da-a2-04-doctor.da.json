@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.functional.doctor",
   "sortOrder": 23,
+  "story": {
+    "title": "Hos lægen",
+    "text": "Ana ringer til lægen klokken otte. „Jeg vil gerne bestille en tid. Jeg har ondt i halsen og feber.“ Hun får en tid klokken elleve. Lægen kigger i hendes hals. „Det er en virus. Du skal hvile dig og drikke meget vand.“",
+    "translation": "Ana calls the doctor at eight. “I would like to book an appointment. I have a sore throat and a fever.” She gets an appointment at eleven. The doctor looks in her throat. “It is a virus. You must rest and drink a lot of water.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

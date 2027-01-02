@@ -1,0 +1,416 @@
+{
+  "language": "de",
+  "points": [
+    {
+      "id": "de.articles.gender",
+      "category": "ARTICLES_GENDER",
+      "band": "A0",
+      "name": "der, die, das",
+      "rule": "Learn every noun with its article; ein/eine follow the same gender.",
+      "examples": [
+        "der Tisch",
+        "die Lampe",
+        "das Bett"
+      ],
+      "mistakes": [
+        "die Tisch",
+        "der Lampe"
+      ],
+      "keywords": [
+        "article",
+        "artikel",
+        "der",
+        "die",
+        "das",
+        "gender",
+        "genus"
+      ],
+      "lessons": [
+        "articles-de"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "de.verbs.sein",
+      "category": "VERB_FORMS",
+      "band": "A0",
+      "name": "sein: bin, bist, ist, sind",
+      "rule": "sein has its own form for each person: ich bin, du bist, er ist, wir sind, ihr seid, sie sind.",
+      "examples": [
+        "Ich bin neu.",
+        "Sie ist nett.",
+        "Wir sind Nachbarn."
+      ],
+      "mistakes": [
+        "Ich ist neu.",
+        "Du bin nett."
+      ],
+      "keywords": [
+        "sein",
+        "to be",
+        "bin",
+        "bist",
+        "ist",
+        "sind"
+      ],
+      "lessons": [
+        "sein-basics-de"
+      ],
+      "examParts": []
+    },
+    {
+      "id": "de.word-order.v2",
+      "category": "WORD_ORDER",
+      "band": "A1",
+      "name": "The verb is always second",
+      "rule": "In a main clause the conjugated verb is element two; after a time or place at the start, the subject follows the verb.",
+      "examples": [
+        "Am Montag beginnt Lucas einen Kurs.",
+        "Heute habe ich frei."
+      ],
+      "mistakes": [
+        "Am Montag Lucas beginnt einen Kurs.",
+        "Heute ich habe frei."
+      ],
+      "keywords": [
+        "word order",
+        "wortstellung",
+        "verb second",
+        "inversion",
+        "v2"
+      ],
+      "lessons": [
+        "v2-time-first-de"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.negation.kein-nicht",
+      "category": "NEGATION",
+      "band": "A1",
+      "name": "kein or nicht",
+      "rule": "kein negates a noun with ein or no article; nicht negates everything else and usually goes to the end.",
+      "examples": [
+        "Ich habe keine Zeit.",
+        "Das ist nicht teuer."
+      ],
+      "mistakes": [
+        "Ich habe nicht Zeit.",
+        "Ich habe nicht ein Auto."
+      ],
+      "keywords": [
+        "negation",
+        "kein",
+        "keine",
+        "keinen",
+        "nicht",
+        "verneinung"
+      ],
+      "lessons": [
+        "de-a1-05-kein-nicht"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.verbs.separable",
+      "category": "VERB_FORMS",
+      "band": "A1",
+      "name": "Separable verbs: Ich stehe um sieben auf",
+      "rule": "Prefixes like an, auf, ein, mit go to the end of a main clause; after a modal verb the verb stays whole.",
+      "examples": [
+        "Ich stehe früh auf.",
+        "Ich muss früh aufstehen."
+      ],
+      "mistakes": [
+        "Ich aufstehe früh.",
+        "Ich stehe auf früh."
+      ],
+      "keywords": [
+        "separable",
+        "trennbar",
+        "prefix",
+        "aufstehen",
+        "einkaufen",
+        "anrufen"
+      ],
+      "lessons": [
+        "de-a1-06-trennbar"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.tense.perfekt",
+      "category": "TENSE_ASPECT",
+      "band": "A2",
+      "name": "Perfekt: haben or sein + participle",
+      "rule": "Spoken past = haben/sein in position two + participle at the end; verbs of movement or change take sein.",
+      "examples": [
+        "Ich bin nach Hamburg gefahren.",
+        "Wir haben eingekauft."
+      ],
+      "mistakes": [
+        "Ich habe nach Hamburg gefahren.",
+        "Wir haben geeinkauft."
+      ],
+      "keywords": [
+        "perfekt",
+        "past",
+        "participle",
+        "partizip",
+        "haben",
+        "sein",
+        "gefahren",
+        "ge-"
+      ],
+      "lessons": [
+        "de-a2-01-perfekt"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.cases.dative",
+      "category": "CASES_AGREEMENT",
+      "band": "A2",
+      "name": "Dative after mit, bei, zu, von, aus, nach, seit",
+      "rule": "These prepositions and verbs like helfen, geben, gefallen take the dative: dem, der, dem, den + -n.",
+      "examples": [
+        "mit dem Bus",
+        "zur Arbeit",
+        "Ich helfe der Nachbarin."
+      ],
+      "mistakes": [
+        "mit den Bus",
+        "Ich helfe die Nachbarin."
+      ],
+      "keywords": [
+        "dative",
+        "dativ",
+        "dem",
+        "der",
+        "mit",
+        "bei",
+        "zu",
+        "zum",
+        "zur",
+        "helfen",
+        "case",
+        "kasus"
+      ],
+      "lessons": [
+        "de-a2-02-dativ"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.verbs.modal",
+      "category": "VERB_FORMS",
+      "band": "A2",
+      "name": "Modal verbs + infinitive at the end",
+      "rule": "können, müssen, dürfen, wollen, sollen sit in position two and send the infinitive to the end; ich/er forms have no ending.",
+      "examples": [
+        "Er kann gut kochen.",
+        "Hier darf man nicht parken."
+      ],
+      "mistakes": [
+        "Er kannt gut kochen.",
+        "Ich muss arbeiten morgen."
+      ],
+      "keywords": [
+        "modal",
+        "modalverb",
+        "können",
+        "müssen",
+        "dürfen",
+        "wollen",
+        "infinitive"
+      ],
+      "lessons": [
+        "de-a2-03-modal"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.word-order.verb-final",
+      "category": "WORD_ORDER",
+      "band": "A2",
+      "name": "weil, dass, wenn, ob: verb at the end",
+      "rule": "In a subclause the conjugated verb goes last; a comma separates it from the main clause.",
+      "examples": [
+        "…, weil ich krank bin.",
+        "Ich glaube, dass er kommt."
+      ],
+      "mistakes": [
+        "…, weil ich bin krank.",
+        "…, dass er kommt heute nicht"
+      ],
+      "keywords": [
+        "subclause",
+        "nebensatz",
+        "weil",
+        "dass",
+        "wenn",
+        "ob",
+        "obwohl",
+        "verb end",
+        "word order"
+      ],
+      "lessons": [
+        "de-a2-04-weil-dass",
+        "de-b1-02-relativsatz"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.tense.praeteritum",
+      "category": "TENSE_ASPECT",
+      "band": "B1",
+      "name": "Präteritum and als / wenn",
+      "rule": "Use war, hatte and konnte/musste/wollte in stories; als for one moment in the past, wenn for repeated or present/future events.",
+      "examples": [
+        "Als ich ankam, konnte ich kein Deutsch.",
+        "Immer wenn ich Zeit habe, …"
+      ],
+      "mistakes": [
+        "Wenn ich nach Berlin kam (once)",
+        "Als ich Zeit habe"
+      ],
+      "keywords": [
+        "präteritum",
+        "past",
+        "als",
+        "wenn",
+        "war",
+        "hatte",
+        "konnte"
+      ],
+      "lessons": [
+        "de-b1-01-als-wenn"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.clauses.relative",
+      "category": "CLAUSES_LINKING",
+      "band": "B1",
+      "name": "Relative clauses: der, den, dem, denen",
+      "rule": "The pronoun takes the noun's gender and number, its case from its role in the clause, and the verb goes last.",
+      "examples": [
+        "der Kollege, dem ich helfe",
+        "die Firma, die mich eingestellt hat"
+      ],
+      "mistakes": [
+        "der Kollege, den ich helfe",
+        "die Firma, der mich eingestellt hat"
+      ],
+      "keywords": [
+        "relative",
+        "relativsatz",
+        "der",
+        "den",
+        "dem",
+        "denen",
+        "which",
+        "who"
+      ],
+      "lessons": [
+        "de-b1-02-relativsatz"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.mood.konjunktiv2",
+      "category": "MOOD",
+      "band": "B1",
+      "name": "Konjunktiv II: würde, hätte, wäre, könnte",
+      "rule": "For wishes, unreal conditions and politeness: würde + infinitive, or wäre, hätte, könnte.",
+      "examples": [
+        "Wenn ich Zeit hätte, würde ich reisen.",
+        "Könnten Sie mir helfen?",
+        "Ich hätte gern einen Kaffee."
+      ],
+      "mistakes": [
+        "Wenn ich Zeit habe, würde ich reisen.",
+        "Können Sie mir helfen? (too direct in a formal mail)"
+      ],
+      "keywords": [
+        "konjunktiv",
+        "subjunctive",
+        "würde",
+        "hätte",
+        "wäre",
+        "könnte",
+        "polite",
+        "höflich",
+        "wish"
+      ],
+      "lessons": [
+        "de-b1-03-konjunktiv",
+        "cafe-requests-de"
+      ],
+      "examParts": [
+        "german-b1:writing",
+        "german-b1:speaking"
+      ]
+    },
+    {
+      "id": "de.register.email",
+      "category": "REGISTER",
+      "band": "B1",
+      "name": "Emails: Sehr geehrte … / Liebe …",
+      "rule": "Match greeting and closing to the reader: Sehr geehrte … Mit freundlichen Grüßen; Liebe … Viele/Liebe Grüße; answer every point and keep Sie or du consistent.",
+      "examples": [
+        "Sehr geehrte Damen und Herren,",
+        "Mit freundlichen Grüßen",
+        "Liebe Mia,"
+      ],
+      "mistakes": [
+        "Hallo Sehr geehrte Frau Wolf",
+        "Mit freundliche Grüße",
+        "du and Sie mixed"
+      ],
+      "keywords": [
+        "email",
+        "brief",
+        "formal",
+        "greeting",
+        "anrede",
+        "grüße",
+        "register"
+      ],
+      "lessons": [
+        "de-b1-04-email",
+        "de-b1-05-goethe"
+      ],
+      "examParts": [
+        "german-b1:writing"
+      ]
+    }
+  ]
+}

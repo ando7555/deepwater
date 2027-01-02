@@ -75,10 +75,11 @@ public final class OpenAiCompatibleAssistantModel implements AssistantModel {
         var body = request(conversation);
         JsonNode reply = calls.call(
                 call,
-                () -> http.post()
+                body,
+                request -> http.post()
                         .uri("/chat/completions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(body)
+                        .body(request)
                         .retrieve()
                         .body(JsonNode.class));
         if (reply == null) throw new IllegalStateException(company + " returned no answer.");
@@ -101,7 +102,7 @@ public final class OpenAiCompatibleAssistantModel implements AssistantModel {
             log.info(
                     "Assistant step: {} model={} finish={} toolCalls={} promptTokens={} outputTokens={}",
                     company,
-                    model,
+                    reply.path("model").asString(model),
                     finish,
                     calls.size(),
                     reply.at("/usage/prompt_tokens").asInt(),
@@ -140,6 +141,7 @@ public final class OpenAiCompatibleAssistantModel implements AssistantModel {
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
+        calls.tune(body);
         body.put("messages", messages);
         if (!conversation.tools().isEmpty())
             body.put(

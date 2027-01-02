@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.adjective.agreement",
   "sortOrder": 24,
+  "story": {
+    "title": "Det gule hus ved vandet",
+    "text": "Ana er rask igen. Hun går en tur med Mikkel. De ser et stort, gult hus ved vandet. „Det er et smukt hus,“ siger Ana. „Min lejlighed er lille og mørk.“ „Den lille lejlighed er også billig,“ siger Mikkel. „Men måske kan du finde en større.“",
+    "translation": "Ana is well again. She goes for a walk with Mikkel. They see a big, yellow house by the water. “That is a beautiful house,” Ana says. “My flat is small and dark.” “The small flat is also cheap,” Mikkel says. “But maybe you can find a bigger one.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

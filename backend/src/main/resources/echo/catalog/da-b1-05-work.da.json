@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.functional.workplace",
   "sortOrder": 34,
+  "story": {
+    "title": "Ana melder sig syg",
+    "text": "Mandag morgen vågner Ana med feber. Hun ringer til Lars klokken halv otte. „Godmorgen, det er Ana. Jeg melder mig syg i dag.“ „God bedring! Kan Sofie tage dit møde klokken ti?“ „Ja, jeg sender hende dagsordenen.“ Onsdag er hun tilbage på arbejde.",
+    "translation": "On Monday morning Ana wakes up with a fever. She calls Lars at half past seven. “Good morning, it is Ana. I am calling in sick today.” “Get well soon! Can Sofie take your meeting at ten?” “Yes, I will send her the agenda.” On Wednesday she is back at work."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

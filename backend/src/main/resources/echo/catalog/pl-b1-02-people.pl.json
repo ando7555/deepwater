@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.functional.describing-people",
   "sortOrder": 21,
+  "story": {
+    "title": "Nowy kolega Tomek",
+    "text": "W pracy Daniel ma nowego kolegę, Tomka. Tomek jest wysoki i szczupły. Ma krótkie ciemne włosy i niebieskie oczy. Zawsze nosi okulary. Jest wesoły, cierpliwy i bardzo pracowity. Daniel opowiada o nim Kasi: „Jest trochę gadatliwy, ale bardzo sympatyczny.”",
+    "translation": "At work Daniel has a new colleague, Tomek. Tomek is tall and slim. He has short dark hair and blue eyes. He always wears glasses. He is cheerful, patient and very hard-working. Daniel tells Kasia about him: “He is a bit talkative, but very nice.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

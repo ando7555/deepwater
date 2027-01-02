@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.case.adjective-agreement",
   "sortOrder": 27,
+  "story": {
+    "title": "Z moją siostrą po Krakowie",
+    "text": "Do Krakowa przyjeżdża siostra Daniela, Freja. Idą starą ulicą do Wawelu. Jedzą obiad w małej restauracji z dobrą zupą. Freja robi zdjęcia swoim nowym telefonem. „Lubię spacerować z moją siostrą po pięknym Krakowie,” mówi Daniel.",
+    "translation": "Daniel's sister Freja comes to Kraków. They walk along an old street to Wawel. They have lunch in a small restaurant with good soup. Freja takes photos with her new phone. “I like walking around beautiful Kraków with my sister,” Daniel says."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

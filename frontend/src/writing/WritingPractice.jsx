@@ -104,7 +104,7 @@ function Submission({ item }) {
     </button>
     {open && <div className="writing-submission-body">
       {photo && <img className="writing-page" src={photo} alt="Your handwritten page" />}
-      {item.check ? <CheckView check={item.check} task={item.task} /> : <p className="check-note">{item.note}</p>}
+      {item.check ? <CheckView check={item.check} task={item.task} grammar={item.grammar} /> : <p className="check-note">{item.note}</p>}
     </div>}
   </li>;
 }

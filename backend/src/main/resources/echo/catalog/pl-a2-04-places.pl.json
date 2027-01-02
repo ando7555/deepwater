@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.case.locative",
   "sortOrder": 13,
+  "story": {
+    "title": "Dzień spraw do załatwienia",
+    "text": "Daniel jest już zdrowy. Rano jest na poczcie, bo wysyła paczkę do Danii. Potem jest w banku. W południe jest na rynku i pije kawę w kawiarni. Wieczorem jest w sklepie i kupuje chleb dla pani Ewy.",
+    "translation": "Daniel is healthy again. In the morning he is at the post office, because he is sending a parcel to Denmark. Then he is at the bank. At noon he is on the market square and drinks coffee in a café. In the evening he is in the shop and buys bread for Mrs Ewa."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

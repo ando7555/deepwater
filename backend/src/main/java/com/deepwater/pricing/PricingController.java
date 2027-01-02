@@ -19,18 +19,25 @@ import org.springframework.web.bind.annotation.RestController;
  * card details and holds no payment keys. A link is a plain public URL set per environment
  * (PAYMENT_LINK_EXAM_PL, PAYMENT_LINK_COURSE_DA, ...). Without a link the offer shows as "opening soon".
  * The "first 50" limit is set on the link itself, at the provider.
+ *
+ * <p>Payments are switched off for now (owner, 2026-12-18): with PAYMENTS_ENABLED unset or false every language has
+ * no offers, so no screen shows a price or a buy button. Set PAYMENTS_ENABLED=true to bring them back unchanged.
  */
 @RestController
 @RequestMapping("/api/v1/pricing")
 public class PricingController {
     public static final int LAUNCH_BUYERS = 50;
     private final Map<String, String> links;
+    private final boolean enabled;
 
-    public PricingController(@Value("${deepwater.pricing.link.exam-pl:}") String examPl,
-                             @Value("${deepwater.pricing.link.exam-da:}") String examDa,
-                             @Value("${deepwater.pricing.link.exam-de:}") String examDe,
-                             @Value("${deepwater.pricing.link.course-da:}") String courseDa,
-                             @Value("${deepwater.pricing.link.course-de:}") String courseDe) {
+    public PricingController(
+            @Value("${deepwater.pricing.enabled:false}") boolean enabled,
+            @Value("${deepwater.pricing.link.exam-pl:}") String examPl,
+            @Value("${deepwater.pricing.link.exam-da:}") String examDa,
+            @Value("${deepwater.pricing.link.exam-de:}") String examDe,
+            @Value("${deepwater.pricing.link.course-da:}") String courseDa,
+            @Value("${deepwater.pricing.link.course-de:}") String courseDe) {
+        this.enabled = enabled;
         // A missing link is null, which Map.of does not allow.
         links = new HashMap<>();
         links.put("exam-pl", safe(examPl));
@@ -40,14 +47,21 @@ public class PricingController {
         links.put("course-de", safe(courseDe));
     }
 
-    /** The offers for one Echo language (pl, da or de); an unknown language has none. */
+    /** The offers for one Echo language (pl, da or de); an unknown language, or payments switched off, has none. */
     @GetMapping
     Pricing pricing(@RequestParam(defaultValue = "pl") String language) {
         String code = language.toLowerCase(Locale.ROOT);
-        Price price = PRICES.get(code);
+        Price price = enabled ? PRICES.get(code) : null;
         if (price == null) return new Pricing(code, LAUNCH_BUYERS, List.of());
-        List<Offer> offers = OFFERS.stream().filter(o -> o.languages().contains(code))
-                .map(o -> new Offer(o.id(), o.name(), o.includes(), price.currency(), price.launch(), price.full(),
+        List<Offer> offers = OFFERS.stream()
+                .filter(o -> o.languages().contains(code))
+                .map(o -> new Offer(
+                        o.id(),
+                        o.name(),
+                        o.includes(),
+                        price.currency(),
+                        price.launch(),
+                        price.full(),
                         links.get(o.id() + "-" + code)))
                 .toList();
         return new Pricing(code, LAUNCH_BUYERS, offers);
@@ -74,10 +88,14 @@ public class PricingController {
             "de", new Price("EUR", 25, 169));
 
     private static final List<OfferText> OFFERS = List.of(
-            new OfferText("exam", "Exam-readiness course",
+            new OfferText(
+                    "exam",
+                    "Exam-readiness course",
                     "All practice tests for the exam, marking of every part, AI feedback on writing and speaking, and your readiness after each test.",
                     List.of("pl", "da", "de")),
-            new OfferText("course", "Language course",
+            new OfferText(
+                    "course",
+                    "Language course",
                     "The Echo course with lessons, phrase cards and daily review, with AI feedback on what you write and say.",
                     List.of("da", "de")));
 
@@ -85,5 +103,6 @@ public class PricingController {
     public record Pricing(String language, int launchBuyers, List<Offer> offers) {}
 
     /** link is null while payments for this offer are not open yet. */
-    public record Offer(String id, String name, String includes, String currency, int launchPrice, int fullPrice, String link) {}
+    public record Offer(
+            String id, String name, String includes, String currency, int launchPrice, int fullPrice, String link) {}
 }

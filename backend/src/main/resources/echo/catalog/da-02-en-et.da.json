@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.noun.gender",
   "sortOrder": 2,
+  "story": {
+    "title": "En tom lejlighed",
+    "text": "Ana har en lejlighed. Den har et køkken, et badeværelse og en lille altan. Hun har en seng, en stol og et bord. Men hun har ikke et køleskab! Mikkel har et ekstra køleskab i kælderen.",
+    "translation": "Ana has a flat. It has a kitchen, a bathroom and a small balcony. She has a bed, a chair and a table. But she does not have a fridge! Mikkel has an extra fridge in the basement."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

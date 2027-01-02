@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.functional.introductions",
   "sortOrder": 1,
+  "story": {
+    "title": "Daniel w Krakowie",
+    "text": "Cześć! Nazywam się Daniel. Jestem z Danii. Teraz mieszkam w Krakowie, na ulicy Długiej. Moja sąsiadka nazywa się pani Ewa. Ona mówi: „Dzień dobry! Witamy w Krakowie!”",
+    "translation": "Hi! My name is Daniel. I am from Denmark. Now I live in Kraków, on Długa Street. My neighbour is called Mrs Ewa. She says: “Good morning! Welcome to Kraków!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

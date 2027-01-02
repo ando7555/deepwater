@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original starter course (2026-10-29), written for Echo; teacher review required before publishing.",
   "skillKey": "danish.functional.introductions",
   "sortOrder": 1,
+  "story": {
+    "title": "Ana lander i Aarhus",
+    "text": "Hej! Jeg hedder Ana. Jeg kommer fra Spanien. Nu bor jeg i Aarhus. Det er min første dag. Min nabo hedder Mikkel. Han siger: „Hej, Ana! Velkommen til Aarhus.“",
+    "translation": "Hi! My name is Ana. I come from Spain. Now I live in Aarhus. It is my first day. My neighbour is called Mikkel. He says: “Hi, Ana! Welcome to Aarhus.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

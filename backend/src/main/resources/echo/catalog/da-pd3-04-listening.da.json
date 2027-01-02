@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.exam.listening-strategy",
   "sortOrder": 43,
+  "story": {
+    "title": "Femoghalvfjerds kroner",
+    "text": "Ana lytter til en optagelse fra en tandlæge: „Din tid er flyttet til torsdag klokken halv tre. Det koster femoghalvfjerds kroner at aflyse senere end dagen før.“ Første gang hører hun kun torsdag. Anden gang fanger hun halv tre og femoghalvfjerds. Hun skriver: 14.30 og 75 kr.",
+    "translation": "Ana listens to a recording from a dentist: “Your appointment has been moved to Thursday at half past two. It costs seventy-five kroner to cancel later than the day before.” The first time she only hears Thursday. The second time she catches half past two and seventy-five. She writes: 14:30 and 75 kr."
+  },
   "exercises": [
     {
       "taskType": "SELECT",

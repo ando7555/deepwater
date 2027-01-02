@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.writing.review-essay",
   "sortOrder": 30,
+  "story": {
+    "title": "Recenzja kawiarni",
+    "text": "Daniel pisze na kurs recenzję kawiarni „Pod Smokiem”. Wstęp: „Kawiarnia znajduje się niedaleko Wawelu.” Rozwinięcie: „Z jednej strony kawa jest świetna, z drugiej strony ceny są wysokie. Ponadto obsługa jest bardzo miła.” Zakończenie: „Podsumowując, polecam to miejsce.”",
+    "translation": "For the course Daniel writes a review of the café “Pod Smokiem”. Introduction: “The café is near Wawel.” Main part: “On the one hand the coffee is excellent, on the other hand the prices are high. Moreover, the staff are very friendly.” Conclusion: “To sum up, I recommend this place.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

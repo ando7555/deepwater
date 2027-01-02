@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), structured after the owner's Polish B1 class topics; owner review required before publishing.",
   "skillKey": "polish.verb.aspect",
   "sortOrder": 11,
+  "story": {
+    "title": "Książka od Kasi",
+    "text": "Kasia dała Danielowi książkę po polsku. Daniel czytał ją cały tydzień. Czytał wolno, bo znał mało słów. W niedzielę wreszcie ją przeczytał. „Przeczytałeś całą?” pyta Kasia. „Tak! I zapisałem dwadzieścia nowych słów.”",
+    "translation": "Kasia gave Daniel a book in Polish. Daniel was reading it all week. He read slowly because he knew few words. On Sunday he finally finished it. “Did you read all of it?” Kasia asks. “Yes! And I wrote down twenty new words.”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",

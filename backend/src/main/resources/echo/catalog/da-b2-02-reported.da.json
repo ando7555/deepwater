@@ -9,6 +9,11 @@
   "sourceReference": "Deepwater original course (2026-11-30), written for Echo; owner review required before publishing.",
   "skillKey": "danish.syntax.reported-speech",
   "sortOrder": 51,
+  "story": {
+    "title": "Mikkel har nyheder",
+    "text": "Om aftenen ringer Ana til Lucía. „Mikkel sagde, at han ville åbne sit eget bageri. Han fortalte, at han havde fundet et lokale ved havnen. Han spurgte, om jeg ville hjælpe med logoet.“ Lucía spurgte, hvad hun havde svaret. „Jeg sagde selvfølgelig ja!“",
+    "translation": "In the evening Ana calls Lucía. “Mikkel said that he was going to open his own bakery. He told me that he had found a place by the harbour. He asked if I would help with the logo.” Lucía asked what she had answered. “Of course I said yes!”"
+  },
   "exercises": [
     {
       "taskType": "SELECT",
