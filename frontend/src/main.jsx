@@ -24,7 +24,7 @@ import StoryEpisode from './course/StoryEpisode.jsx';
 import WritingPractice from './writing/WritingPractice.jsx';
 import { restClient } from './app/http.js';
 import Auth from './Auth.jsx';
-import AppHeader from './AppHeader.jsx';
+import AppHeader, { AskButton } from './AppHeader.jsx';
 import DeleteAccount from './DeleteAccount.jsx';
 import { BRAND } from './brand.jsx';
 import { ErrorBoundary, ErrorState, Icon, Loading, Notice, PageHeader, Segmented, Tabs, useDraft } from './ui/index.jsx';
@@ -360,8 +360,7 @@ function App() {
     <AppHeader product={screen} onProduct={chooseProduct} owner={isOwner} user={user}
       profileOpen={product === 'echo' && tab === 'profile'} onSignOut={logout}
       onProfile={openProfile}
-      accountExtras={<>
-        <button type="button" className="ask-header" aria-label="Ask AI" aria-pressed={screen === 'ask'} onClick={() => chooseProduct('ask')}><span aria-hidden="true">✦</span><span className="ask-header-text"> Ask AI</span></button></>}
+      accountExtras={<AskButton active={screen === 'ask'} onClick={() => chooseProduct('ask')} />}
       onCourse={courseOwner ? openCourse : null} courseOpen={courseOpen} />
 
     {error && <Notice tone="error" onDismiss={() => setError('')}>{error}</Notice>}

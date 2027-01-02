@@ -256,7 +256,7 @@ footer{text-align:center;color:var(--text-3);font-size:var(--fs-sm);letter-spaci
 @media(max-width:860px){.auth-grid{grid-template-columns:1fr;grid-template-areas:'head' 'access' 'more';row-gap:var(--space-6);padding:2vh 0}.auth-grid>.access{position:static}}
 @media(max-width:860px){.workspace-grid{grid-template-columns:1fr}.progress{position:static}.welcome{margin-top:32px}}
 @media(max-width:600px){
-  .app-shell,.auth-shell{padding:16px}.site-header{align-items:flex-start;gap:10px}
+  .app-shell,.auth-shell{padding:16px}
   .lesson,.onboarding,.access{padding:20px}.route-note{display:grid;gap:5px}.exercise{padding:15px}
   .welcome h1{font-size:var(--fs-display)}.pitch h1{font-size:var(--fs-display)}.pitch-lead{font-size:var(--fs-lg)}
   .welcome-row,.teacher-heading{align-items:stretch;flex-direction:column}.language-switch{max-width:260px}
@@ -404,7 +404,7 @@ kbd{font:600 var(--fs-2xs) 'DM Sans',sans-serif;padding:2px 5px;margin-left:6px;
 .account-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 var(--fs-xs) 'Space Grotesk',sans-serif;
   color:var(--accent-ink);background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .back-link{display:block;max-width:900px;margin:28px auto 10px}
-@media(max-width:600px){.account-label{display:none}.account-chip{padding:5px}}
+@media(max-width:600px){.account-label{display:none}.account-chip{padding:4px}}
 .profile-page{max-width:900px;margin:0 auto 32px;display:grid;gap:18px}
 .profile-card{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:24px}
 .avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:700 30px 'Space Grotesk',sans-serif;color:var(--accent-ink);
@@ -479,7 +479,6 @@ kbd{font:600 var(--fs-2xs) 'DM Sans',sans-serif;padding:2px 5px;margin-left:6px;
 .product-switch button b{font:700 var(--fs-sm) 'Space Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .product-switch button small{font-size:var(--fs-2xs);letter-spacing:.06em;color:var(--text-3)}
 .product-switch button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--line-hover)}
-@media(max-width:600px){.product-switch button{padding:5px 10px}.product-switch button small{display:none}}
 
 /* Harbor */
 .harbor .welcome{max-width:1000px}
@@ -561,7 +560,6 @@ kbd{font:600 var(--fs-2xs) 'DM Sans',sans-serif;padding:2px 5px;margin-left:6px;
 @media(max-width:860px){.harbor-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.harbor-filters{grid-template-columns:1fr 1fr}.harbor-job-head{flex-direction:column}}
 .harbor .welcome{margin:var(--space-6) 0 var(--space-5)}.harbor .welcome h1{font-size:clamp(32px,4.4vw,46px);margin:10px 0}
-@media(max-width:600px){.site-header{flex-wrap:wrap}.product-switch{order:3;width:100%;justify-content:center}.product-switch button{flex:1}}
 
 /* Reusable UI primitives (frontend/src/ui) */
 .ui-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
@@ -768,7 +766,6 @@ a.button{display:inline-block;background:var(--accent);color:var(--accent-ink);b
 .echo-languages .segmented button{font-size:var(--fs-base)}
 
 @media(max-width:600px){
-  .site-header{flex-wrap:wrap;align-items:center;row-gap:var(--space-3)}
   .account-caret{display:none}
 }
 @media(prefers-reduced-motion:reduce){.ui-skeleton span,.ui-menu-panel{animation:none}}
@@ -1194,9 +1191,6 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .brand-home{display:flex;padding:0;border:0;background:none;box-shadow:none;color:inherit;text-align:left;cursor:pointer;min-width:0}
 .brand-home:hover:not(:disabled){transform:none;filter:none;box-shadow:none}
 .brand-home:focus-visible{outline:3px solid var(--accent-ring);outline-offset:4px;border-radius:12px}
-.product-switch{max-width:100%;overflow-x:auto;scrollbar-width:none}
-.product-switch::-webkit-scrollbar{display:none}
-.product-switch button{flex:0 0 auto}
 .product-switch .nav-workspace{color:var(--accent-text)}
 /* One page header on every screen (icon, title, one line), icons in nav and tabs (2026-12-12 MVP: fewer words). */
 .icon{flex:0 0 auto;display:inline-block;vertical-align:middle}
@@ -1205,16 +1199,12 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .page-header-text{flex:1;min-width:0}
 .page-header h1{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.15}
 .page-header p{margin:4px 0 0;color:var(--text-3);font-size:var(--fs-md)}
-.product-switch button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px}
-.product-switch button b{letter-spacing:.04em;text-transform:none;font-size:var(--fs-sm)}
 .learn-tabs button{display:inline-flex;align-items:center;gap:8px}
 .tab-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--deep);font-size:var(--fs-2xs);font-weight:800}
 .review-launch{align-items:center}
 .review-launch>.icon{color:var(--accent-text)}
 .review-launch>div{flex:1}
 .home{display:grid;gap:var(--space-5)}
-@media(min-width:601px) and (max-width:1360px){.account-label,.account-caret{display:none}.account-chip{padding:5px}}
-@media(min-width:601px) and (max-width:1180px){.product-switch button:not([aria-pressed="true"]) b{display:none}.product-switch button{padding:9px 12px}}
 .home-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-4)}
 .home-category{display:grid;align-content:start;gap:10px}
 .home-category>h2,.home-category>h3{display:flex;align-items:center;gap:8px;margin:0;font:700 var(--fs-xs) 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
@@ -1323,22 +1313,57 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
 .check-grammar summary{cursor:pointer;color:var(--accent-text)}
 .check-grammar p{margin:4px 0}
 
+/* Header and navigation (2027-01-02, owner: the nav covered DEEPWATER and cut off its last item).
+   Three grid columns that cannot overlap: brand | nav | Ask AI + account. The nav measures its own room
+   (AppHeader.jsx, app/navFit.js) and shows every label, then only the open screen's label, then icons. Sticky glass bar. */
+.site-header{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-4);
+  margin:-22px -34px 0;padding:14px 34px 14px}
+/* The glass spans the whole window width, not just the page column (clip keeps 100vw from adding a sideways scroll). */
+body{overflow-x:clip}
+.site-header::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);
+  background:color-mix(in srgb,var(--abyss) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.site-header::after{left:34px;right:34px}
+.site-header .brand-text b{white-space:nowrap}
+.site-nav{position:relative;min-width:0;display:flex;justify-content:center;overflow-x:clip;overflow-clip-margin:8px}
+.product-switch{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:4px;max-width:100%;overflow:hidden}
+.product-switch button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:9px 14px;white-space:nowrap;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.product-switch button b{letter-spacing:.02em;text-transform:none;font-size:var(--fs-sm)}
+.product-switch button:hover:not([aria-pressed="true"]){background:var(--surface-glass);color:var(--text);filter:none;box-shadow:none}
+.product-switch[data-fit="active"] button:not([aria-pressed="true"]) b,.product-switch[data-fit="icons"] button b{display:none}
+.product-switch[data-fit="active"] button:not([aria-pressed="true"]),.product-switch[data-fit="icons"] button{padding:9px 11px}
+.nav-ruler{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;max-width:none;overflow:visible}
+.account{flex-wrap:nowrap;gap:var(--space-2)}
+.account-label{white-space:nowrap}
+.ask-header{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 16px}
+/* Avatar only, like most apps: the full name and email are in the menu, and the nav gets the room. */
+.site-header .account-label{display:none}.site-header .account-chip{padding:5px 10px 5px 5px}
+@media(max-width:1100px){.site-header .account-caret{display:none}.site-header .account-chip{padding:5px}}
+@media(max-width:860px){.ask-header{width:40px;padding:0;justify-content:center}.ask-header-text{display:none}}
+
 /* Small screens, 320-600px (owner 2026-12-02: "popraw responsive design for small screens").
    Kept in one place at the end so it wins over the older per-screen phone rules above. */
 .learn-tabs{position:relative}
 @media(max-width:600px){
-  /* Header in two rows instead of three: brand and account on top, the product switch under them. */
-  .site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand account' 'switch switch';align-items:center;row-gap:var(--space-3);column-gap:var(--space-2)}
-  .site-header>.brand-home{grid-area:brand;min-width:0}
-  .site-header .brand{min-width:0;gap:10px}
-  .site-header>.product-switch{grid-area:switch;order:0;width:100%}
-  .site-header>.account{grid-area:account;gap:var(--space-2)}
-  .site-header .brand img{width:34px;height:34px}
-  .site-header .brand-text b{font-size:var(--fs-lg);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .site-header .brand-text small{letter-spacing:.18em}
+  /* Header (2027-01-02): brand, Ask AI and avatar on top; the nav becomes a tab bar fixed to the bottom edge. */
+  /* The blur sits on ::before, never on the header itself: there it would pin the fixed tab bar to the header. */
+  .site-header{grid-template-columns:minmax(0,1fr) auto;gap:var(--space-2);margin:-16px -16px 0;padding:max(10px,env(safe-area-inset-top)) 16px 10px;
+    background:none}
+  .site-header::before{background:color-mix(in srgb,var(--abyss) 88%,transparent)}
+  .site-header::after{left:16px;right:16px}
+  .site-header .brand{gap:10px}
+  .site-header .brand img{width:32px;height:32px}
+  .site-header .brand-text b{font-size:var(--fs-lg);letter-spacing:.1em}
+  .site-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:block;padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+    background:color-mix(in srgb,var(--abyss) 88%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--line-soft)}
+  .site-nav .product-switch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;padding:0;border:0;background:none;gap:2px}
+  .site-nav .product-switch button,.site-nav .product-switch[data-fit] button{flex-direction:column;gap:3px;padding:7px 2px 5px;min-height:52px;border-radius:12px;min-width:0}
+  .site-nav .product-switch button b,.site-nav .product-switch[data-fit] button b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:0;font-weight:600}
+  .site-nav .product-switch button[aria-pressed="true"]{background:var(--accent-soft)}
+  .nav-ruler{display:none!important}
+  .app-shell{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   /* Ask AI becomes a round icon button. */
-  .ask-header{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:var(--fs-lg)}
-  .ask-header-text,.ask-header-workspace{display:none}
+  .ask-header{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+  .ask-header-text{display:none}
   /* The account menu opens under the avatar and never past the screen edge. */
   .account-menu .ui-menu-panel{right:0;left:auto;max-width:calc(100vw - 32px)}
 
@@ -1381,12 +1406,8 @@ button,.pill,.learn-tabs button,.segmented button,.echo-languages button,.ui-men
   .home-tile-status{position:static;margin-top:4px}
   .page-header{gap:12px;margin:var(--space-4) 0 var(--space-3)}
   .page-header-icon{width:44px;height:44px;border-radius:14px}
-  .product-switch button b{display:none}
-  .product-switch button{padding:10px 14px}
-  .product-switch button[aria-pressed="true"] b{display:inline}
   .echo-toolbar{gap:8px;margin-top:var(--space-4)}
   .echo-toolbar .echo-languages{width:100%}
-  .product-switch button{padding:6px 12px}
 }
 @media(max-width:360px){
   .app-shell,.auth-shell{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
