@@ -118,10 +118,11 @@ final class OpenAiCompatibleStylist implements AiStylist {
         body.put("temperature", 0.6);
         JsonNode reply = calls.call(
                 call,
-                () -> http.post()
+                body,
+                request -> http.post()
                         .uri("/chat/completions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(body)
+                        .body(request)
                         .retrieve()
                         .body(JsonNode.class));
         if (reply == null) return "";

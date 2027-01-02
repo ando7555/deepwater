@@ -96,10 +96,11 @@ public final class VisionWritingChecker implements WritingChecker {
         var body = request(task, pages);
         JsonNode reply = calls.call(
                 call,
-                () -> http.post()
+                body,
+                request -> http.post()
                         .uri("/chat/completions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(body)
+                        .body(request)
                         .retrieve()
                         .body(JsonNode.class));
         if (reply != null)

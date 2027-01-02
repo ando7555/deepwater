@@ -92,10 +92,11 @@ final class OpenAiCompatibleStoryTranslator implements StoryTranslator {
         body.put("temperature", 0.3);
         JsonNode reply = calls.call(
                 call,
-                () -> http.post()
+                body,
+                request -> http.post()
                         .uri("/chat/completions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(body)
+                        .body(request)
                         .retrieve()
                         .body(JsonNode.class));
         if (reply == null) throw new IllegalStateException(company + " gave no answer.");

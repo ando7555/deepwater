@@ -78,10 +78,11 @@ final class OpenAiCompatibleCoverLetterWriter implements CoverLetterWriter {
         body.put("temperature", 0.5);
         JsonNode reply = calls.call(
                 call,
-                () -> http.post()
+                body,
+                request -> http.post()
                         .uri("/chat/completions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(body)
+                        .body(request)
                         .retrieve()
                         .body(JsonNode.class));
         if (reply == null) throw new IllegalStateException("The model sent no reply.");
