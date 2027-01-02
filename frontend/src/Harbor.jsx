@@ -479,7 +479,7 @@ function ApplicationsView() {
   async function remove(item) {
     try { await harbor(`/applications/${encodeURIComponent(item.job.id)}`, { method: 'DELETE' }); await load(); } catch (e) { setError(e.message); }
   }
-  const counts = Object.keys(STATUS_LABELS).map(s => [s, items.filter(i => i.status === s).length]).filter(([, n]) => n);
+  const counts = Object.keys(STATUS_LABELS).map(s => [s, (items ?? []).filter(i => i.status === s).length]).filter(([, n]) => n);
 
   if (!items) return error ? <ErrorState title="Your tracker didn’t load" error={error} onRetry={load} /> : <Loading label="Loading your applications…" />;
 
